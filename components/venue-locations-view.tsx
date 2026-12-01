@@ -2,19 +2,28 @@
 import {useState} from 'react';
 import type {Venue,VenueLocation,Lang} from '@/lib/model';
 import {venueLocations} from '@/lib/model';
+import {extraTranslation} from '@/lib/i18n-extra';
 import VenueGeoMap from './venue-geo-map';
 const words={
  tr:{branches:'Şubeler',directions:'Yol tarifi'},
  ru:{branches:'Филиалы',directions:'Маршрут'},
  en:{branches:'Locations',directions:'Directions'}
 };
+function localizedWords(lang:Lang){
+ const base=words[lang as 'tr'|'ru'|'en']||words.en;
+ return {
+  branches:extraTranslation('location_branches',lang)||base.branches,
+  directions:extraTranslation('location_directions',lang)||base.directions
+ };
+}
 export function VenueLocationsView({venue,lang}: {venue:Venue;lang:Lang}){
  const points=venueLocations(venue);
+ const labels=localizedWords(lang);
  const [activeId,setActiveId]=useState(points[0].id);
  const selected=points.find(p=>p.id===activeId)||points[0];
  return <div className="venue-visitor-locations">
    <VenueGeoMap points={points} activeId={selected.id} onSelect={setActiveId} lang={lang} height={280}/>
-   <h4>{words[lang].branches} ({points.length})</h4>
+   <h4>{labels.branches} ({points.length})</h4>
    <div className="venue-visitor-branches">
      {points.map((p,i)=><button key={p.id} type="button"
        className={'venue-visitor-branch'+(p.id===selected.id?' active':'')}
@@ -23,7 +32,7 @@ export function VenueLocationsView({venue,lang}: {venue:Venue;lang:Lang}){
      </button>)}
    </div>
    <a className="button" href={`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lng}`}
-      target="_blank" rel="noreferrer">{words[lang].directions} ↗</a>
+      target="_blank" rel="noreferrer">{labels.directions} ↗</a>
  </div>;
 }
 export function VenueCatalogMap({venues,selected,onPlace}:{
