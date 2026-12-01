@@ -459,7 +459,7 @@ const rows: Record<string, Row> = {
   forecastTime:["Für","Pour","Para","Per","Para","لـ","适用时间","対象時刻","기준 시간"],
   reviewSaved:["Vielen Dank! Ihre Bewertung wurde gespeichert.","Merci ! Votre avis a été enregistré.","¡Gracias! Tu reseña se ha guardado.","Grazie! La recensione è stata salvata.","Obrigado! Sua avaliação foi salva.","شكرًا! تم حفظ تقييمك.","谢谢！您的评价已保存。","ありがとうございます。レビューを保存しました。","감사합니다! 리뷰가 저장되었습니다."],
   verifiedTrip:["Abgeschlossene Buchung","Réservation terminée","Reserva completada","Prenotazione completata","Reserva concluída","حجز مكتمل","已完成预订","完了した予約","완료된 예약"],
-  itemsCount:["Einträge","Enregistrements","Registros","Voci","Registros","السجلات","条目","件","항목"],,
+  itemsCount:["Einträge","Enregistrements","Registros","Voci","Registros","السجلات","条目","件","항목"],
 
   security_manage:['Sicherheitseinstellungen verwalten','Gérer les paramètres de sécurité','Gestionar la seguridad','Gestisci la sicurezza','Gerir segurança','إدارة إعدادات الأمان','管理安全设置','セキュリティ設定を管理','보안 설정 관리'],
   security_open:['2FA-Einstellungen öffnen','Ouvrir les paramètres 2FA','Abrir ajustes de 2FA','Apri impostazioni 2FA','Abrir definições 2FA','فتح إعدادات المصادقة الثنائية','打开双重验证设置','2段階認証の設定を開く','2단계 인증 설정 열기'],
