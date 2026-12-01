@@ -1,7 +1,7 @@
 import {getSupabaseUser} from '@/lib/supabase/auth';
 import {list,insertIgnore,DataError} from '@/lib/supabase/data';
 import {accountRole} from './access-policy';
-import {demoVenues,isCategoryEnabled,type Venue,type Profile,type AppState,type Surface,type Feedback,type Review,type Booking} from './model';
+import {demoVenues,isCategoryEnabled,isLang,type Venue,type Profile,type AppState,type Surface,type Feedback,type Review,type Booking} from './model';
 import {AppError} from './errors';
 export {AppError} from './errors';
 export {boundedBody,sameOrigin} from './http-security';
@@ -21,6 +21,7 @@ export async function profile(accessToken?:string):Promise<Profile>{
  if(!rows.length)throw new AppError('storage_unavailable',503);
  const saved=rows[0];
  return {...saved.payload,id:user.userId,email:user.email,
+   language:isLang(saved.payload.language)?saved.payload.language:'tr',
    role:accountRole(user.email,saved.role)};
 }
 export async function seed(){
