@@ -68,7 +68,8 @@
   "overrides": {
     "miniflare": {
       "sharp": "0.35.5"
-    }
+    },
+    "cross-spawn": "7.1.2"
   },
   "packageManager": "pnpm@11.25.0"
 }
