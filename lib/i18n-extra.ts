@@ -459,7 +459,26 @@ const rows: Record<string, Row> = {
   forecastTime:["Für","Pour","Para","Per","Para","لـ","适用时间","対象時刻","기준 시간"],
   reviewSaved:["Vielen Dank! Ihre Bewertung wurde gespeichert.","Merci ! Votre avis a été enregistré.","¡Gracias! Tu reseña se ha guardado.","Grazie! La recensione è stata salvata.","Obrigado! Sua avaliação foi salva.","شكرًا! تم حفظ تقييمك.","谢谢！您的评价已保存。","ありがとうございます。レビューを保存しました。","감사합니다! 리뷰가 저장되었습니다."],
   verifiedTrip:["Abgeschlossene Buchung","Réservation terminée","Reserva completada","Prenotazione completata","Reserva concluída","حجز مكتمل","已完成预订","完了した予約","완료된 예약"],
-  itemsCount:["Einträge","Enregistrements","Registros","Voci","Registros","السجلات","条目","件","항목"],
+  itemsCount:["Einträge","Enregistrements","Registros","Voci","Registros","السجلات","条目","件","항목"],,
+
+  security_manage:['Sicherheitseinstellungen verwalten','Gérer les paramètres de sécurité','Gestionar la seguridad','Gestisci la sicurezza','Gerir segurança','إدارة إعدادات الأمان','管理安全设置','セキュリティ設定を管理','보안 설정 관리'],
+  security_open:['2FA-Einstellungen öffnen','Ouvrir les paramètres 2FA','Abrir ajustes de 2FA','Apri impostazioni 2FA','Abrir definições 2FA','فتح إعدادات المصادقة الثنائية','打开双重验证设置','2段階認証の設定を開く','2단계 인증 설정 열기'],
+  privacy_title:['Daten und Datenschutz','Données et confidentialité','Datos y privacidad','Dati e privacy','Dados e privacidade','البيانات والخصوصية','数据与隐私','データとプライバシー','데이터 및 개인정보'],
+  privacy_intro:['Wie wir Ihre Daten verarbeiten und wie Sie Ihr Konto samt Daten löschen können.','Comment nous traitons vos données et comment supprimer votre compte et ses données.','Cómo tratamos tus datos y cómo eliminar tu cuenta y todos sus datos.','Come trattiamo i tuoi dati e come eliminare il tuo account e i relativi dati.','Como tratamos seus dados e como excluir sua conta e todos os dados.','كيف نعالج بياناتك وكيفية حذف حسابك وجميع بياناته.','了解我们如何处理您的数据，以及如何删除账户和全部数据。','データの取り扱いと、アカウントおよび関連データの削除方法。','데이터 처리 방식과 계정 및 모든 데이터 삭제 방법입니다.'],
+  privacy_policy:['Datenschutzerklärung','Politique de confidentialité','Política de privacidad','Informativa sulla privacy','Política de privacidade','سياسة الخصوصية','隐私政策','プライバシーポリシー','개인정보 처리방침'],
+  privacy_remove:['Konto löschen','Supprimer le compte','Eliminar cuenta','Elimina account','Excluir conta','حذف الحساب','删除账户','アカウントを削除','계정 삭제'],
+  location_map_title:['Karte und Standorte','Carte et établissements','Mapa y sucursales','Mappa e sedi','Mapa e unidades','الخريطة والفروع','地图与分店','地図と拠点','지도 및 지점'],
+  location_map_subtitle:['Klicken Sie auf die Karte, um den ausgewählten Standort festzulegen. Alle Standorte verwenden dieselbe Beschreibung und Fotogalerie.','Cliquez sur la carte pour placer l’établissement sélectionné. Tous les établissements partagent la description et la galerie photo.','Haz clic en el mapa para colocar la sucursal seleccionada. Todas comparten la descripción y la galería de fotos.','Fai clic sulla mappa per posizionare la sede selezionata. Tutte le sedi condividono descrizione e galleria fotografica.','Clique no mapa para posicionar a unidade selecionada. Todas compartilham a descrição e a galeria de fotos.','انقر على الخريطة لتحديد موقع الفرع المختار. تشترك جميع الفروع في الوصف ومعرض الصور.','点击地图定位所选分店。所有分店共用同一描述和图片库。','地図をクリックして選択した拠点を配置します。説明とフォトギャラリーは全拠点で共通です。','지도를 클릭해 선택한 지점을 배치하세요. 모든 지점은 설명과 사진 갤러리를 공유합니다.'],
+  location_add:['Standort hinzufügen','Ajouter un établissement','Añadir sucursal','Aggiungi sede','Adicionar unidade','إضافة فرع','添加分店','拠点を追加','지점 추가'],
+  location_remove:['Standort entfernen','Supprimer l’établissement','Eliminar sucursal','Rimuovi sede','Remover unidade','إزالة الفرع','移除分店','拠点を削除','지점 제거'],
+  location_name:['Standortname','Nom de l’établissement','Nombre de la sucursal','Nome della sede','Nome da unidade','اسم الفرع','分店名称','拠点名','지점 이름'],
+  location_address:['Standortadresse','Adresse de l’établissement','Dirección de la sucursal','Indirizzo della sede','Endereço da unidade','عنوان الفرع','分店地址','拠点住所','지점 주소'],
+  location_branch:['Standort','Établissement','Sucursal','Sede','Unidade','فرع','分店','拠点','지점'],
+  location_coordinates:['Koordinaten','Coordonnées','Coordenadas','Coordinate','Coordenadas','الإحداثيات','坐标','座標','좌표'],
+  location_limit:['Bis zu 50 Standorte möglich.','Jusqu’à 50 établissements.','Hasta 50 sucursales.','Fino a 50 sedi.','Até 50 unidades.','يمكن إضافة 50 فرعًا كحد أقصى.','最多可添加 50 个分店。','最大50拠点まで追加できます。','최대 50개 지점까지 추가할 수 있습니다.'],
+  location_branches:['Standorte','Établissements','Sucursales','Sedi','Unidades','الفروع','分店','拠点','지점'],
+  location_directions:['Route anzeigen','Itinéraire','Cómo llegar','Indicazioni','Como chegar','الاتجاهات','路线','道順','길찾기']
+
 };
 const index: Partial<Record<Lang,number>> = {de:0,fr:1,es:2,it:3,pt:4,ar:5,zh:6,ja:7,ko:8};
 export function extraTranslation(key:string,lang:Lang):string|undefined {
