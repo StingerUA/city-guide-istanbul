@@ -14,7 +14,7 @@ export async function profile(accessToken?:string):Promise<Profile>{
  let rows=await list<{id:string;email:string;role:'partner'|'tourist';payload:Profile}>(
    'cg_users',{id:'eq.'+user.userId});
  if(!rows.length){
-   const initial:Profile={id:user.userId,name:user.fullName||'City Guide',email:user.email,phone:'',language:'ru',homeAddress:'',role:'tourist'};
+   const initial:Profile={id:user.userId,name:user.fullName||'City Guide',email:user.email,phone:'',language:'tr',homeAddress:'',role:'tourist'};
    await insertIgnore('cg_users',[{id:user.userId,email:user.email,role:'tourist',payload:initial}],'id');
    rows=await list('cg_users',{id:'eq.'+user.userId});
  }
