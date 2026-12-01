@@ -111,7 +111,7 @@ export async function POST(req:Request){try{
 
  }else if(input.action==='profile'){
   const p=z.object({name:z.string().trim().min(2).max(150),phone:z.string().max(40),
-   language:z.enum(['ru','tr','en']),homeAddress:z.string().max(500)}).parse(input.data);
+   language:z.enum(['ru','tr','en','de','fr','es','it','pt','ar','zh','ja','ko']),homeAddress:z.string().max(500)}).parse(input.data);
   failConflict(await patch('cg_users',{id:'eq.'+u.id},{payload:{...u,...p}}));
 
  }else if(input.action==='feedback'){
