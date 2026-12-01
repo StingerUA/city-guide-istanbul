@@ -250,7 +250,15 @@ const rows: Record<string, Row> = {
   security_disableHint:['Geben Sie zum Deaktivieren einen neuen Bestätigungscode ein. Danach müssen Sie sich erneut anmelden.','Pour désactiver, saisissez un nouveau code. Vous devrez ensuite vous reconnecter.','Para desactivarla, introduce un nuevo código. Después tendrás que iniciar sesión otra vez.','Per disattivarla, inserisci un nuovo codice. Dovrai poi accedere di nuovo.','Para desativar, digite um novo código. Depois será necessário entrar novamente.','للتعطيل، أدخل رمز تحقق جديدًا. ستحتاج إلى تسجيل الدخول مرة أخرى.','输入新的验证码以关闭此功能。之后需要重新登录。','無効にするには新しい確認コードを入力してください。その後、再ログインが必要です。','끄려면 새 인증 코드를 입력하세요. 이후 다시 로그인해야 합니다.'],
   security_confirmDisable:['Code bestätigen und deaktivieren','Vérifier le code et désactiver','Verificar código y desactivar','Verifica il codice e disattiva','Verificar código e desativar','تحقق من الرمز وعطّل','验证代码并关闭','コードを確認して無効にする','코드 확인 후 끄기'],
   security_cancel:['Abbrechen','Annuler','Cancelar','Annulla','Cancelar','إلغاء','取消','キャンセル','취소']
-
+,
+  coverPhoto:['Titelbild','Photo de couverture','Foto de portada','Foto copertina','Foto de capa','صورة الغلاف','封面照片','カバー写真','대표 사진'],
+  chooseLocation:['Standort auswählen','Choisir un établissement','Elegir ubicación','Scegli una sede','Escolher um local','اختر موقعًا','选择地点','場所を選択','위치 선택'],
+  branch:['Filiale','Établissement','Sucursal','Sede','Unidade','فرع','分店','支店','지점'],
+  showList:['Liste anzeigen','Afficher la liste','Mostrar lista','Mostra elenco','Mostrar lista','عرض القائمة','显示列表','リストを表示','목록 보기'],
+  showMap:['Karte anzeigen','Afficher la carte','Mostrar mapa','Mostra mappa','Mostrar mapa','عرض الخريطة','显示地图','地図を表示','지도 보기'],
+  aiBudgetReached:['Monatslimit für KI erreicht. Anfragen werden nächsten Monat fortgesetzt.','Budget mensuel de l’IA atteint. Reprise le mois prochain.','Se alcanzó el límite mensual de IA. Se reanudará el próximo mes.','Limite mensile IA raggiunto. Le richieste riprenderanno il mese prossimo.','Limite mensal de IA atingido. Os pedidos serão retomados no próximo mês.','تم بلوغ حد الذكاء الاصطناعي الشهري. ستُستأنف الطلبات الشهر المقبل.','已达到 AI 月度限额。下个月恢复请求。','AIの月間上限に達しました。来月リクエストが再開されます。','AI 월간 한도에 도달했습니다. 다음 달에 요청이 재개됩니다.'],
+  aiKeyMissing:['Gemini-API-Schlüssel ist noch nicht in den Serversicherheiten hinterlegt.','La clé API Gemini n’est pas encore configurée dans les secrets du serveur.','La clave de Gemini aún no está configurada en los secretos del servidor.','La chiave API Gemini non è ancora configurata nei segreti del server.','A chave da API Gemini ainda não foi configurada nos segredos do servidor.','لم تتم إضافة مفتاح Gemini إلى أسرار الخادم بعد.','尚未将 Gemini API 密钥添加到服务器密钥中。','Gemini APIキーがサーバーシークレットにまだ設定されていません。','Gemini API 키가 아직 서버 보안 비밀에 설정되지 않았습니다.'],
+  assistantFailed:['Antwort konnte nicht erstellt werden. Bitte erneut versuchen.','Impossible d’obtenir une réponse. Veuillez réessayer.','No se pudo obtener una respuesta. Inténtalo de nuevo.','Impossibile ottenere una risposta. Riprova.','Não foi possível obter uma resposta. Tente novamente.','تعذر الحصول على إجابة. حاول مرة أخرى.','无法获取回复，请重试。','回答を取得できませんでした。もう一度お試しください。','응답을 가져오지 못했습니다. 다시 시도하세요.']
 };
 const index: Partial<Record<Lang,number>> = {de:0,fr:1,es:2,it:3,pt:4,ar:5,zh:6,ja:7,ko:8};
 export function extraTranslation(key:string,lang:Lang):string|undefined {
