@@ -10,6 +10,10 @@ export const homePhotoFrames: Record<string, [number,number,number,number]> = {
 };
 const homeEnglish: Record<string,string> = {shopping:'Shopping',restaurant:'Restaurant',fun:'Fun’s',nightlife:'Night Life',rent:'For Rent',beauty:'Hair Style',history:'History',nature:'Nature',museum:'Museum',pray:'Pray',clinic:'Clinic',emergency:'Emergency'};
 export function categoryLabel(category:string,lang:Lang,t:(key:string)=>string){return lang==='en' ? homeEnglish[category]||t(category) : t(category)}
+export function subcategoryLabel(item:Subcategory,lang:Lang){
+ const key=lang as keyof Pick<Subcategory,'ru'|'tr'|'en'>;
+ return item[key]||item.en;
+}
 
 export type Subcategory = {id:string;en:string;tr:string;ru:string;aliases:string[]};
 type Entry = [string,string,string,string,string[]?];
