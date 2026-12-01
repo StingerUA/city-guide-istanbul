@@ -1,6 +1,19 @@
-export type Lang='ru'|'tr'|'en';
-export type Localized=Record<Lang,string>;
-export const locale={ru:'ru-RU',tr:'tr-TR',en:'en-GB'};
+export type Lang='ru'|'tr'|'en'|'de'|'fr'|'es'|'it'|'pt'|'ar'|'zh'|'ja'|'ko';
+export type Localized=Partial<Record<Lang,string>> & {ru:string;tr:string;en:string};
+export const locale:Record<Lang,string>={
+ ru:'ru-RU',tr:'tr-TR',en:'en-GB',de:'de-DE',fr:'fr-FR',es:'es-ES',
+ it:'it-IT',pt:'pt-PT',ar:'ar-SA',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR'
+};
+export const languageOptions:{value:Lang;label:string}[]=[
+ {value:'tr',label:'TR · Türkçe'},{value:'en',label:'EN · English'},{value:'ru',label:'RU · Русский'},
+ {value:'de',label:'DE · Deutsch'},{value:'fr',label:'FR · Français'},{value:'es',label:'ES · Español'},
+ {value:'it',label:'IT · Italiano'},{value:'pt',label:'PT · Português'},{value:'ar',label:'AR · العربية'},
+ {value:'zh',label:'ZH · 中文'},{value:'ja',label:'JA · 日本語'},{value:'ko',label:'KO · 한국어'}
+];
+export function isLang(value:string|null|undefined):value is Lang {
+ return !!value&&['ru','tr','en','de','fr','es','it','pt','ar','zh','ja','ko'].includes(value);
+}
+export function isRtl(lang:Lang){return lang==='ar';}
 export const categories=['restaurant','shopping','fun','nightlife','rent','beauty','history','nature','museum','pray','clinic','emergency','hotel'] as const;
 export type Category=typeof categories[number];
 // Retain historical hotel records, but hide the category until it is enabled.
