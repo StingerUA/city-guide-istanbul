@@ -156,7 +156,7 @@ export default function SigninPage(){
 
   function changeLanguage(next:Lang){
     setLang(next);
-    try {window.localStorage.setItem(LANGUAGE_STORAGE_KEY,next)} catch { /* Optional preference. */ }
+    try {window.localStorage.setItem(LANGUAGE_STORAGE_KEY,next);window.localStorage.setItem('city-guide-language',next)} catch { /* Optional preference. */ }
   }
   function googleSignin(){
     const next=new URLSearchParams(window.location.search).get('return_to')||'/tourist';
