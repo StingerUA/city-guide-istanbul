@@ -250,7 +250,6 @@ const rows: Record<string, Row> = {
   security_disableHint:['Geben Sie zum Deaktivieren einen neuen Bestätigungscode ein. Danach müssen Sie sich erneut anmelden.','Pour désactiver, saisissez un nouveau code. Vous devrez ensuite vous reconnecter.','Para desactivarla, introduce un nuevo código. Después tendrás que iniciar sesión otra vez.','Per disattivarla, inserisci un nuovo codice. Dovrai poi accedere di nuovo.','Para desativar, digite um novo código. Depois será necessário entrar novamente.','للتعطيل، أدخل رمز تحقق جديدًا. ستحتاج إلى تسجيل الدخول مرة أخرى.','输入新的验证码以关闭此功能。之后需要重新登录。','無効にするには新しい確認コードを入力してください。その後、再ログインが必要です。','끄려면 새 인증 코드를 입력하세요. 이후 다시 로그인해야 합니다.'],
   security_confirmDisable:['Code bestätigen und deaktivieren','Vérifier le code et désactiver','Verificar código y desactivar','Verifica il codice e disattiva','Verificar código e desativar','تحقق من الرمز وعطّل','验证代码并关闭','コードを確認して無効にする','코드 확인 후 끄기'],
   security_cancel:['Abbrechen','Annuler','Cancelar','Annulla','Cancelar','إلغاء','取消','キャンセル','취소'],
-,
   coverPhoto:['Titelbild','Photo de couverture','Foto de portada','Foto copertina','Foto de capa','صورة الغلاف','封面照片','カバー写真','대표 사진'],
   chooseLocation:['Standort auswählen','Choisir un établissement','Elegir ubicación','Scegli una sede','Escolher um local','اختر موقعًا','选择地点','場所を選択','위치 선택'],
   branch:['Filiale','Établissement','Sucursal','Sede','Unidade','فرع','分店','支店','지점'],
