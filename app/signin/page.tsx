@@ -150,6 +150,7 @@ export default function SigninPage(){
     try {stored=window.localStorage.getItem(LANGUAGE_STORAGE_KEY)} catch { /* Storage may be disabled. */ }
     if(isLang(requested))setLang(requested);
     else if(isLang(stored))setLang(stored);
+    else {setLang('tr');try{window.localStorage.setItem(LANGUAGE_STORAGE_KEY,'tr');window.localStorage.setItem('city-guide-language','tr')}catch{/* Optional preference. */}}
     const reason=search.get('oauth_error');
     if(reason)setErrorCode(reason);
   },[]);
