@@ -1,5 +1,7 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
+import {type Lang,languageOptions,isLang,isRtl} from '@/lib/model';
+import {translate} from '@/lib/i18n';
 const copy={
  tr:{title:'Hesap güvenliği',intro:'İki faktörlü kimlik doğrulama, yönetici ve iş ortakları dahil herkes için varsayılan olarak kapalıdır. İsterseniz açabilirsiniz.',off:'İki faktörlü kimlik doğrulama kapalı.',on:'İki faktörlü kimlik doğrulama açık.',challenge:'Girişinizi tamamlamak için doğrulayıcı uygulamanızdaki kodu girin.',setup:'İki faktörlü doğrulamayı aç',scan:'QR kodunu doğrulayıcı uygulamanızla tarayın veya anahtarı elle girin. Bu anahtarı paylaşmayın. Özellik, ilk kodu doğruladığınızda açılır.',code:'6 haneli doğrulama kodu',verify:'Doğrula ve devam et',wait:'Lütfen bekleyin...',error:'İşlem tamamlanamadı. Kodu kontrol edip tekrar deneyin.',limit:'Çok fazla deneme. Bir dakika sonra tekrar deneyin.',lost:'Telefonunuza erişiminiz yoksa hesap kurtarma için proje yöneticisine başvurun.',back:'Geri dön',logout:'Çıkış yap',disable:'İki faktörlü doğrulamayı kapat',disableHint:'Kapatmak için yeni bir doğrulama kodu girin. Sonrasında tekrar giriş yapmanız gerekir.',confirmDisable:'Kodu doğrula ve kapat',cancel:'Vazgeç'},
  ru:{title:'Безопасность аккаунта',intro:'Двухфакторная аутентификация выключена по умолчанию у всех, включая администратора и партнёров. Её можно включить по желанию.',off:'Двухфакторная аутентификация выключена.',on:'Двухфакторная аутентификация включена.',challenge:'Введите код из приложения-аутентификатора, чтобы завершить вход.',setup:'Включить двухфакторную аутентификацию',scan:'Отсканируйте QR-код приложением-аутентификатором или введите ключ вручную. Никому не передавайте этот ключ. Защита включится после подтверждения первого кода.',code:'Код из 6 цифр',verify:'Подтвердить и продолжить',wait:'Подождите...',error:'Не удалось выполнить действие. Проверьте код и повторите попытку.',limit:'Слишком много попыток. Попробуйте через минуту.',lost:'Если телефон недоступен, обратитесь к администратору проекта для восстановления доступа.',back:'Назад',logout:'Выйти',disable:'Отключить двухфакторную аутентификацию',disableHint:'Для отключения введите свежий код подтверждения. После этого потребуется войти снова.',confirmDisable:'Подтвердить код и отключить',cancel:'Отмена'},
@@ -7,14 +9,28 @@ const copy={
 };
 type Reply={error?:string;enabled?:boolean;factors?:{id:string}[];aal?:string;id?:string;qr?:string;secret?:string;next?:string};
 export default function SecurityPage(){
- const[lang,setLang]=useState<'tr'|'ru'|'en'>('tr');
+ const[lang,setLang]=useState<Lang>('tr');
  const[factor,setFactor]=useState('');const[setup,setSetup]=useState<{qr:string;secret:string}|null>(null);
  const[ready,setReady]=useState(false);const[enabled,setEnabled]=useState(false);const[verified,setVerified]=useState(false);
  const[disabling,setDisabling]=useState(false);const[busy,setBusy]=useState(false);const[error,setError]=useState('');
- const t=copy[lang];
+ const base=copy[lang as 'tr'|'ru'|'en']||copy.en;
+ const t=lang==='tr'||lang==='ru'||lang==='en'?base:{
+  title:translate('security_title',lang)||base.title,
+  intro:translate('security_intro',lang)||base.intro,
+  off:translate('security_off',lang)||base.off,on:translate('security_on',lang)||base.on,
+  challenge:translate('security_challenge',lang)||base.challenge,setup:translate('security_setup',lang)||base.setup,
+  scan:translate('security_scan',lang)||base.scan,code:translate('security_code',lang)||base.code,
+  verify:translate('security_verify',lang)||base.verify,wait:translate('security_wait',lang)||base.wait,
+  error:translate('security_error',lang)||base.error,limit:translate('security_limit',lang)||base.limit,
+  lost:translate('security_lost',lang)||base.lost,back:translate('security_back',lang)||base.back,
+  logout:translate('security_logout',lang)||base.logout,disable:translate('security_disable',lang)||base.disable,
+  disableHint:translate('security_disableHint',lang)||base.disableHint,
+  confirmDisable:translate('security_confirmDisable',lang)||base.confirmDisable,
+  cancel:translate('security_cancel',lang)||base.cancel
+ };
  function next(){const v=new URLSearchParams(location.search).get('return_to');return v&&/^\/(admin|partner|tourist)(#settings)?$/.test(v)?v:'/tourist#settings'}
  useEffect(()=>{
-  try{const l=localStorage.getItem('city-guide-language')||localStorage.getItem('city-guide-signin-language');if(l==='ru'||l==='en'||l==='tr')setLang(l)}catch{}
+  try{const l=localStorage.getItem('city-guide-language')||localStorage.getItem('city-guide-signin-language');if(isLang(l))setLang(l)}catch{}
   fetch('/api/auth/mfa',{cache:'no-store'}).then(async r=>{
    if(r.status===401){location.assign('/signin?return_to='+encodeURIComponent(next()));return}
    const d=await r.json() as Reply;if(!r.ok||typeof d.enabled!=='boolean')throw new Error(d.error);
@@ -33,8 +49,8 @@ export default function SecurityPage(){
  async function logout(){await fetch('/api/auth/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'signout'})});location.assign('/signin')}
  const button={padding:13,borderRadius:9,background:'#c93270',color:'#fff',cursor:'pointer',width:'100%'};
  const showCode=!!setup||(enabled&&(!verified||disabling));
- return <main style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:24,background:'#f9f7fa'}}><section lang={lang} style={{background:'white',padding:28,borderRadius:20,maxWidth:440,width:'100%',display:'grid',gap:18}}>
-  <header style={{display:'flex',justifyContent:'space-between',gap:20}}><b>City Guide</b><select aria-label="Language" value={lang} onChange={e=>setLang(e.target.value as typeof lang)}><option value="tr">Türkçe</option><option value="ru">Русский</option><option value="en">English</option></select></header>
+ return <main style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:24,background:'#f9f7fa'}}><section lang={lang} dir={isRtl(lang)?'rtl':'ltr'} style={{background:'white',padding:28,borderRadius:20,maxWidth:440,width:'100%',display:'grid',gap:18}}>
+  <header style={{display:'flex',justifyContent:'space-between',gap:20}}><b>City Guide</b><select aria-label="Language" value={lang} onChange={e=>{const next=e.target.value;if(isLang(next)){setLang(next);try{localStorage.setItem('city-guide-language',next)}catch{}}}}>{languageOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select></header>
   <h1 style={{fontSize:26,fontWeight:700}}>{t.title}</h1><p>{t.intro}</p>
   {!ready&&!error&&<p>{t.wait}</p>}
   {ready&&<p role="status"><b>{enabled?t.on:t.off}</b></p>}
