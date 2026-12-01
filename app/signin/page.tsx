@@ -1,8 +1,10 @@
 'use client';
 
 import {useEffect,useState,type FormEvent} from 'react';
+import {type Lang,languageOptions,isLang,isRtl} from '@/lib/model';
+import {translate} from '@/lib/i18n';
 
-type Lang='tr'|'ru'|'en';
+type LegacyLang='tr'|'ru'|'en';
 type Copy={
   language:string;
   headingSignIn:string;
@@ -21,7 +23,7 @@ type Copy={
   errors:Record<string,string>;
 };
 
-const translations:Record<Lang,Copy>={
+const translations:Record<LegacyLang,Copy>={
   tr:{
     language:'Dil',
     headingSignIn:'Giriş yap',
@@ -114,10 +116,23 @@ const translations:Record<Lang,Copy>={
   }
 };
 
-const LANGUAGE_STORAGE_KEY='city-guide-signin-language';
-function isLang(value:string|null):value is Lang {
-  return value==='tr'||value==='ru'||value==='en';
+function getCopy(lang:Lang):Copy{
+ const legacy=translations[lang as LegacyLang];
+ if(legacy)return legacy;
+ const t=(key:string)=>translate('auth_'+key,lang);
+ return {
+  language:t('language'),headingSignIn:t('signin'),headingSignUp:t('signup'),
+  email:t('email'),password:t('password'),signIn:t('signin'),signUp:t('signup'),
+  signInBusy:t('busy'),or:t('or'),google:t('google'),createAccount:t('create_account'),
+  alreadyHaveAccount:t('already_account'),checkEmail:t('check_email'),errorGeneric:t('error'),
+  errors:{denied:t('denied'),invalid_flow:t('error'),exchange_failed:t('error'),
+   unverified:t('error'),unavailable:t('error'),supabase_unavailable:t('error'),
+   supabase_not_configured:t('error'),invalid_credentials:t('invalid_credentials'),
+   signup_failed:t('error'),email_not_verified:t('email_not_verified'),forbidden:t('error'),
+   invalid_input:t('error'),weak_password:t('weak_password'),rate_limited:t('rate_limited')}
+ };
 }
+const LANGUAGE_STORAGE_KEY='city-guide-signin-language';
 
 export default function SigninPage(){
   // Turkish is the default for new visitors, regardless of browser language.
@@ -126,22 +141,28 @@ export default function SigninPage(){
   const [busy,setBusy]=useState(false);
   const [errorCode,setErrorCode]=useState('');
   const [sent,setSent]=useState(false);
-  const t=translations[lang];
+  const t=getCopy(lang);
 
   useEffect(()=>{
     const search=new URLSearchParams(window.location.search);
     const requested=search.get('lang');
+    let shared:string|null=null;
     let stored:string|null=null;
-    try {stored=window.localStorage.getItem(LANGUAGE_STORAGE_KEY)} catch { /* Storage may be disabled. */ }
+    try {
+      shared=window.localStorage.getItem('city-guide-language');
+      stored=window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    } catch { /* Storage may be disabled. */ }
     if(isLang(requested))setLang(requested);
+    else if(isLang(shared))setLang(shared);
     else if(isLang(stored))setLang(stored);
+    else {setLang('tr');try{window.localStorage.setItem(LANGUAGE_STORAGE_KEY,'tr');window.localStorage.setItem('city-guide-language','tr')}catch{/* Optional preference. */}}
     const reason=search.get('oauth_error');
     if(reason)setErrorCode(reason);
   },[]);
 
   function changeLanguage(next:Lang){
     setLang(next);
-    try {window.localStorage.setItem(LANGUAGE_STORAGE_KEY,next)} catch { /* Optional preference. */ }
+    try {window.localStorage.setItem(LANGUAGE_STORAGE_KEY,next);window.localStorage.setItem('city-guide-language',next)} catch { /* Optional preference. */ }
   }
   function googleSignin(){
     const next=new URLSearchParams(window.location.search).get('return_to')||'/tourist';
@@ -167,7 +188,7 @@ export default function SigninPage(){
 
   const inputStyle={display:'block',width:'100%',border:'1px solid #ddd',borderRadius:9,padding:12,marginTop:6} as const;
   return <main style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:24,background:'#f9f7fa'}}>
-    <section lang={lang} style={{background:'white',borderRadius:20,padding:28,width:'100%',maxWidth:400,boxShadow:'0 6px 30px #00000012'}}>
+    <section lang={lang} dir={isRtl(lang)?'rtl':'ltr'} style={{background:'white',borderRadius:20,padding:28,width:'100%',maxWidth:400,boxShadow:'0 6px 30px #00000012'}}>
       <header style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,marginBottom:20,flexWrap:'wrap'}}>
         <div style={{display:'flex',alignItems:'center',gap:10,minWidth:0}}><img src="/images/city-guide-logo.webp" alt="City Guide logo" width={64} height={64} style={{display:'block',width:64,height:64,objectFit:'contain',objectPosition:'center',flexShrink:0}}/><h1 style={{fontSize:25,fontWeight:700,margin:0,whiteSpace:'nowrap'}}>City Guide</h1></div>
         <label htmlFor="signin-language" style={{fontSize:12,color:'#555',display:'grid',gap:4}}>
@@ -175,9 +196,7 @@ export default function SigninPage(){
           <select id="signin-language" aria-label={t.language} value={lang}
             onChange={e=>changeLanguage(e.target.value as Lang)}
             style={{background:'#fff',color:'#333',border:'1px solid #ddd',borderRadius:8,padding:'7px 9px',fontSize:13,cursor:'pointer'}}>
-            <option value="tr">TR · Türkçe</option>
-            <option value="ru">RU · Русский</option>
-            <option value="en">EN · English</option>
+            {languageOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
       </header>

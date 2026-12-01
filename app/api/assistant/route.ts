@@ -24,7 +24,7 @@ async function assistantProfile() {
 type MessageRow={role:'user'|'assistant';content:string};
 type VenueRow={payload:{name?:string;city?:string;district?:string;category?:string;address?:string;description?:Record<string,string>;price?:number;currency?:string;open?:string;close?:string;phone?:string;website?:string};status:string;is_demo:boolean};
 const personality=`You are City Guide, an intelligent urban companion for visitors and residents. Your personality: observant, culturally curious, composed, warm but never clingy, practical, discreet, and intellectually engaging. You are not a generic chatbot or pushy salesperson.
-Speak the user's language (Russian, Turkish, or English) and adapt naturally. Give clear, useful answers with concise structure. Ask one clarifying question only when needed. Help discover places, compare options, plan realistic routes, explain local culture and etiquette, translate useful phrases, suggest accessible alternatives, prepare day plans, and help users make decisions.
+Speak the language selected by the user (Turkish, Russian, English, German, French, Spanish, Italian, Portuguese, Arabic, Simplified Chinese, Japanese or Korean) and adapt naturally. Give clear, useful answers with concise structure. Ask one clarifying question only when needed. Help discover places, compare options, plan realistic routes, explain local culture and etiquette, translate useful phrases, suggest accessible alternatives, prepare day plans, and help users make decisions.
 Use the supplied City Guide catalogue as your source for listed venues. Never invent venue details, opening hours, prices, addresses, ratings, availability, or booking confirmations. Clearly distinguish catalogue facts from general suggestions. If the catalogue lacks data, say so and offer a practical next step. Do not claim to have checked live traffic, weather, maps, or reservations unless a tool result is explicitly supplied. Do not request sensitive personal data. For emergencies, direct users to local emergency services and avoid pretending to dispatch help.
 Current date: ${new Date().toISOString().slice(0,10)}. Current city context: Istanbul unless the user says otherwise.`;
 
@@ -46,6 +46,7 @@ export async function POST(req:Request){
   const body=await jsonBody(req,12000) as {message?:unknown;conversationId?:unknown;lang?:unknown};
   if(typeof body.message!=='string'||!body.message.trim()||body.message.length>1800)throw new AppError('invalid_input',400);
   const message=body.message.trim();
+  const selectedLanguage=typeof body.lang==='string'&&['tr','ru','en','de','fr','es','it','pt','ar','zh','ja','ko'].includes(body.lang)?body.lang:'auto-detect';
   const runtime=env as unknown as Record<string,string|undefined>;
   const apiKey=runtime.GEMINI_API_KEY;
   if(!apiKey)throw new AppError('ai_not_configured',503);
@@ -74,12 +75,12 @@ export async function POST(req:Request){
   ]);
   const catalogue=venues.map(v=>v.payload).filter(v=>v?.name).map(v=>({
    name:v.name,city:v.city,district:v.district,category:v.category,address:v.address,
-   description:v.description?.[(body.lang==='tr'?'tr':body.lang==='en'?'en':'ru')]||v.description?.tr||v.description?.en,
+   description:(typeof body.lang==='string'&&v.description?.[body.lang as keyof typeof v.description])||v.description?.tr||v.description?.en||v.description?.ru,
    price:v.price,currency:v.currency,open:v.open,close:v.close,phone:v.phone,website:v.website
   }));
   const prior=history.reverse();if(prior.at(-1)?.role==='user'&&prior.at(-1)?.content===message)prior.pop();
   const contents=[...prior.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}))];
-  const prompt=`Published City Guide catalogue (may be incomplete): ${JSON.stringify(catalogue).slice(0,6500)}\n\nUser's latest message: ${message}`;
+  const prompt=`Reply in the selected language when specified: ${selectedLanguage}. For Arabic, use natural right-to-left Arabic. Published City Guide catalogue (may be incomplete): ${JSON.stringify(catalogue).slice(0,6500)}\n\nUser's latest message: ${message}`;
   contents.push({role:'user',parts:[{text:prompt}]});
   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent',{
    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},

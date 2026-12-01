@@ -1,6 +1,8 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
 import {CONTACT_EMAIL,type LegalLang} from '@/lib/legal';
+import {languageOptions,isLang,isRtl} from '@/lib/model';
+import {translate} from '@/lib/i18n';
 
 const copy={
  en:{title:'Delete your account',intro:'This permanently deletes your City Guide account and the data linked to it. This cannot be undone.',
@@ -51,12 +53,13 @@ export default function DeleteAccountPage(){
  const[state,setState]=useState<State>('loading');
  const[info,setInfo]=useState<Info|null>(null);
  const[typed,setTyped]=useState('');const[busy,setBusy]=useState(false);const[error,setError]=useState('');
- const t=copy[lang];
+ const t=copy[lang as 'en'|'ru'|'tr']||copy.en;
+ const showLegalNotice=lang!=='en'&&lang!=='ru'&&lang!=='tr';
  useEffect(()=>{
   try{
    const q=new URLSearchParams(location.search).get('lang');
    const saved=localStorage.getItem('city-guide-language')||localStorage.getItem('city-guide-signin-language');
-   const pick=[q,saved].find(v=>v==='ru'||v==='tr'||v==='en');
+   const pick=[q,saved].find(isLang);
    if(pick)setLang(pick as LegalLang);
   }catch{}
   fetch('/api/account/delete',{cache:'no-store'}).then(async r=>{
@@ -67,7 +70,7 @@ export default function DeleteAccountPage(){
    setInfo(d as Info);setState('ready');
   }).catch(()=>setState('error'));
  },[]);
- function change(next:LegalLang){setLang(next);try{localStorage.setItem('city-guide-language',next)}catch{}}
+ function change(next:LegalLang){setLang(next);try{localStorage.setItem('city-guide-language',next);localStorage.setItem('city-guide-signin-language',next)}catch{}}
  async function submit(e:FormEvent){
   e.preventDefault();setBusy(true);setError('');
   try{
@@ -81,14 +84,15 @@ export default function DeleteAccountPage(){
  const link={color:'#c93270',textDecoration:'underline'};
  const button={padding:13,borderRadius:9,background:'#c93270',color:'#fff',cursor:'pointer',width:'100%',display:'block',textAlign:'center' as const};
  return <main style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:24,background:'#f9f7fa'}}>
-  <section lang={lang} style={{background:'white',padding:28,borderRadius:20,maxWidth:480,width:'100%',display:'grid',gap:16,lineHeight:1.5}}>
+  <section lang={showLegalNotice?'en':lang} dir={showLegalNotice?'ltr':isRtl(lang)?'rtl':'ltr'} style={{background:'white',padding:28,borderRadius:20,maxWidth:480,width:'100%',display:'grid',gap:16,lineHeight:1.5}}>
    <header style={{display:'flex',justifyContent:'space-between',gap:20}}>
     <b>City Guide</b>
-    <select aria-label="Language" value={lang} onChange={e=>change(e.target.value as LegalLang)}>
-     <option value="en">English</option><option value="ru">Русский</option><option value="tr">Türkçe</option>
+    <select aria-label="Language" value={lang} onChange={e=>{if(isLang(e.target.value))change(e.target.value)}}>
+     {languageOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
     </select>
    </header>
    <h1 style={{fontSize:26,fontWeight:700}}>{t.title}</h1>
+   {showLegalNotice&&<p role="note" style={{fontSize:13,color:'#765b2a',background:'#fff7e6',padding:10,borderRadius:8}}>{translate('legal_notice',lang)}</p>}
    {state==='loading'&&<p>{t.wait}</p>}
    {state==='error'&&<p role="alert" style={{color:'#a20b40'}}>{t.failed}</p>}
    {state==='anon'&&<><p>{t.needSignin}</p><a href="/signin?return_to=/tourist" style={button}>{t.signInBtn}</a></>}

@@ -4,12 +4,13 @@ export const OPERATOR = 'City Guide İstanbul';
 export const CONTACT_EMAIL = 'nncdecdgc@gmail.com';
 export const POLICY_UPDATED = '2026-11-10';
 
-export type LegalLang = 'ru' | 'tr' | 'en';
+import type {Lang} from './model';
+export type LegalLang = Lang;
 export type PolicySection = { h: string; p?: string[]; ul?: string[] };
 export type PolicyCopy = { title: string; updated: string; sections: PolicySection[]; deleteLink: string; back: string };
 
 // {email} и {operator} подставляются на странице.
-export const policy: Record<LegalLang, PolicyCopy> = {
+export const policy: Partial<Record<LegalLang, PolicyCopy>> = {
   en: {
     title: 'Privacy Policy',
     updated: 'Last updated',

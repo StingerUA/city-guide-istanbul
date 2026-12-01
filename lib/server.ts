@@ -1,7 +1,7 @@
 import {getSupabaseUser} from '@/lib/supabase/auth';
 import {list,insertIgnore,DataError} from '@/lib/supabase/data';
 import {accountRole} from './access-policy';
-import {demoVenues,isCategoryEnabled,type Venue,type Profile,type AppState,type Surface,type Feedback,type Review,type Booking} from './model';
+import {demoVenues,isCategoryEnabled,isLang,type Venue,type Profile,type AppState,type Surface,type Feedback,type Review,type Booking} from './model';
 import {AppError} from './errors';
 export {AppError} from './errors';
 export {boundedBody,sameOrigin} from './http-security';
@@ -14,13 +14,14 @@ export async function profile(accessToken?:string):Promise<Profile>{
  let rows=await list<{id:string;email:string;role:'partner'|'tourist';payload:Profile}>(
    'cg_users',{id:'eq.'+user.userId});
  if(!rows.length){
-   const initial:Profile={id:user.userId,name:user.fullName||'City Guide',email:user.email,phone:'',language:'ru',homeAddress:'',role:'tourist'};
+   const initial:Profile={id:user.userId,name:user.fullName||'City Guide',email:user.email,phone:'',language:'tr',homeAddress:'',role:'tourist'};
    await insertIgnore('cg_users',[{id:user.userId,email:user.email,role:'tourist',payload:initial}],'id');
    rows=await list('cg_users',{id:'eq.'+user.userId});
  }
  if(!rows.length)throw new AppError('storage_unavailable',503);
  const saved=rows[0];
  return {...saved.payload,id:user.userId,email:user.email,
+   language:isLang(saved.payload.language)?saved.payload.language:'tr',
    role:accountRole(user.email,saved.role)};
 }
 export async function seed(){

@@ -2,16 +2,27 @@
 import {useState,type Dispatch,type SetStateAction} from 'react';
 import type {Venue,VenueLocation,Lang} from '@/lib/model';
 import {venueLocations} from '@/lib/model';
+import {extraTranslation} from '@/lib/i18n-extra';
 import VenueGeoMap from './venue-geo-map';
 
 type Props={value:Venue;onChange:Dispatch<SetStateAction<Venue>>;lang:Lang};
-const labels={
+const legacyLabels={
  tr:{title:'Harita ve şubeler',subtitle:'Haritaya dokunarak seçili şubenin yerini belirleyin. Tüm şubeler aynı açıklamayı ve fotoğrafları paylaşır.',add:'Şube ekle',remove:'Şubeyi sil',name:'Şube adı',address:'Şube adresi',branch:'Şube',coordinates:'Koordinatlar',limit:'En fazla 50 şube eklenebilir.'},
  ru:{title:'Карта и филиалы',subtitle:'Нажмите на карту, чтобы поставить выбранный филиал. Все точки используют общее описание и фотогалерею.',add:'Добавить точку',remove:'Удалить точку',name:'Название филиала',address:'Адрес филиала',branch:'Филиал',coordinates:'Координаты',limit:'Максимум 50 точек.'},
  en:{title:'Map and branches',subtitle:'Click the map to position the selected branch. All branches share the description and photo gallery.',add:'Add branch',remove:'Remove branch',name:'Branch name',address:'Branch address',branch:'Branch',coordinates:'Coordinates',limit:'Up to 50 locations.'}
 };
+function localizedLabels(lang:Lang){
+ const base=legacyLabels[lang as 'tr'|'ru'|'en']||legacyLabels.en;
+ const get=(key:string,fallback:string)=>extraTranslation('location_'+key,lang)||fallback;
+ return {
+  title:get('map_title',base.title),subtitle:get('map_subtitle',base.subtitle),
+  add:get('add',base.add),remove:get('remove',base.remove),name:get('name',base.name),
+  address:get('address',base.address),branch:get('branch',base.branch),
+  coordinates:get('coordinates',base.coordinates),limit:get('limit',base.limit)
+ };
+}
 export default function VenueLocationEditor({value,onChange,lang}:Props){
- const t=labels[lang];
+ const t=localizedLabels(lang);
  const points=venueLocations(value);
  const [active,setActive]=useState<string|null>(null);
  const selected=points.find(p=>p.id===active)||points[0];

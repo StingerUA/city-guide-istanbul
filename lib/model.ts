@@ -1,6 +1,19 @@
-export type Lang='ru'|'tr'|'en';
-export type Localized=Record<Lang,string>;
-export const locale={ru:'ru-RU',tr:'tr-TR',en:'en-GB'};
+export type Lang='ru'|'tr'|'en'|'de'|'fr'|'es'|'it'|'pt'|'ar'|'zh'|'ja'|'ko';
+export type Localized=Partial<Record<Lang,string>> & {ru:string;tr:string;en:string};
+export const locale:Record<Lang,string>={
+ ru:'ru-RU',tr:'tr-TR',en:'en-GB',de:'de-DE',fr:'fr-FR',es:'es-ES',
+ it:'it-IT',pt:'pt-PT',ar:'ar-SA',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR'
+};
+export const languageOptions:{value:Lang;label:string}[]=[
+ {value:'tr',label:'TR · Türkçe'},{value:'en',label:'EN · English'},{value:'ru',label:'RU · Русский'},
+ {value:'de',label:'DE · Deutsch'},{value:'fr',label:'FR · Français'},{value:'es',label:'ES · Español'},
+ {value:'it',label:'IT · Italiano'},{value:'pt',label:'PT · Português'},{value:'ar',label:'AR · العربية'},
+ {value:'zh',label:'ZH · 中文'},{value:'ja',label:'JA · 日本語'},{value:'ko',label:'KO · 한국어'}
+];
+export function isLang(value:string|null|undefined):value is Lang {
+ return !!value&&['ru','tr','en','de','fr','es','it','pt','ar','zh','ja','ko'].includes(value);
+}
+export function isRtl(lang:Lang){return lang==='ar';}
 export const categories=['restaurant','shopping','fun','nightlife','rent','beauty','history','nature','museum','pray','clinic','emergency','hotel'] as const;
 export type Category=typeof categories[number];
 // Retain historical hotel records, but hide the category until it is enabled.
@@ -24,7 +37,20 @@ export type Booking={id:string;venueId:string;locationId?:string;locationLabel?:
 export type Review={id:string;venueId:string;bookingId:string;userId:string;author:string;rating:number;text:string;createdAt:string;isDemo:boolean;status?:'published'|'hidden';reply?:string;version?:number};
 export type Feedback={id:string;userId:string;author:string;kind:'app'|'help';rating:number;text:string;createdAt:string;updatedAt:string;status:'open'|'in_progress'|'resolved';reply:string;version:number};
 export type AppState={user:Profile|null;venues:Venue[];bookings:Booking[];favorites:string[];reviews:Review[];mode:'live'|'preview';revision?:string;users?:Profile[];feedback?:Feedback[]};
-export const demoDescription:Localized={ru:'Демонстрационная карточка City Guide. Фото из предоставленных макетов. Цены, расписание и условия приведены только для показа.',tr:'City Guide örnek kaydı. Görseller sağlanan tasarımlardan alınmıştır. Fiyatlar, saatler ve koşullar yalnızca gösterim amaçlıdır.',en:'City Guide sample listing. Photos come from the supplied designs. Prices, hours and terms are illustrative only.'};
+export const demoDescription:Localized={
+ ru:'Демонстрационная карточка City Guide. Фото из предоставленных макетов. Цены, расписание и условия приведены только для показа.',
+ tr:'City Guide örnek kaydı. Görseller sağlanan tasarımlardan alınmıştır. Fiyatlar, saatler ve koşullar yalnızca gösterim amaçlıdır.',
+ en:'City Guide sample listing. Photos come from the supplied designs. Prices, hours and terms are illustrative only.',
+ de:'City Guide-Demoeintrag. Die Bilder stammen aus den bereitgestellten Entwürfen. Preise, Öffnungszeiten und Bedingungen dienen nur zur Veranschaulichung.',
+ fr:'Fiche de démonstration City Guide. Les images proviennent des maquettes fournies. Les prix, horaires et conditions sont donnés à titre indicatif.',
+ es:'Ficha de demostración de City Guide. Las imágenes proceden de los diseños proporcionados. Los precios, horarios y condiciones son solo ilustrativos.',
+ it:'Scheda dimostrativa City Guide. Le immagini provengono dai layout forniti. Prezzi, orari e condizioni sono puramente indicativi.',
+ pt:'Registo de demonstração do City Guide. As imagens vêm dos designs fornecidos. Preços, horários e condições são apenas ilustrativos.',
+ ar:'بطاقة تجريبية من City Guide. الصور مأخوذة من التصاميم المقدمة. الأسعار وساعات العمل والشروط لأغراض العرض فقط.',
+ zh:'City Guide 演示条目。图片来自提供的设计稿。价格、营业时间和条件仅供展示。',
+ ja:'City Guideのデモ掲載情報です。画像は提供されたデザイン案から使用しています。価格、営業時間、条件は説明用です。',
+ ko:'City Guide 데모 항목입니다. 이미지는 제공된 디자인 시안에서 가져왔습니다. 가격, 영업시간 및 조건은 예시용입니다.'
+};
 export const demoVenues:Venue[]=[
 ['demo-marmara','Marmara Balık','restaurant','Fish','Karaköy','restaurant','table',0,41.0247,28.9755],
 ['demo-istinye','İstinye Park','shopping','Mall','Sarıyer','shopping','none',0,41.1103,29.0325],
@@ -35,7 +61,11 @@ export const demoVenues:Venue[]=[
 ['demo-museum','Adalar Müzesi','museum','Museum','Büyükada','museum','ticket',200,40.850,29.126],
 ['demo-mosque','İstanbul · Mimari Rota','pray','Mosque','Beşiktaş','istanbul','none',0,41.042,29.006],
 ['demo-hospital','İstanbul Medical Point','emergency','Hospital','Nişantaşı','hospital','none',0,41.05,28.993]
-].map((v,i)=>({id:String(v[0]),name:String(v[1]),category:v[2] as Category,subcategory:String(v[3]),city:'İstanbul',district:String(v[4]),address:`${v[4]}, İstanbul`,lat:Number(v[8]),lng:Number(v[9]),description:demoDescription,image:`/images/${v[5]}.webp`,gallery:[`/images/${v[5]}.webp`],phone:'',website:'',open:'09:00',close:'22:00',price:Number(v[7]),currency:'TRY',bookingType:v[6] as Venue['bookingType'],capacity:v[6]==='rental'?1:12,alcohol:i===0,status:'published',isDemo:true,ownerId:'demo',updatedAt:'2026-10-08T19:00:00.000Z',version:1,discount:i===0?10:0,services:i===0?[{id:'fish',name:{ru:'Рыба на гриле',tr:'Izgara balık',en:'Grilled fish'},price:750,duration:60,image:'/images/restaurant.webp'},{id:'seafood',name:{ru:'Морепродукты',tr:'Deniz ürünleri',en:'Seafood selection'},price:1100,duration:60,image:'/images/seafood.webp'}]:[]}));
+].map((v,i)=>({id:String(v[0]),name:String(v[1]),category:v[2] as Category,subcategory:String(v[3]),city:'İstanbul',district:String(v[4]),address:`${v[4]}, İstanbul`,lat:Number(v[8]),lng:Number(v[9]),description:demoDescription,image:`/images/${v[5]}.webp`,gallery:[`/images/${v[5]}.webp`],phone:'',website:'',open:'09:00',close:'22:00',price:Number(v[7]),currency:'TRY',bookingType:v[6] as Venue['bookingType'],capacity:v[6]==='rental'?1:12,alcohol:i===0,status:'published',isDemo:true,ownerId:'demo',updatedAt:'2026-10-08T19:00:00.000Z',version:1,discount:i===0?10:0,services:i===0?[{id:'fish',name:{
+ ru:'Рыба на гриле',tr:'Izgara balık',en:'Grilled fish',de:'Gegrillter Fisch',fr:'Poisson grillé',es:'Pescado a la parrilla',it:'Pesce alla griglia',pt:'Peixe grelhado',ar:'سمك مشوي',zh:'烤鱼',ja:'焼き魚',ko:'생선구이'
+},price:750,duration:60,image:'/images/restaurant.webp'},{id:'seafood',name:{
+ ru:'Морепродукты',tr:'Deniz ürünleri',en:'Seafood selection',de:'Meeresfrüchte-Auswahl',fr:'Sélection de fruits de mer',es:'Selección de mariscos',it:'Selezione di frutti di mare',pt:'Seleção de frutos do mar',ar:'تشكيلة من المأكولات البحرية',zh:'海鲜拼盘',ja:'シーフード盛り合わせ',ko:'해산물 모둠'
+},price:1100,duration:60,image:'/images/seafood.webp'}]:[]}));
 export function translated(v:Localized|undefined,l:Lang){return v?.[l]||v?.tr||v?.en||v?.ru||''}
 export function currency(v:number,c:string,l:Lang){return new Intl.NumberFormat(locale[l],{style:'currency',currency:c,minimumFractionDigits:0,maximumFractionDigits:2}).format(v)}
 export function searchText(value:string){return value.normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase('tr').replaceAll('ı','i').trim()}
