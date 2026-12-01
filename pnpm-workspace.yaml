@@ -1,5 +1,7 @@
 # Copied Sites are standalone projects and cannot inherit the monorepo policy.
 minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
 minimumReleaseAgeIgnoreMissingTime: false
 trustLockfile: false
 strictDepBuilds: true
@@ -19,6 +21,7 @@ verifyDepsBeforeRun: false
 optimisticRepeatInstall: false
 overrides:
   miniflare>sharp: 0.35.5
+  cross-spawn: 7.1.2
   esbuild@<0.28.1: 0.28.1
   js-yaml@<4.3.2: 4.3.2
   "@babel/core@<7.29.6": 7.29.6
