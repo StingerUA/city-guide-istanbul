@@ -143,5 +143,11 @@ try{
  await check('partner address hides admin pages and sends tourists back',async()=>{let r=await request('/admin',undefined,undefined,{origin:partnerOrigin});assert.equal(r.headers.get('location'),'/partner');r=await request('/tourist#home',undefined,undefined,{origin:partnerOrigin});assert.equal(r.headers.get('location'),origin+'/tourist')});
  await check('admin address refuses partner data',async()=>assert.equal((await request('/api/state?surface=partner','admin',undefined,{origin:adminOrigin})).status,403));
  await check('unknown address is refused',async()=>assert.equal((await request('/signin',undefined,undefined,{origin:'https://evil.example'})).status,421));
+ const own='https://cityguidetr.com',ownPartner='https://partner.cityguidetr.com',ownAdmin='https://admin.cityguidetr.com';
+ await check('own domain: partner and admin addresses open their panels',async()=>{let r=await request('/',undefined,undefined,{origin:ownPartner});assert.equal(r.status,302);assert.equal(r.headers.get('location'),'/partner');r=await request('/',undefined,undefined,{origin:ownAdmin});assert.equal(r.headers.get('location'),'/admin')});
+ await check('own domain: links between sites stay on cityguidetr.com',async()=>{let r=await request('/partner?x=1',undefined,undefined,{origin:own});assert.equal(r.headers.get('location'),ownPartner+'/partner?x=1');r=await request('/tourist',undefined,undefined,{origin:ownPartner});assert.equal(r.headers.get('location'),own+'/tourist')});
+ await check('workers.dev: links between sites stay on workers.dev',async()=>{const r=await request('/tourist',undefined,undefined,{origin:partnerOrigin});assert.equal(r.headers.get('location'),origin+'/tourist')});
+ await check('www address redirects to the bare domain',async()=>{const r=await request('/tourist?a=1',undefined,undefined,{origin:'https://www.cityguidetr.com'});assert.equal(r.status,301);assert.equal(r.headers.get('location'),own+'/tourist?a=1')});
+ await check('own domain tourist address serves sign-in',async()=>assert.equal((await request('/signin',undefined,undefined,{origin:own})).status,200));
  console.log(JSON.stringify({passed:checks,scope:'compiled Worker with isolated Supabase HTTP fixtures; no external requests'}));
 }finally{await mf.dispose()}

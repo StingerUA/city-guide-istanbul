@@ -1,5 +1,5 @@
 {
-  // Admin panel address: https://city-guide-admin.nncdecdgc.workers.dev
+  // Admin panel addresses: https://admin.cityguidetr.com (custom domain) and https://city-guide-admin.nncdecdgc.workers.dev
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "city-guide-admin",
   "main": "proxy-worker.js",

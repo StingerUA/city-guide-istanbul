@@ -1,7 +1,7 @@
 import app from 'vinext/server/app-router-entry';
 import {AppError} from './lib/errors';
 import {enforceLimit,sameOrigin,securityHeaders} from './lib/http-security';
-import {routeForSite,siteForOrigin,siteOrigins} from './lib/sites';
+import {canonicalRedirect,routeForSite,siteForOrigin,siteOrigins} from './lib/sites';
 
 export default {
  async fetch(request:Request,env:CloudflareEnv,ctx:ExecutionContext){
@@ -14,6 +14,8 @@ export default {
    const allowed=(env.APP_ORIGINS||'https://city-guide-istanbul.nncdecdgc.workers.dev').split(',').map(s=>s.trim());
    const local=['localhost','127.0.0.1'].includes(url.hostname);
    if(!allowed.includes(url.origin)&&!local)throw new AppError('invalid_host',421);
+   const canonical=canonicalRedirect(url,sites);
+   if(canonical)return withSecurity(new Response(null,{status:301,headers:{Location:canonical}}),undefined,site);
    // Partner and admin sites are separate addresses served by this same worker.
    const decision=routeForSite(site,url,sites);
    if(decision&&'status' in decision)throw new AppError(decision.error,decision.status);

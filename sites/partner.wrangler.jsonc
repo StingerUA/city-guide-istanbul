@@ -1,5 +1,5 @@
 {
-  // Partner panel address: https://city-guide-partner.nncdecdgc.workers.dev
+  // Partner panel addresses: https://partner.cityguidetr.com (custom domain) and https://city-guide-partner.nncdecdgc.workers.dev
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "city-guide-partner",
   "main": "proxy-worker.js",
