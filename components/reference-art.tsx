@@ -1,10 +1,9 @@
 import {useId} from 'react';
-import {homePhotoFrames} from '@/lib/catalog-design';
 
-/** Reuse the reference photographs without recreating or generating substitutes. */
+/** Category tile photos (generated for City Guide, 600×450 WebP in /images/categories). */
+const categoryPhotos=new Set(['restaurant','shopping','fun','nightlife','rent','beauty','history','nature','museum','pray','clinic','emergency']);
 export function CategoryPhoto({category}:{category:string}){
- const frame=homePhotoFrames[category];
- return frame ? <svg className="reference-category-photo" viewBox={frame.join(' ')} preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="/images/city-guide-reference.jpg" width="1536" height="1241"/></svg> : null;
+ return categoryPhotos.has(category)?<img className="reference-category-photo" src={'/images/categories/'+category+'.webp'} alt="" width={600} height={450} loading="lazy" decoding="async"/>:null;
 }
 export function Cloudscape(){return <svg className="weather-cloudscape" viewBox="47 335 285 73" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="/images/city-guide-reference.jpg" width="1536" height="1241"/></svg>}
 export function WeatherArt({kind='sun'}:{kind?:'sun'|'cloud'|'rain'}){

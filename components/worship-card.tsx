@@ -5,6 +5,7 @@ import {Sheet,SheetContent,SheetHeader,SheetTitle,SheetDescription} from '@/comp
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import VenueGallery from '@/components/venue-gallery';
+import {TabIndicator} from '@/components/motion';
 import type {Lang,Venue} from '@/lib/model';
 import {wt} from '@/lib/worship-i18n';
 import {worshipTypeKey,worshipStatusKey,worshipDirectionsUrl,worshipMapUrl,type WorshipInfo,type WorshipRoute} from '@/lib/worship';
@@ -96,7 +97,7 @@ export function WorshipSheet({v,lang,t,venues,routes,onOpen,onClose}:{v:Venue;la
    <div className="detail-heading"><div><h2>{v.name}</h2><p><MapPin size={14}/>{v.district} · {v.city}</p></div></div>
    {note&&<p className="worship-lang-note"><Info size={15} aria-hidden="true"/>{note}</p>}
    <Tabs defaultValue="overview" key={v.id}>
-    <TabsList className="detail-tabs worship-tabs">
+    <TabsList className="detail-tabs worship-tabs"><TabIndicator/>
      <TabsTrigger value="overview">{wt('tab_overview',lang)}</TabsTrigger>
      <TabsTrigger value="history">{wt('tab_history',lang)}</TabsTrigger>
      <TabsTrigger value="community">{wt('tab_community',lang)}</TabsTrigger>

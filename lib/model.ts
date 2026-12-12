@@ -20,11 +20,7 @@ export type Category=typeof categories[number];
 // Retain historical hotel records, but hide the category until it is enabled.
 export const visibleCategories=categories.filter(category=>category!=='hotel');
 export function isCategoryEnabled(category:string){return visibleCategories.some(value=>value===category)}
-export const categoryImages:Partial<Record<Category,string>>={
- nightlife:'/images/category-nightlife.webp',
- history:'/images/category-history.webp',
- nature:'/images/category-nature.webp',
-};
+export const categoryImages:Partial<Record<Category,string>>=Object.fromEntries(categories.filter(c=>c!=='hotel').map(c=>[c,'/images/categories/'+c+'.webp']));
 export type VenueLocation={id:string;label:string;address:string;lat:number;lng:number};
 /** Legacy venues without locations continue to have their original single point. */
 export function venueLocations(v:Pick<Venue,'locations'|'address'|'lat'|'lng'|'name'>):VenueLocation[]{

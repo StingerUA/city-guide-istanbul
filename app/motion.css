@@ -1,0 +1,161 @@
+/* Motion system: spring-based interface animation (press feedback, shape morph, staggered entrances,
+   screen transitions, sliding tabs, adaptive navigation). Inspired by Material 3 Expressive springs and
+   iOS fluid interfaces. Everything is disabled for people who ask for reduced motion. */
+:root{
+ --ease-out:cubic-bezier(.22,1,.36,1);
+ --ease-in:cubic-bezier(.4,0,1,1);
+ --ease-spring:cubic-bezier(.25,1.1,.5,1);
+ --ease-spring-bouncy:cubic-bezier(.34,1.45,.64,1);
+ --press-scale:.96;
+}
+@supports (transition-timing-function:linear(0,1)){
+ :root{--ease-spring:linear(0, 0.025, 0.087, 0.171, 0.267, 0.366, 0.463, 0.553, 0.635, 0.708, 0.77, 0.823, 0.868, 0.904, 0.933, 0.955, 0.973, 0.986, 0.996, 1.002, 1.007, 1.009, 1.011, 1.011, 1.011, 1.01, 1.009, 1.008, 1.007, 1.006, 1.005, 1.004, 1.003, 1.003, 1.002, 1.002, 1.001, 1.001, 1.001, 1, 1);--ease-spring-bouncy:linear(0, 0.051, 0.175, 0.334, 0.502, 0.659, 0.793, 0.901, 0.981, 1.035, 1.067, 1.081, 1.083, 1.076, 1.064, 1.051, 1.037, 1.024, 1.014, 1.006, 1, 0.996, 0.994, 0.993, 0.993, 0.994, 0.995, 0.996, 0.997, 0.998, 0.999, 1, 1)}
+}
+
+@keyframes cg-rise{from{opacity:0;transform:translateY(16px) scale(.985)}}
+@keyframes cg-pop-in{from{opacity:0;transform:scale(.88)}}
+@keyframes cg-slide-in{from{opacity:0;transform:translateX(28px)}}
+@keyframes cg-fade{from{opacity:0}}
+@keyframes cg-tab-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes cg-icon-bounce{0%{transform:translateY(4px) scale(.82)}100%{transform:none}}
+@keyframes cg-heart{0%{transform:scale(.55)}45%{transform:scale(1.28)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes cg-ring{from{opacity:.75;transform:scale(.6)}to{opacity:0;transform:scale(1.7)}}
+@keyframes cg-chip{0%{transform:scale(.9)}100%{transform:none}}
+@keyframes cg-spin-in{from{opacity:0;transform:rotate(-90deg) scale(.6)}}
+@keyframes cg-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* Stagger index for list-like containers */
+.reference-guide .category-photo-grid>:nth-child(2),.reference-guide .reference-place-list>:nth-child(2),.reference-guide .reference-subcategories>:nth-child(2),.reference-guide .worship-routes-row>:nth-child(2),.detail-sheet .detail-body>:nth-child(2),.stats-grid>:nth-child(2),.worship-route-stops>:nth-child(2){--i:1}
+.reference-guide .category-photo-grid>:nth-child(3),.reference-guide .reference-place-list>:nth-child(3),.reference-guide .reference-subcategories>:nth-child(3),.reference-guide .worship-routes-row>:nth-child(3),.detail-sheet .detail-body>:nth-child(3),.stats-grid>:nth-child(3),.worship-route-stops>:nth-child(3){--i:2}
+.reference-guide .category-photo-grid>:nth-child(4),.reference-guide .reference-place-list>:nth-child(4),.reference-guide .reference-subcategories>:nth-child(4),.reference-guide .worship-routes-row>:nth-child(4),.detail-sheet .detail-body>:nth-child(4),.stats-grid>:nth-child(4),.worship-route-stops>:nth-child(4){--i:3}
+.reference-guide .category-photo-grid>:nth-child(5),.reference-guide .reference-place-list>:nth-child(5),.reference-guide .reference-subcategories>:nth-child(5),.reference-guide .worship-routes-row>:nth-child(5),.detail-sheet .detail-body>:nth-child(5),.stats-grid>:nth-child(5),.worship-route-stops>:nth-child(5){--i:4}
+.reference-guide .category-photo-grid>:nth-child(6),.reference-guide .reference-place-list>:nth-child(6),.reference-guide .reference-subcategories>:nth-child(6),.reference-guide .worship-routes-row>:nth-child(6),.detail-sheet .detail-body>:nth-child(6),.stats-grid>:nth-child(6),.worship-route-stops>:nth-child(6){--i:5}
+.reference-guide .category-photo-grid>:nth-child(7),.reference-guide .reference-place-list>:nth-child(7),.reference-guide .reference-subcategories>:nth-child(7),.reference-guide .worship-routes-row>:nth-child(7),.detail-sheet .detail-body>:nth-child(7),.stats-grid>:nth-child(7),.worship-route-stops>:nth-child(7){--i:6}
+.reference-guide .category-photo-grid>:nth-child(8),.reference-guide .reference-place-list>:nth-child(8),.reference-guide .reference-subcategories>:nth-child(8),.reference-guide .worship-routes-row>:nth-child(8),.detail-sheet .detail-body>:nth-child(8),.stats-grid>:nth-child(8),.worship-route-stops>:nth-child(8){--i:7}
+.reference-guide .category-photo-grid>:nth-child(9),.reference-guide .reference-place-list>:nth-child(9),.reference-guide .reference-subcategories>:nth-child(9),.reference-guide .worship-routes-row>:nth-child(9),.detail-sheet .detail-body>:nth-child(9),.stats-grid>:nth-child(9),.worship-route-stops>:nth-child(9){--i:8}
+.reference-guide .category-photo-grid>:nth-child(10),.reference-guide .reference-place-list>:nth-child(10),.reference-guide .reference-subcategories>:nth-child(10),.reference-guide .worship-routes-row>:nth-child(10),.detail-sheet .detail-body>:nth-child(10),.stats-grid>:nth-child(10),.worship-route-stops>:nth-child(10){--i:9}
+.reference-guide .category-photo-grid>:nth-child(11),.reference-guide .reference-place-list>:nth-child(11),.reference-guide .reference-subcategories>:nth-child(11),.reference-guide .worship-routes-row>:nth-child(11),.detail-sheet .detail-body>:nth-child(11),.stats-grid>:nth-child(11),.worship-route-stops>:nth-child(11){--i:10}
+.reference-guide .category-photo-grid>:nth-child(12),.reference-guide .reference-place-list>:nth-child(12),.reference-guide .reference-subcategories>:nth-child(12),.reference-guide .worship-routes-row>:nth-child(12),.detail-sheet .detail-body>:nth-child(12),.stats-grid>:nth-child(12),.worship-route-stops>:nth-child(12){--i:11}
+
+/* 1. Press feedback + shape morph (pills square off slightly while pressed, then spring back) */
+.reference-guide .category-photo-grid>button,
+.reference-guide .reference-place-actions>button,.reference-guide .reference-place-actions>a,
+.reference-guide .reference-subcategories>button,
+.reference-guide .reference-map-button,
+.reference-guide .worship-row,.reference-guide .worship-route-card,.reference-guide .worship-row-directions,
+.reference-guide .reference-favorite,.reference-guide .reference-navigation>button,
+.mode-toggle,.button,.worship-stop-name,[data-slot=tabs-trigger]{
+ transition:transform .5s var(--ease-spring-bouncy),border-radius .45s var(--ease-spring),width .45s var(--ease-spring-bouncy),background-color .25s var(--ease-out),border-color .25s var(--ease-out),color .25s var(--ease-out),box-shadow .35s var(--ease-out),filter .2s;
+ -webkit-tap-highlight-color:transparent;
+}
+.reference-guide .category-photo-grid>button:active,
+.reference-guide .reference-place-actions>button:active,.reference-guide .reference-place-actions>a:active,
+.reference-guide .reference-subcategories>button:active,
+.reference-guide .reference-map-button:active,
+.reference-guide .worship-row-directions:active,
+.reference-guide .reference-navigation>button:active,
+.mode-toggle:active,.button:active,[data-slot=tabs-trigger]:active{
+ transform:scale(var(--press-scale));transition-duration:.12s,.18s,.18s,.12s,.12s,.12s,.12s,.12s;transition-timing-function:var(--ease-out);
+}
+.reference-guide .worship-row:active,.reference-guide .worship-route-card:active{transform:scale(.985);transition-duration:.12s;transition-timing-function:var(--ease-out)}
+.reference-guide .reference-place-actions>button:active,.reference-guide .reference-place-actions>a:active,
+.reference-guide .reference-subcategories>button:active,.reference-guide .reference-map-button:active,
+.button:active{border-radius:14px}
+.mode-toggle:active,.reference-guide .worship-row-directions:active{border-radius:13px}
+.reference-guide .reference-navigation>button:not(.reference-home-pin):active{border-radius:16px}
+.reference-guide .reference-navigation>.reference-home-pin:active{transform:scale(.9)}
+.reference-guide .reference-favorite:active{transform:scale(.86);transition-duration:.12s}
+@media (hover:hover){
+ .reference-guide .worship-row:hover,.reference-guide .worship-route-card:hover{transform:translateY(-2px)}
+ .reference-guide .category-photo-grid>button:hover{transform:translateY(-3px)}
+}
+
+/* 2. Staggered entrances */
+.reference-guide .traveler-greeting{animation:cg-rise .55s var(--ease-spring) backwards}
+.reference-guide .weather-card{animation:cg-rise .6s var(--ease-spring) .05s backwards}
+.reference-guide .tourist-search{animation:cg-rise .6s var(--ease-spring) .1s backwards}
+.reference-guide .home-section-title{animation:cg-fade .4s var(--ease-out) .14s backwards}
+.reference-guide .category-photo-grid>button{animation:cg-rise .6s var(--ease-spring) backwards;animation-delay:calc(var(--i,0) * 32ms + 160ms)}
+.reference-guide .reference-category-heading{animation:cg-rise .5s var(--ease-spring) backwards}
+.reference-guide .reference-subcategories>button{animation:cg-pop-in .5s var(--ease-spring-bouncy) backwards;animation-delay:calc(var(--i,0) * 40ms + 60ms)}
+.reference-guide .worship-routes-heading{animation:cg-rise .5s var(--ease-spring) .1s backwards}
+.reference-guide .worship-route-card{animation:cg-slide-in .6s var(--ease-spring) backwards;animation-delay:calc(var(--i,0) * 50ms + 140ms)}
+.reference-guide .reference-place-list>:nth-child(-n+10){animation:cg-rise .6s var(--ease-spring) backwards;animation-delay:calc(var(--i,0) * 45ms + 120ms)}
+@supports (animation-timeline:view()){
+ .reference-guide .reference-place-list>:nth-child(n+11){animation:cg-rise 1ms linear backwards;animation-timeline:view();animation-range:entry 0% entry 45%}
+}
+.stats-grid>.stat-card{animation:cg-rise .55s var(--ease-spring) backwards;animation-delay:calc(var(--i,0) * 50ms)}
+.reference-guide .weather-value strong{display:inline-block;animation:cg-pop-in .5s var(--ease-spring-bouncy) backwards}
+.reference-guide .weather-card .weather-art{animation:cg-float 6s ease-in-out infinite}
+.mode-toggle>svg{animation:cg-spin-in .5s var(--ease-spring-bouncy)}
+
+/* 3. Screen transitions (View Transitions API): drill-in slides, tab switches fade through */
+.reference-guide .tourist-header{view-transition-name:cg-header}
+.reference-guide .reference-navigation.tourist-navigation{view-transition-name:cg-nav}
+html[data-vt=theme] .reference-guide .tourist-header,html[data-vt=theme] .reference-guide .reference-navigation.tourist-navigation{view-transition-name:none}
+@keyframes cg-vt-out-start{to{opacity:0;transform:translateX(-28px)}}
+@keyframes cg-vt-out-end{to{opacity:0;transform:translateX(28px)}}
+@keyframes cg-vt-in-end{from{opacity:0;transform:translateX(40px)}}
+@keyframes cg-vt-in-start{from{opacity:0;transform:translateX(-40px)}}
+@keyframes cg-vt-fade-out{to{opacity:0}}
+@keyframes cg-vt-fade-in{from{opacity:0;transform:scale(.985)}}
+@keyframes cg-vt-reveal{from{clip-path:circle(0 at var(--vt-x,50%) var(--vt-y,0))}to{clip-path:circle(150vmax at var(--vt-x,50%) var(--vt-y,0))}}
+html[data-vt=forward]::view-transition-old(root){animation:cg-vt-out-start .2s var(--ease-in) both}
+html[data-vt=forward]::view-transition-new(root){animation:cg-vt-in-end .55s var(--ease-spring) .04s both}
+html[data-vt=back]::view-transition-old(root){animation:cg-vt-out-end .2s var(--ease-in) both}
+html[data-vt=back]::view-transition-new(root){animation:cg-vt-in-start .55s var(--ease-spring) .04s both}
+html[dir=rtl][data-vt=forward]::view-transition-old(root){animation-name:cg-vt-out-end}
+html[dir=rtl][data-vt=forward]::view-transition-new(root){animation-name:cg-vt-in-start}
+html[dir=rtl][data-vt=back]::view-transition-old(root){animation-name:cg-vt-out-start}
+html[dir=rtl][data-vt=back]::view-transition-new(root){animation-name:cg-vt-in-end}
+html[data-vt=fade]::view-transition-old(root){animation:cg-vt-fade-out .15s var(--ease-in) both}
+html[data-vt=fade]::view-transition-new(root){animation:cg-vt-fade-in .4s var(--ease-out) .05s both}
+html[data-vt=theme]::view-transition-old(root){animation:none}
+html[data-vt=theme]::view-transition-new(root){animation:cg-vt-reveal .7s cubic-bezier(.65,0,.35,1) both}
+
+/* 4. Sheets and dialogs: spring in, quick out; on phones the detail sheet rises from the bottom */
+[data-slot=sheet-overlay][data-state=open],[data-slot=dialog-overlay][data-state=open]{animation-duration:.35s!important;animation-timing-function:var(--ease-out)!important}
+[data-slot=sheet-overlay],[data-slot=dialog-overlay]{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+[data-slot=sheet-content][data-state=open]{animation-duration:.6s!important;animation-timing-function:var(--ease-spring)!important}
+[data-slot=sheet-content][data-state=closed]{animation-duration:.24s!important;animation-timing-function:var(--ease-in)!important}
+[data-slot=dialog-content][data-state=open]{animation-duration:.45s!important;animation-timing-function:var(--ease-spring-bouncy)!important}
+[data-slot=dialog-content][data-state=closed]{animation-duration:.16s!important;animation-timing-function:var(--ease-in)!important}
+@media (max-width:640px){
+ .detail-sheet[data-state=open]{--tw-enter-translate-x:0!important;--tw-enter-translate-y:100%!important}
+ .detail-sheet[data-state=closed]{--tw-exit-translate-x:0!important;--tw-exit-translate-y:100%!important}
+}
+.detail-sheet .detail-body>:nth-child(-n+6){animation:cg-rise .55s var(--ease-spring) backwards;animation-delay:calc(var(--i,0) * 45ms + 120ms)}
+.worship-route-stops>li{animation:cg-slide-in .5s var(--ease-spring) backwards;animation-delay:calc(var(--i,0) * 35ms + 80ms)}
+
+/* 5. Tabs: a sliding pill follows the active tab; new content eases in */
+.detail-tabs{position:relative}
+.tab-indicator{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--ui-ink);opacity:0;pointer-events:none;will-change:transform}
+.has-tab-indicator>.tab-indicator{opacity:1}
+.tab-indicator.ready{transition:transform .5s var(--ease-spring),width .5s var(--ease-spring),height .3s var(--ease-out)}
+.has-tab-indicator [data-slot=tabs-trigger]{position:relative;z-index:1}
+.detail-tabs.has-tab-indicator [data-slot=tabs-trigger][data-state=active]{background:transparent!important}
+[data-slot=tabs-content][data-state=active]{animation:cg-tab-in .38s var(--ease-out) backwards}
+
+/* 6. Navigation: the active pill grows with a spring, the icon bounces; the bar shrinks while scrolling down */
+.reference-guide .reference-navigation.tourist-navigation{transition:transform .55s var(--ease-spring),width .5s var(--ease-spring),height .5s var(--ease-spring),box-shadow .3s var(--ease-out)}
+.reference-guide .reference-navigation.tourist-navigation[data-compact]{width:min(calc(100% - 88px),420px);height:58px;transform:translateX(-50%) translateY(6px)}
+.reference-guide .reference-navigation.tourist-navigation[data-compact]>.reference-home-pin{transform:scale(.9)}
+.reference-guide .reference-navigation>.reference-home-pin{transition:transform .5s var(--ease-spring-bouncy),box-shadow .3s var(--ease-out)}
+.reference-guide .reference-navigation>button[aria-current=page]>svg{animation:cg-icon-bounce .55s var(--ease-spring-bouncy)}
+
+/* 7. Header lifts off the page once content scrolls under it */
+@supports (animation-timeline:scroll()){
+ @keyframes cg-header-lift{to{box-shadow:0 10px 28px -16px rgba(30,15,40,.28)}}
+ .reference-guide .tourist-header{animation:cg-header-lift linear both;animation-timeline:scroll(root);animation-range:0 90px}
+}
+
+/* 8. Small rewards: favourite heart pops with a ring, chosen chips settle with a bounce */
+.reference-guide .reference-favorite.selected>svg{animation:cg-heart .6s var(--ease-out)}
+.reference-guide .reference-favorite.selected::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid currentColor;pointer-events:none;animation:cg-ring .6s var(--ease-out) forwards}
+.reference-guide .reference-subcategories>button.active{animation:cg-chip .45s var(--ease-spring-bouncy)}
+
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-delay:0s!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+ .tab-indicator.ready{transition:none}
+}
