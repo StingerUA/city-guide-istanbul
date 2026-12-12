@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from 'next';
+import {headers} from 'next/headers';
 import './globals.css';
 import './tourist-design.css';
+import './theme-modern.css';
 export const metadata: Metadata = { title: 'City Guide · İstanbul', description: 'İstanbul için şehir rehberi ve iş ortağı paneli. Русский · Türkçe · English.', manifest: '/manifest.webmanifest', icons: { icon: '/favicon.svg?v=2', shortcut: '/favicon.svg?v=2' }, appleWebApp: { capable: true, title: 'City Guide', statusBarStyle: 'default' } };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#c93270' };
-export default function RootLayout({ children }: {children: React.ReactNode}) {return <html lang="tr"><body>{children}</body></html>;}
+export default async function RootLayout({ children }: {children: React.ReactNode}) {
+  // The worker issues a fresh CSP nonce per request (x-nonce); every script tag must carry it.
+  const nonce=(await headers()).get('x-nonce')??undefined;
+  return <html lang="tr" data-mode="light" suppressHydrationWarning><head><script src="/theme-init.js" nonce={nonce}></script></head><body>{children}</body></html>;
+}

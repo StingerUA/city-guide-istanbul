@@ -1,0 +1,142 @@
+/* City Guide · "light modern" theme tokens, Manrope typeface, dark mode and the
+   restyled shared components (panels, buttons, tables, dialogs) used by the
+   partner and admin panels as well as the traveler app.
+   Loaded after globals.css and tourist-design.css. */
+
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/Manrope-cyrillic-ext.woff2') format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/Manrope-cyrillic.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/Manrope-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/Manrope-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ---------- Tokens: light ---------- */
+html:root{
+ --cg-deep:#C43D76;--cg-mid:#D9679A;--cg-pale:#F5BCD2;--cg-tint:#FBEEF4;--cg-on-tint:#A1305F;--cg-text:#C43D76;--cg-ink:#1D1B22;
+ --ui-bg:#FFFFFF;--ui-page:#F6F3F7;--ui-soft:#F5F1F4;--ui-card:#FFFFFF;--ui-ink:#1D1B22;--ui-muted:#6B6573;--ui-line:#EEE7EC;
+ --ui-shadow:0 10px 30px rgba(60,30,50,.12);--ui-glass:rgba(255,255,255,.94);
+ --wx-bg:#FFF4DF;--wx-ink:#2B2316;--wx-muted:#6B5A3B;
+ --ok-bg:#E2F4EA;--ok-ink:#1B6B45;--warn-bg:#FFF1DA;--warn-ink:#7A4B00;--bad-bg:#FBE7E6;--bad-ink:#9B2C27;--info-bg:#E8EEFA;--info-ink:#2B4C9B;
+ --background:var(--ui-page);--foreground:var(--ui-ink);--card:var(--ui-card);--card-foreground:var(--ui-ink);--popover:var(--ui-card);--popover-foreground:var(--ui-ink);
+ --primary:var(--cg-deep);--primary-foreground:#fff;--secondary:var(--cg-tint);--secondary-foreground:var(--cg-on-tint);--muted:var(--ui-soft);--muted-foreground:var(--ui-muted);
+ --accent:var(--cg-tint);--accent-foreground:var(--cg-on-tint);--border:var(--ui-line);--input:#E4DCE4;--ring:var(--cg-mid);--radius:1rem;
+ --sidebar:var(--ui-card);--sidebar-foreground:#3A3641;--sidebar-primary:var(--cg-deep);--sidebar-primary-foreground:#fff;--sidebar-accent:var(--cg-tint);--sidebar-accent-foreground:var(--cg-on-tint);--sidebar-border:var(--ui-line);--sidebar-ring:var(--cg-mid);
+ color-scheme:light
+}
+html[data-city-theme=blue]{--cg-deep:#28659B;--cg-mid:#4D8FBC;--cg-pale:#B6D8EE;--cg-tint:#EAF2F9;--cg-on-tint:#215783;--cg-text:#28659B}
+html[data-city-theme=green]{--cg-deep:#165344;--cg-mid:#477F6B;--cg-pale:#B4D4C4;--cg-tint:#E8F2EC;--cg-on-tint:#134838;--cg-text:#165344}
+
+/* ---------- Tokens: dark ---------- */
+html[data-mode=dark]{
+ --ui-bg:#141217;--ui-page:#141217;--ui-soft:#221F27;--ui-card:#1E1B22;--ui-ink:#F4F1F6;--ui-muted:#ABA4B3;--ui-line:#2E2934;
+ --ui-shadow:0 10px 30px rgba(0,0,0,.45);--ui-glass:rgba(32,29,37,.95);
+ --cg-tint:#2B1C24;--cg-on-tint:#F58AB7;--cg-text:#F58AB7;
+ --wx-bg:#26211A;--wx-ink:#FFF4DE;--wx-muted:#D9C9A8;
+ --ok-bg:#15301F;--ok-ink:#7FD9A6;--warn-bg:#33270F;--warn-ink:#F3C772;--bad-bg:#3A1A19;--bad-ink:#F2A29D;--info-bg:#18223A;--info-ink:#9DB6EE;
+ --input:#3A3440;--sidebar:#1A171E;--sidebar-foreground:#D9D3DF;
+ color-scheme:dark
+}
+html[data-mode=dark][data-city-theme=blue]{--cg-tint:#16283A;--cg-on-tint:#8EC3EC;--cg-text:#8EC3EC}
+html[data-mode=dark][data-city-theme=green]{--cg-tint:#15291F;--cg-on-tint:#8FD3B6;--cg-text:#8FD3B6}
+
+/* ---------- Base ---------- */
+body,.font-sans{font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Noto Sans JP","Noto Sans KR","Noto Sans SC",sans-serif}
+body{background:var(--ui-page);color:var(--ui-ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.015em}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cg-pale);outline-offset:2px}
+::selection{background:var(--cg-pale);color:var(--cg-ink)}
+
+/* ---------- Buttons & small controls ---------- */
+.button{border:1px solid var(--ui-line);border-radius:999px;padding:11px 18px;background:var(--ui-card);color:var(--ui-ink);font-weight:700;min-height:44px}
+.button:hover{background:var(--ui-soft)}
+.button.primary,.primary{background:var(--cg-deep);border-color:var(--cg-deep);color:#fff}
+.button.primary:hover,.primary:hover{background:var(--cg-deep);filter:brightness(.93)}
+.button.small{min-height:38px;padding:8px 14px}
+.text-button{color:var(--cg-text);font-weight:700}
+.icon-button{border-radius:12px;background:var(--ui-soft);color:var(--ui-muted)}
+.icon-button:hover{background:var(--cg-tint);color:var(--cg-on-tint)}
+.choice{background:var(--ui-card);color:var(--ui-ink);border-radius:999px!important;min-height:40px;border-color:var(--ui-line)!important}
+.danger{color:var(--bad-ink)}
+
+/* ---------- Badges ---------- */
+.badge{border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;background:var(--ui-soft);color:var(--ui-muted)}
+.badge.published,.badge.confirmed,.badge.ready,.badge.resolved{background:var(--ok-bg);color:var(--ok-ink)}
+.badge.pending,.badge.next,.badge.open,.badge.in_progress{background:var(--warn-bg);color:var(--warn-ink)}
+.badge.cancelled{background:var(--bad-bg);color:var(--bad-ink)}
+.badge.completed,.badge.hidden,.badge.archived,.badge.planned,.badge.later{background:var(--ui-soft);color:var(--ui-muted)}
+.badge.demo{background:var(--info-bg);color:var(--info-ink)}
+
+/* ---------- Partner & admin shell ---------- */
+.app-sidebar{border-right:1px solid var(--ui-line)}
+.app-sidebar [data-slot=sidebar-inner],[data-slot=sidebar-inner]{background:var(--sidebar)}
+.brand{font-family:CityGuideScript,cursive;font-style:normal;font-size:38px;line-height:1;color:var(--cg-text)}
+.brand-symbol{display:none}
+.workspace-label{color:var(--ui-muted);font-weight:700;letter-spacing:.04em}
+.side-link{height:44px!important;border-radius:14px!important;font-size:14px!important;font-weight:600;color:var(--sidebar-foreground)}
+.side-link[data-active=true],.side-link.active{background:var(--cg-tint)!important;color:var(--cg-on-tint)!important;font-weight:800}
+.app-main{background:var(--ui-page)}
+.topbar{background:color-mix(in srgb,var(--ui-page) 88%,transparent);border-bottom:1px solid var(--ui-line);backdrop-filter:blur(14px)}
+.topbar .mode-toggle{width:40px;height:40px;flex-basis:40px}
+.breadcrumb b{color:var(--ui-ink);font-weight:800}
+.page-title h1{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.02em;color:var(--ui-ink)}
+.subtitle{color:var(--ui-muted)}
+.page-footer{border-top:1px solid var(--ui-line);color:var(--ui-muted)}
+
+/* ---------- Surfaces ---------- */
+.panel{border:1px solid var(--ui-line);background:var(--ui-card);color:var(--ui-ink);border-radius:24px}
+.stat-card{background:var(--ui-card);border:1px solid var(--ui-line);border-radius:22px;color:var(--ui-ink)}
+.stat-card small,.tiny-line,.subtle-note,.result-count{color:var(--ui-muted)}
+.launch-icon{background:var(--ui-card);color:var(--cg-text)}
+.launch-card{background:var(--cg-tint);border:1px solid color-mix(in srgb,var(--cg-deep) 18%,transparent);border-radius:24px;color:var(--ui-ink)}
+.empty-state{color:var(--ui-muted)}
+.empty-state h3{color:var(--ui-ink)}
+.connection-notice{border:1px solid color-mix(in srgb,var(--warn-ink) 30%,transparent);border-radius:16px;background:var(--warn-bg);color:var(--warn-ink)}
+.place-card{border:1px solid var(--ui-line);border-radius:22px;background:var(--ui-card);color:var(--ui-ink)}
+.place-card:hover{box-shadow:var(--ui-shadow)}
+.offer-banner{background:var(--cg-deep);border-radius:24px}
+.trip-card{border-radius:24px}
+.review p,.review small{color:var(--ui-muted)}
+.review-reply{background:var(--ui-soft);border-radius:14px;color:var(--ui-ink)}
+
+/* ---------- Tables ---------- */
+th{font-size:12px!important;color:var(--ui-muted)!important;font-weight:700!important}
+td{color:var(--ui-ink)}
+tr{border-color:var(--ui-line)!important}
+.table-place b{color:var(--ui-ink)}
+.table-place small{color:var(--ui-muted)}
+
+/* ---------- Forms ---------- */
+.field{color:var(--ui-ink)}
+.field input,.field textarea,.field .choice{background:var(--ui-card);color:var(--ui-ink);border-color:var(--ui-line);border-radius:14px}
+.field input[readonly]{background:var(--ui-soft);color:var(--ui-muted)}
+input,textarea,select{color:inherit}
+
+/* ---------- Dialogs & venue sheet ---------- */
+[data-slot=dialog-content],[data-slot=sheet-content],[data-slot=popover-content],[data-slot=select-content],[data-slot=dropdown-menu-content]{background:var(--ui-card);color:var(--ui-ink);border-color:var(--ui-line)}
+[data-slot=dialog-content]{border-radius:24px}
+.detail-sheet{background:var(--ui-card)!important}
+.detail-sheet [data-slot=sheet-header]{background:var(--ui-card);border-bottom:1px solid var(--ui-line)}
+.detail-sheet>button.absolute,[data-slot=dialog-content]>button.absolute{width:40px;height:40px;display:grid;place-items:center;top:14px!important;right:14px!important;border-radius:20px!important;background:var(--ui-soft)!important;color:var(--ui-ink);opacity:1!important}
+.detail-sheet [data-slot=sheet-title].brand{font-size:32px}
+.detail-sheet [data-slot=sheet-description],.detail-heading p{color:var(--ui-muted);font-size:13px}
+.detail-description{color:var(--ui-ink);opacity:.86;font-size:15px;line-height:1.6;font-weight:500}
+.detail-heading h2{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--ui-ink)}
+.detail-tabs{border-radius:999px!important;background:var(--ui-soft)!important;padding:4px!important}
+.detail-tabs [data-slot=tabs-trigger]{border-radius:999px!important;font-weight:700}
+.detail-tabs [data-slot=tabs-trigger][data-state=active]{background:var(--ui-ink)!important;color:var(--ui-bg)!important}
+.info-row{border-top:1px solid var(--ui-line);color:var(--ui-muted)}
+.info-row b{color:var(--ui-ink)}
+.service-row b{color:var(--ui-ink)}
+.demo-disclaimer{background:var(--info-bg);color:var(--info-ink);border:0;border-radius:14px}
+.detail-bottom{background:color-mix(in srgb,var(--ui-card) 96%,transparent);border-top:1px solid var(--ui-line)}
+.detail-bottom strong{color:var(--ui-ink)}
+.detail-bottom small{color:var(--ui-muted)}
+.detail-bottom .button.primary{min-height:52px;padding:0 24px;font-size:15px}
+
+/* ---------- Dark-mode fixes for remaining hard-coded light surfaces ---------- */
+html[data-mode=dark] .pilot-note,html[data-mode=dark] .budget-note,html[data-mode=dark] .acceptance,html[data-mode=dark] .roadmap-phase,html[data-mode=dark] .exchange-list>div,html[data-mode=dark] .upload-preview,html[data-mode=dark] .booking-venue,html[data-mode=dark] .venue-branch-editor,html[data-mode=dark] .venue-branch-tab,html[data-mode=dark] .venue-visitor-branch,html[data-mode=dark] .venue-photo-placeholder,html[data-mode=dark] .category-strip>button,html[data-mode=dark] .map-place,html[data-mode=dark] .area-links a{background:var(--ui-soft);color:var(--ui-ink);border-color:var(--ui-line)}
+html[data-mode=dark] .category-strip>button.active,html[data-mode=dark] .venue-branch-tab.active,html[data-mode=dark] .venue-visitor-branch.active,html[data-mode=dark] .area-links a.active,html[data-mode=dark] .map-place.active{background:var(--cg-tint);color:var(--cg-on-tint)}
+html[data-mode=dark] .pilot-note p,html[data-mode=dark] .budget-note p,html[data-mode=dark] .roadmap-phase p,html[data-mode=dark] .exchange-list span,html[data-mode=dark] .place-location,html[data-mode=dark] .place-category,html[data-mode=dark] .card-bottom small,html[data-mode=dark] .booking-venue small,html[data-mode=dark] .identity small,html[data-mode=dark] .settings-side p,html[data-mode=dark] .future-grid p,html[data-mode=dark] .approval-copy small,html[data-mode=dark] .review-author small,html[data-mode=dark] .ticket-heading small,html[data-mode=dark] .venue-branch-hint,html[data-mode=dark] .venue-map-help{color:var(--ui-muted)}
+html[data-mode=dark] .favorite,html[data-mode=dark] .image-badge{background:rgba(30,27,34,.92);color:var(--ui-ink)}
+html[data-mode=dark] .photo-fallback{background:var(--ui-soft);color:var(--ui-muted)}
+html[data-mode=dark] .avatar,html[data-mode=dark] .mini-avatar{background:var(--cg-tint);color:var(--cg-on-tint)}
+html[data-mode=dark] img.venue-map-pin,html[data-mode=dark] .venue-map-canvas img{filter:none}
+html[data-mode=dark] .venue-map-canvas,html[data-mode=dark] .map-frame iframe{filter:brightness(.82) contrast(1.05)}

@@ -3,6 +3,11 @@ import {surfaceWords} from './surface-i18n';
 import {extraTranslation} from './i18n-extra';
 const words:Record<string,[string,string,string]> = {
  appearance:['Оформление','Görünüm','Appearance'],
+ darkMode:['Тёмная тема','Koyu tema','Dark mode'],
+ lightMode:['Светлая тема','Açık tema','Light mode'],
+ categoriesTitle:['Категории','Kategoriler','Categories'],
+ openNow:['Открыто','Açık','Open'],
+ closedNow:['Закрыто','Kapalı','Closed'],
  appColor:['Цвет приложения','Uygulama rengi','App color'],
  pink:['Малиновый','Pembe','Pink'],
  blue:['Синий','Mavi','Blue'],

@@ -8,6 +8,11 @@ import type {Lang} from './model';
 type Row = readonly [string,string,string,string,string,string,string,string,string];
 const rows: Record<string, Row> = {
  language:['Sprache','Langue','Idioma','Lingua','Idioma','اللغة','语言','言語','언어'],
+ darkMode:['Dunkler Modus','Mode sombre','Modo oscuro','Modalità scura','Modo escuro','الوضع الداكن','深色模式','ダークモード','다크 모드'],
+ lightMode:['Heller Modus','Mode clair','Modo claro','Modalità chiara','Modo claro','الوضع الفاتح','浅色模式','ライトモード','라이트 모드'],
+ categoriesTitle:['Kategorien','Catégories','Categorías','Categorie','Categorias','الفئات','分类','カテゴリー','카테고리'],
+ openNow:['Geöffnet','Ouvert','Abierto','Aperto','Aberto','مفتوح','营业中','営業中','영업 중'],
+ closedNow:['Geschlossen','Fermé','Cerrado','Chiuso','Fechado','مغلق','已打烊','営業時間外','영업 종료'],
  appearance:['Darstellung','Apparence','Apariencia','Aspetto','Aparência','المظهر','外观','外観','화면 설정'],
  appColor:['App-Farbe','Couleur de l’application','Color de la aplicación','Colore dell’app','Cor do aplicativo','لون التطبيق','应用颜色','アプリの色','앱 색상'],
  pink:['Pink','Rose','Rosa','Rosa','Rosa','وردي','粉色','ピンク','분홍색'],
