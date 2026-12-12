@@ -1,0 +1,124 @@
+/* Places of worship: list cards, detail sheet and multi-faith walking routes */
+:root{
+ --w-mosque:#12807A;--w-orthodox:#2E5FA8;--w-armenian:#B0482B;--w-catholic:#7C3F98;
+ --w-syriac:#9C4A6E;--w-protestant:#4B6B2E;--w-synagogue:#9A6A0C;
+}
+html[data-mode=dark]{
+ --w-mosque:#2BA39B;--w-orthodox:#4F7FCC;--w-armenian:#D06A4A;--w-catholic:#9A63B8;
+ --w-syriac:#BF6A8E;--w-protestant:#6C8E47;--w-synagogue:#C2921F;
+}
+.worship-type,.worship-stop-dot{--w:var(--w-mosque)}
+.worship-type.greek,.worship-type.orthodox,.worship-stop-dot.greek,.worship-stop-dot.orthodox{--w:var(--w-orthodox)}
+.worship-type.armenian,.worship-stop-dot.armenian{--w:var(--w-armenian)}
+.worship-type.catholic,.worship-stop-dot.catholic{--w:var(--w-catholic)}
+.worship-type.syriac,.worship-stop-dot.syriac{--w:var(--w-syriac)}
+.worship-type.protestant,.worship-stop-dot.protestant{--w:var(--w-protestant)}
+.worship-type.synagogue,.worship-stop-dot.synagogue{--w:var(--w-synagogue)}
+
+.worship-type{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:var(--w);color:#fff;font-size:12px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+.worship-type.on-photo{position:absolute;left:12px;top:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none}
+
+/* List rows */
+.reference-guide .reference-place-list:has(>.worship-row){grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.reference-guide .worship-row{position:relative;display:flex;border:1px solid var(--ui-line);border-radius:22px;background:var(--ui-card);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.reference-guide .worship-row:hover{box-shadow:0 10px 26px rgba(0,0,0,.07)}
+.reference-guide .worship-row:active{transform:scale(.99)}
+.reference-guide .worship-row-main{flex:1;min-width:0;display:flex;gap:14px;align-items:stretch;padding:12px 56px 12px 12px;border:0;background:none;color:var(--ui-ink);text-align:left;cursor:pointer;font:inherit}
+.reference-guide .worship-row-thumb{flex:0 0 auto;width:96px;height:96px;border-radius:16px;overflow:hidden;background:var(--ui-soft)}
+.reference-guide .worship-row-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.reference-guide .worship-row-body{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.worship-type.small{height:22px;padding:0 9px;border-radius:11px;font-size:11px}
+.reference-guide .worship-row-name{font-size:16px;line-height:1.25;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reference-guide .worship-row-meta{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:12.5px;color:var(--ui-muted);line-height:1.35}
+.reference-guide .worship-row-entry{font-weight:800;color:var(--ok-ink)}
+.reference-guide .worship-row-entry.booking,.reference-guide .worship-row-entry.limited{color:var(--warn-ink)}
+.reference-guide .worship-row-entry.ticket{color:var(--info-ink)}
+.reference-guide .worship-row-entry.outside{color:var(--bad-ink)}
+.reference-guide .worship-row-lead{font-size:13px;line-height:1.45;color:var(--ui-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reference-guide .worship-row-directions{position:absolute;right:10px;top:10px;width:40px;height:40px;display:grid;place-items:center;border-radius:20px;background:var(--ui-soft);color:var(--cg-deep);text-decoration:none;transition:transform .2s}
+.reference-guide .worship-row-directions:active{transform:scale(.92)}
+.worship-entry,.worship-fact{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:3px 10px;border-radius:13px;font-size:12.5px;font-weight:700;line-height:1.3}
+.worship-entry{background:var(--ok-bg);color:var(--ok-ink)}
+.worship-entry.booking,.worship-entry.limited{background:var(--warn-bg);color:var(--warn-ink)}
+.worship-entry.ticket{background:var(--info-bg);color:var(--info-ink)}
+.worship-entry.outside{background:var(--bad-bg);color:var(--bad-ink)}
+
+/* Detail sheet */
+.worship-gallery{position:relative}
+.worship-sheet .detail-heading h2{font-size:24px;line-height:1.2}
+.worship-tabs{display:flex!important;justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none;width:100%!important;height:auto!important}
+.worship-tabs::-webkit-scrollbar{display:none}
+.worship-tabs [data-slot=tabs-trigger]{flex:0 0 auto!important;padding:8px 14px!important;white-space:nowrap}
+.worship-tab{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.worship-lead{margin:0;font-size:17px;line-height:1.55;color:var(--ui-ink);font-weight:600}
+.worship-chips{display:flex;flex-wrap:wrap;gap:6px}
+.worship-chip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 12px;border-radius:15px;background:var(--ui-soft);color:var(--ui-ink);font-size:13px;font-weight:700;line-height:1.3}
+.worship-chip.status{background:var(--ok-bg);color:var(--ok-ink)}
+.worship-warning{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--warn-bg);color:var(--warn-ink)}
+.worship-warning svg{flex:0 0 auto;margin-top:2px}
+.worship-warning p{margin:0;font-size:14px;line-height:1.5;font-weight:600}
+.worship-rules{padding:14px 16px;border:1px solid var(--ui-line);border-radius:18px;background:var(--ui-card)}
+.worship-rules h3,.worship-nearby h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:15px;font-weight:800;color:var(--ui-ink)}
+.worship-rules ul{display:flex;flex-direction:column;gap:9px;margin:0;padding:0;list-style:none}
+.worship-rules li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--ui-ink)}
+.worship-rules li svg{flex:0 0 auto;margin-top:1px;color:var(--cg-deep)}
+.worship-tip{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--cg-tint);color:var(--cg-on-tint)}
+.worship-tip svg{flex:0 0 auto;margin-top:2px}
+.worship-tip b{display:block;font-size:13px;font-weight:800;margin-bottom:2px}
+.worship-tip p{margin:0;font-size:14px;line-height:1.5;color:var(--ui-ink)}
+.worship-facts{display:flex;flex-direction:column;border:1px solid var(--ui-line);border-radius:16px;overflow:hidden}
+.worship-facts:empty{display:none}
+.worship-fact-row{display:flex;justify-content:space-between;gap:14px;padding:10px 14px;font-size:14px;line-height:1.4}
+.worship-fact-row+.worship-fact-row{border-top:1px solid var(--ui-line)}
+.worship-fact-row span{color:var(--ui-muted);flex:0 0 auto}
+.worship-fact-row b{color:var(--ui-ink);text-align:right;font-weight:700}
+.worship-lang-note{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;font-size:12.5px;color:var(--ui-muted)}
+.worship-map-button{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;align-self:flex-start}
+.worship-bottom .worship-entry{font-size:14px;min-height:30px;padding:4px 12px;border-radius:15px}
+.worship-bottom>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.worship-bottom .button.primary{display:inline-flex;align-items:center;gap:8px}
+
+/* Route stops (sheet + dialog) */
+.worship-nearby{padding:14px 16px;border-radius:18px;background:var(--ui-soft)}
+.worship-route+.worship-route{margin-top:14px;padding-top:14px;border-top:1px solid var(--ui-line)}
+.worship-route-name{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px}
+.worship-route-name b{font-size:14px;color:var(--ui-ink)}
+.worship-route-name small{flex:0 0 auto;font-size:12px;color:var(--ui-muted);font-weight:700}
+.worship-route-stops{position:relative;display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.worship-route-stops li{position:relative;display:flex;align-items:center;gap:10px;min-height:46px}
+.worship-route-stops li:not(:last-child):before{content:'';position:absolute;left:13px;top:34px;bottom:-14px;width:2px;background:var(--ui-line)}
+.worship-stop-dot{position:relative;z-index:1;flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;border-radius:14px;background:var(--w);color:#fff;font-size:12px;font-weight:800;font-style:normal}
+.worship-stop-name{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 0;border:0;background:none;color:var(--ui-ink);text-align:left;font:inherit}
+button.worship-stop-name{position:relative;padding-right:24px;cursor:pointer}
+button.worship-stop-name svg{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--ui-muted)}
+button.worship-stop-name:hover b{text-decoration:underline}
+.worship-stop-name b{font-size:14px;line-height:1.3;font-weight:700}
+.worship-stop-name small{font-size:12px;color:var(--ui-muted)}
+.worship-route-stops li.current .worship-stop-name b{color:var(--cg-deep)}
+.worship-route-stops li.current .worship-stop-dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--w) 25%,transparent)}
+.worship-route-dialog{width:min(480px,calc(100vw - 32px))!important}
+
+/* Routes strip above the list */
+.reference-guide .worship-routes{display:flex;flex-direction:column;gap:12px}
+.reference-guide .worship-routes-heading h2{display:flex;align-items:center;gap:8px;margin:0;font-size:18px;font-weight:800;color:var(--ui-ink)}
+.reference-guide .worship-routes-heading p{margin:2px 0 0;font-size:14px;color:var(--ui-muted)}
+.reference-guide .worship-routes-row{display:flex;gap:12px;margin:0 -20px;padding:2px 20px 6px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 20px}
+.reference-guide .worship-routes-row::-webkit-scrollbar{display:none}
+.reference-guide .worship-route-card{flex:0 0 auto;width:230px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 16px;border:1px solid var(--ui-line);border-radius:20px;background:var(--ui-card);color:var(--ui-ink);text-align:left;cursor:pointer;scroll-snap-align:start;transition:transform .2s,box-shadow .2s}
+.reference-guide .worship-route-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
+.reference-guide .worship-route-card:active{transform:scale(.98)}
+.reference-guide .worship-route-card b{font-size:15px;line-height:1.3;font-weight:800}
+.worship-route-meta{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ui-muted);font-weight:700}
+.worship-route-dots{display:flex;gap:4px}
+.worship-route-dots .worship-stop-dot{width:12px;height:12px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){.reference-guide .worship-route-card,.reference-guide .worship-row{transition:none}.reference-guide .worship-route-card:hover{transform:none}}
+[dir=rtl] .worship-type.on-photo{left:auto;right:12px}
+[dir=rtl] .worship-stop-name,[dir=rtl] .reference-guide .worship-route-card,[dir=rtl] .reference-guide .worship-row-main{text-align:right;align-items:flex-start}
+[dir=rtl] .reference-guide .worship-row-main{padding:12px 12px 12px 56px}
+[dir=rtl] .reference-guide .worship-row-directions{right:auto;left:10px}
+[dir=rtl] .worship-route-stops li:not(:last-child):before{left:auto;right:13px}
+[dir=rtl] button.worship-stop-name{padding-right:0;padding-left:24px}
+[dir=rtl] button.worship-stop-name svg{right:auto;left:0;transform:translateY(-50%) scaleX(-1)}
+[dir=rtl] .worship-fact-row b{text-align:left}
+.worship-route-dialog [data-slot=dialog-header]{text-align:left;padding-right:44px}
+[dir=rtl] .worship-route-dialog [data-slot=dialog-header]{text-align:right;padding-right:0;padding-left:44px}
