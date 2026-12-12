@@ -16,7 +16,9 @@
   "vars": {
     "SUPABASE_URL": "https://qfohfbuwnpjcbhmyosaf.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_C7LQEZnCjkbSpieihYUz4Q_cZRpII5k",
-    "APP_ORIGINS": "https://city-guide-istanbul.nncdecdgc.workers.dev"
+    "APP_ORIGINS": "https://city-guide-istanbul.nncdecdgc.workers.dev,https://city-guide-partner.nncdecdgc.workers.dev,https://city-guide-admin.nncdecdgc.workers.dev",
+    "PARTNER_ORIGIN": "https://city-guide-partner.nncdecdgc.workers.dev",
+    "ADMIN_ORIGIN": "https://city-guide-admin.nncdecdgc.workers.dev"
   },
   "ratelimits": [
     {

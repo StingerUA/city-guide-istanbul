@@ -1,16 +1,23 @@
 import app from 'vinext/server/app-router-entry';
 import {AppError} from './lib/errors';
 import {enforceLimit,sameOrigin,securityHeaders} from './lib/http-security';
+import {routeForSite,siteForOrigin,siteOrigins} from './lib/sites';
 
 export default {
  async fetch(request:Request,env:CloudflareEnv,ctx:ExecutionContext){
   const url=new URL(request.url);
   const nonce=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24))));
   let response:Response;
+  const sites=siteOrigins(env);
+  const site=siteForOrigin(url.origin,sites);
   try{
-   const allowed=(env.APP_ORIGINS||'https://city-guide-istanbul.nncdecdgc.workers.dev').split(',');
+   const allowed=(env.APP_ORIGINS||'https://city-guide-istanbul.nncdecdgc.workers.dev').split(',').map(s=>s.trim());
    const local=['localhost','127.0.0.1'].includes(url.hostname);
    if(!allowed.includes(url.origin)&&!local)throw new AppError('invalid_host',421);
+   // Partner and admin sites are separate addresses served by this same worker.
+   const decision=routeForSite(site,url,sites);
+   if(decision&&'status' in decision)throw new AppError(decision.error,decision.status);
+   if(decision)return withSecurity(new Response(null,{status:302,headers:{Location:decision.redirect}}),undefined,site);
    // Never trust user-supplied proxy identity or revalidation headers.
    if(url.pathname.startsWith('/api/')){
     const mutation=!['GET','HEAD','OPTIONS'].includes(request.method);
@@ -39,14 +46,21 @@ export default {
      {status:known?e.status:500,headers:{'Cache-Control':'no-store'}});
   }
   const html=response.headers.get('content-type')?.includes('text/html');
-  response=new Response(response.body,response);
-  for(const [name,value]of Object.entries(securityHeaders(html?nonce:undefined)))response.headers.set(name,value);
-  if(url.pathname.startsWith('/api/')||html||response.status>=300&&response.status<400)
-    response.headers.set('Cache-Control','private, no-store');
+  response=withSecurity(response,html?nonce:undefined,site);
+  if(url.pathname.startsWith('/api/')||html)response.headers.set('Cache-Control','private, no-store');
   if(response.status===429)response.headers.set('Retry-After','60');
-  response.headers.delete('X-Powered-By');
   // The framework receives the nonce before rendering and applies it to its own
   // scripts. Never blindly add a trusted nonce to arbitrary response script tags.
   return response;
  }
 };
+
+function withSecurity(input:Response,nonce:string|undefined,site:string){
+ const response=new Response(input.body,input);
+ for(const [name,value]of Object.entries(securityHeaders(nonce)))response.headers.set(name,value);
+ if(response.status>=300&&response.status<400)response.headers.set('Cache-Control','private, no-store');
+ // Keep the partner and admin addresses out of search engines.
+ if(site==='partner'||site==='admin')response.headers.set('X-Robots-Tag','noindex, nofollow');
+ response.headers.delete('X-Powered-By');
+ return response;
+}

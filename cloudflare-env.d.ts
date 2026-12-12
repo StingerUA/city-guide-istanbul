@@ -1,6 +1,8 @@
 interface CloudflareEnv {
   ASSETS?:Fetcher;
   APP_ORIGINS?:string;
+  PARTNER_ORIGIN?:string;
+  ADMIN_ORIGIN?:string;
   AUTH_RATE_LIMITER?:import('./lib/http-security').Limiter;
   AUTH_ACCOUNT_RATE_LIMITER?:import('./lib/http-security').Limiter;
   READ_RATE_LIMITER?:import('./lib/http-security').Limiter;

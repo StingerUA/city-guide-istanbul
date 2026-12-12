@@ -1,0 +1,11 @@
+{
+  // Admin panel address: https://city-guide-admin.nncdecdgc.workers.dev
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "city-guide-admin",
+  "main": "proxy-worker.js",
+  "compatibility_date": "2026-05-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "services": [{ "binding": "APP", "service": "city-guide-istanbul" }],
+  "observability": { "enabled": true, "redact_query_string": true }
+}

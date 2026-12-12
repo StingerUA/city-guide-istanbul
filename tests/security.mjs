@@ -56,10 +56,14 @@ const outbound=async req=>{
 };
 const mf=new Miniflare(convertV4MiniflareOptions({modules,modulesRoot:root,compatibilityDate:config.compatibility_date,compatibilityFlags:config.compatibility_flags,bindings:{...config.vars,SUPABASE_SECRET_KEY:'sb_secret_test_fixture'},ratelimits:Object.fromEntries(config.ratelimits.map(({name,...rest})=>[name,rest])),outboundService:outbound}));
 const origin='https://city-guide-istanbul.nncdecdgc.workers.dev';
+const partnerOrigin='https://city-guide-partner.nncdecdgc.workers.dev',adminOrigin='https://city-guide-admin.nncdecdgc.workers.dev';
+// Partner and admin pages and data live on their own addresses (lib/sites.ts).
+const originFor=url=>/^\/admin(\/|\?|#|$)|[?&]surface=admin(&|$)/.test(url)?adminOrigin:/^\/partner(\/|\?|#|$)|[?&]surface=partner(&|$)/.test(url)?partnerOrigin:origin;
 const cookie=who=>who?{'Cookie':'__Host-cg_access_token='+who}:{};
 async function request(url,who,body,extra={}){
  const method=body===undefined?'GET':'POST';
- return mf.dispatchFetch(origin+url,{method,redirect:'manual',headers:{...cookie(who),'cf-connecting-ip':'192.0.'+Math.floor(++ip/250)+'.'+ip%250,...(body===undefined?{}:{Origin:origin,'Content-Type':'application/json'}),...extra.headers},...(body===undefined?{}:{body:typeof body==='string'?body:JSON.stringify(body)}),...Object.fromEntries(Object.entries(extra).filter(([k])=>k!=='headers'))});
+ const base=extra.origin||originFor(url);
+ return mf.dispatchFetch(base+url,{method,redirect:'manual',headers:{...cookie(who),'cf-connecting-ip':'192.0.'+Math.floor(++ip/250)+'.'+ip%250,...(body===undefined?{}:{Origin:base,'Content-Type':'application/json'}),...extra.headers},...(body===undefined?{}:{body:typeof body==='string'?body:JSON.stringify(body)}),...Object.fromEntries(Object.entries(extra).filter(([k])=>k!=='headers'))});
 }
 let checks=0;
 async function check(name,fn){await fn();checks++;console.log('PASS '+name)}
@@ -130,5 +134,14 @@ try{
  await check('account login throttle applies across IPs',async()=>{denyLogin=true;let r;for(let i=0;i<12;i++)r=await request('/api/auth/session',undefined,{action:'signin',email:'throttle@example.invalid',password:'fixture-password'});assert.equal(r.status,429);assert.equal(r.headers.get('retry-after'),'60');denyLogin=false});
  await check('IP throttle returns 429',async()=>{let r;for(let i=0;i<35;i++)r=await request('/api/auth/google',undefined,undefined,{headers:{'cf-connecting-ip':'198.51.100.9'}});assert.equal(r.status,429)});
  await check('logout revokes provider and clears cookies',async()=>{const r=await status('/api/auth/session','tourist',{action:'signout'},200);assert.equal((await r.json()).revoked,true);assert.equal(revoked,true);assert.match(r.headers.get('set-cookie'),/Max-Age=0/i)});
+ await check('tourist address sends partner pages to the partner address',async()=>{const r=await request('/partner?x=1',undefined,undefined,{origin});assert.equal(r.status,302);assert.equal(r.headers.get('location'),partnerOrigin+'/partner?x=1')});
+ await check('tourist address does not show admin pages',async()=>{const r=await request('/admin',undefined,undefined,{origin});assert.equal(r.status,302);assert.equal(r.headers.get('location'),'/tourist')});
+ await check('tourist address refuses admin and partner data',async()=>{for(const s of ['admin','partner'])assert.equal((await request('/api/state?surface='+s,'admin',undefined,{origin})).status,403)});
+ await check('partner address opens on the partner panel',async()=>{const r=await request('/',undefined,undefined,{origin:partnerOrigin});assert.equal(r.status,302);assert.equal(r.headers.get('location'),'/partner');assert.match(r.headers.get('x-robots-tag')||'',/noindex/)});
+ await check('admin address opens on the admin panel',async()=>{const r=await request('/',undefined,undefined,{origin:adminOrigin});assert.equal(r.status,302);assert.equal(r.headers.get('location'),'/admin')});
+ await check('partner sign-in returns to the partner panel',async()=>{const r=await request('/signin',undefined,undefined,{origin:partnerOrigin});assert.equal(r.status,302);assert.equal(r.headers.get('location'),'/signin?return_to=%2Fpartner')});
+ await check('partner address hides admin pages and sends tourists back',async()=>{let r=await request('/admin',undefined,undefined,{origin:partnerOrigin});assert.equal(r.headers.get('location'),'/partner');r=await request('/tourist#home',undefined,undefined,{origin:partnerOrigin});assert.equal(r.headers.get('location'),origin+'/tourist')});
+ await check('admin address refuses partner data',async()=>assert.equal((await request('/api/state?surface=partner','admin',undefined,{origin:adminOrigin})).status,403));
+ await check('unknown address is refused',async()=>assert.equal((await request('/signin',undefined,undefined,{origin:'https://evil.example'})).status,421));
  console.log(JSON.stringify({passed:checks,scope:'compiled Worker with isolated Supabase HTTP fixtures; no external requests'}));
 }finally{await mf.dispose()}
