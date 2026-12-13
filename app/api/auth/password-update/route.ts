@@ -8,7 +8,7 @@ export const dynamic='force-dynamic';
 const noStore={'Cache-Control':'no-store'};
 const schema=z.object({
  accessToken:z.string().min(40).max(8192),
- password:z.string().min(15).max(128)
+ password:z.string().min(8).max(128)
 });
 
 export async function POST(req:Request){
