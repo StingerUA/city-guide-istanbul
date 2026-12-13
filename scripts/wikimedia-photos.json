@@ -656,18 +656,6 @@
    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
    "artistHtml": "Josep Renalias"
   },
-  "w-meryem-ana-suryani-kadim-kilisesi": {
-   "wikidata": "Q63372587",
-   "lat": 37.9089,
-   "lng": 40.2306,
-   "file": "File:Dêra Meryemê 2 2010.JPG",
-   "page": "https://commons.wikimedia.org/wiki/File:D%C3%AAra_Meryem%C3%AA_2_2010.JPG",
-   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/D%C3%AAra_Meryem%C3%AA_2_2010.JPG/960px-D%C3%AAra_Meryem%C3%AA_2_2010.JPG",
-   "license": "CC BY-SA 3.0",
-   "licenseCode": "cc-by-sa-3.0",
-   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-   "artistHtml": "<a href=\"//commons.wikimedia.org/wiki/User:MikaelF\" title=\"User:MikaelF\">MikaelF</a>"
-  },
   "w-mor-efrem-suryani-kadim-kilisesi": {
    "wikidata": "Q122950173",
    "lat": 40.95975,
@@ -1969,6 +1957,7 @@
   "g-fener-balat": "нет одного объекта на оба района (есть отдельно Fener Q985842 и Balat Q104618875)",
   "g-moda-sahili": "объекта «Moda Sahili» нет, только район Moda (Q2700998)",
   "g-validebag-korusu": "объекта самой рощи нет, только постройки внутри (Adile Sultan Kasrı и др.)",
-  "g-kadikoy-carsisi": "объекта «Kadıköy Çarşısı» нет, только район Kadıköy"
+  "g-kadikoy-carsisi": "объекта «Kadıköy Çarşısı» нет, только район Kadıköy",
+  "w-meryem-ana-suryani-kadim-kilisesi": "найденный объект Q63372587 находится не в Стамбуле (Диярбакыр), подходящего стамбульского объекта нет"
  }
 }
