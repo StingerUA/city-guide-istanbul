@@ -130,7 +130,7 @@ function getCopy(lang:Lang):Copy{
   language:t('language'),headingSignIn:t('signin'),headingSignUp:t('signup'),
   email:t('email'),password:t('password'),signIn:t('signin'),signUp:t('signup'),
   signInBusy:t('busy'),or:t('or'),google:t('google'),createAccount:t('create_account'),
-  alreadyHaveAccount:t('already_account'),checkEmail:t('check_email'),errorGeneric:t('error'),
+  alreadyHaveAccount:t('already_account'),checkEmail:t('check_email'),forgotPassword:forgotLabels[lang],errorGeneric:t('error'),
   errors:{denied:t('denied'),invalid_flow:t('error'),exchange_failed:t('error'),
    unverified:t('error'),unavailable:t('error'),supabase_unavailable:t('error'),
    supabase_not_configured:t('error'),invalid_credentials:t('invalid_credentials'),
