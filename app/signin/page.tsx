@@ -24,7 +24,9 @@ type Copy={
   errors:Record<string,string>;
 };
 
-const forgotLabels:Record<Lang,string>={tr:'Şifremi unuttum',ru:'Забыли пароль?',en:'Forgot password?',de:'Passwort vergessen?',fr:'Mot de passe oublié ?',es:'¿Olvidaste tu contraseña?',it:'Password dimenticata?',pt:'Esqueceu a senha?',ar:'هل نسيت كلمة المرور؟',zh:'忘记密码？',ja:'パスワードをお忘れですか？',ko:'비밀번호를 잊으셨나요?'};\n\nconst translations:Record<LegacyLang,Copy>={
+const forgotLabels:Record<Lang,string>={tr:'Şifremi unuttum',ru:'Забыли пароль?',en:'Forgot password?',de:'Passwort vergessen?',fr:'Mot de passe oublié ?',es:'¿Olvidaste tu contraseña?',it:'Password dimenticata?',pt:'Esqueceu a senha?',ar:'هل نسيت كلمة المرور؟',zh:'忘记密码？',ja:'パスワードをお忘れですか？',ko:'비밀번호를 잊으셨나요?'};
+
+const translations:Record<LegacyLang,Copy>={
   tr:{
     language:'Dil',
     headingSignIn:'Giriş yap',
@@ -38,7 +40,8 @@ const forgotLabels:Record<Lang,string>={tr:'Şifremi unuttum',ru:'Забыли �
     google:'Google ile devam et',
     createAccount:'Hesabınız yok mu? Kayıt olun',
     alreadyHaveAccount:'Zaten hesabınız var mı? Giriş yapın',
-    checkEmail:'E-postanızı kontrol edin ve hesabınızı doğruladıktan sonra giriş yapın.',\n    forgotPassword:forgotLabels.tr,
+    checkEmail:'E-postanızı kontrol edin ve hesabınızı doğruladıktan sonra giriş yapın.',
+    forgotPassword:forgotLabels.tr,
     errorGeneric:'İşlem gerçekleştirilemedi. Lütfen tekrar deneyin.',
     errors:{
       denied:'Google ile giriş iptal edildi.',
@@ -68,7 +71,8 @@ const forgotLabels:Record<Lang,string>={tr:'Şifremi unuttum',ru:'Забыли �
     google:'Продолжить с Google',
     createAccount:'Нет аккаунта? Зарегистрироваться',
     alreadyHaveAccount:'Уже есть аккаунт? Войти',
-    checkEmail:'Проверьте почту, подтвердите адрес электронной почты и затем войдите.',\n    forgotPassword:forgotLabels.ru,
+    checkEmail:'Проверьте почту, подтвердите адрес электронной почты и затем войдите.',
+    forgotPassword:forgotLabels.ru,
     errorGeneric:'Не удалось выполнить действие. Попробуйте ещё раз.',
     errors:{
       denied:'Вход через Google отменён.',
@@ -98,7 +102,8 @@ const forgotLabels:Record<Lang,string>={tr:'Şifremi unuttum',ru:'Забыли �
     google:'Continue with Google',
     createAccount:"Don't have an account? Sign up",
     alreadyHaveAccount:'Already have an account? Sign in',
-    checkEmail:'Check your inbox, verify your email address, then sign in.',\n    forgotPassword:forgotLabels.en,
+    checkEmail:'Check your inbox, verify your email address, then sign in.',
+    forgotPassword:forgotLabels.en,
     errorGeneric:'Something went wrong. Please try again.',
     errors:{
       denied:'Google sign-in was cancelled.',
@@ -220,7 +225,8 @@ export default function SigninPage(){
         </button>
       </form>}
       {sent&&errorCode&&<p role="alert" style={{color:'#a20b40'}}>{t.errors[errorCode]||t.errorGeneric}</p>}
-      {!signup&&!sent&&<a href={'/forgot-password?lang='+lang} style={{display:'block',marginTop:14,textAlign:'end',color:'#9b2458',textDecoration:'underline',fontSize:13}}>{t.forgotPassword}</a>}\n      <div style={{display:'flex',alignItems:'center',gap:12,margin:'20px 0',color:'#999',fontSize:12}}>
+      {!signup&&!sent&&<a href={'/forgot-password?lang='+lang} style={{display:'block',marginTop:14,textAlign:'end',color:'#9b2458',textDecoration:'underline',fontSize:13}}>{t.forgotPassword}</a>}
+      <div style={{display:'flex',alignItems:'center',gap:12,margin:'20px 0',color:'#999',fontSize:12}}>
         <div style={{height:1,background:'#e5dde4',flex:1}}/>
         {t.or}
         <div style={{height:1,background:'#e5dde4',flex:1}}/>
