@@ -214,6 +214,9 @@ try{
   assert.equal((await action('favorite',{id:'museum-place',value:true},'tourist')).status,400);
   assert.equal((await adminAction('saveCity',{slug:'istanbul',status:'active',version:1,lat:41.0082,lng:28.9784,image:'',description:{},note:''})).status,200);
   assert.ok((await touristState()).cities.some(c=>c.slug==='istanbul'))});
+ await check('a signed-in visitor on the partner site stays there to apply',async()=>{
+  const r=await request('/partner','tourist',undefined,{origin:partnerOrigin});
+  assert.equal(r.status,200,'got '+r.status+' '+(r.headers.get('location')||''))});
  await check('without the settings tables the app keeps working on defaults',async()=>{
   const saved={cg_cities:tables.cg_cities,cg_categories:tables.cg_categories};delete tables.cg_cities;delete tables.cg_categories;
   try{const d=await touristState();assert.deepEqual(d.cities.map(c=>c.slug),['istanbul']);assert.ok(d.venues.some(v=>v.id==='museum-place'));
