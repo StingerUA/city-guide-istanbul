@@ -60,15 +60,19 @@ export function categoryConfigs(rows:CategoryRow[]=[]):CategoryConfig[]{
 export function enabledCategories(config:CategoryConfig[]|undefined):Category[]{
  return config?.length?config.filter(c=>c.enabled).map(c=>c.key):[...visibleCategories];
 }
-/** Travellers see places only in active cities. Places in an unknown city stay visible (nothing is hidden by a typo). */
+/**
+ * Travellers see places only in active cities. Places in an unknown city stay visible (nothing is hidden by a typo).
+ * With a city list (from the server) a city missing from it is not open: travellers receive only the live cities.
+ * Without one (before the first load) the built-in default applies.
+ */
 export function cityOpen(city:string,config:CityConfig[]|undefined){
  const province=provinceOf(city);
  if(!province)return true;
- const c=config?.find(x=>x.slug===province.slug);
- return (c?.status||(launched.has(province.slug)?'active':'soon'))==='active';
+ if(config)return config.find(x=>x.slug===province.slug)?.status==='active';
+ return launched.has(province.slug);
 }
 export function citiesWith(config:CityConfig[]|undefined,statuses:CityStatus[]):CityConfig[]{
- return (config?.length?config:cityConfigs()).filter(c=>statuses.includes(c.status));
+ return (config??cityConfigs()).filter(c=>statuses.includes(c.status));
 }
 export function categoryLabelOverride(config:CategoryConfig[]|undefined,key:string,lang:Lang){
  const c=config?.find(x=>x.key===key);

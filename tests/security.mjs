@@ -208,6 +208,12 @@ try{
   assert.equal(r.status,200,await r.clone().text());
   const row=tables.cg_venues.find(x=>x.id==='guide-anchor');assert.equal(row.payload.guide,'worship');assert.equal(row.payload.source.name,'Vakıflar');assert.equal(row.payload.checkedAt,'2026-12-13')});
  await check('bookable places still need opening hours',async()=>assert.equal((await action('saveVenue',{...editable,open:'',close:''},'partner')).status,400));
+ await check('closing İstanbul hides its places and leaves travellers without live cities',async()=>{
+  assert.equal((await adminAction('saveCity',{slug:'istanbul',status:'hidden',version:0,lat:41.0082,lng:28.9784,image:'',description:{},note:''})).status,200);
+  const d=await touristState();assert.ok(!d.cities.some(c=>c.slug==='istanbul'));assert.ok(!d.venues.some(v=>v.city==='İstanbul'));
+  assert.equal((await action('favorite',{id:'museum-place',value:true},'tourist')).status,400);
+  assert.equal((await adminAction('saveCity',{slug:'istanbul',status:'active',version:1,lat:41.0082,lng:28.9784,image:'',description:{},note:''})).status,200);
+  assert.ok((await touristState()).cities.some(c=>c.slug==='istanbul'))});
  await check('without the settings tables the app keeps working on defaults',async()=>{
   const saved={cg_cities:tables.cg_cities,cg_categories:tables.cg_categories};delete tables.cg_cities;delete tables.cg_categories;
   try{const d=await touristState();assert.deepEqual(d.cities.map(c=>c.slug),['istanbul']);assert.ok(d.venues.some(v=>v.id==='museum-place'));
