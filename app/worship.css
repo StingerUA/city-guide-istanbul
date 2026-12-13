@@ -155,3 +155,5 @@ html[data-mode=dark]{--g-history:#C27E4C;--g-museum:#9479C7;--g-nature:#4FA571;-
  .worship-bottom-actions .button{justify-content:center;min-height:46px;padding:0 12px;white-space:nowrap}
  .worship-bottom-actions .button.primary,.worship-bottom-actions .button:only-child{grid-column:1/-1}
 }
+
+.photo-credit{margin:8px 2px 0;font-size:11px;line-height:1.5;color:#8a7f88;overflow-wrap:anywhere}.photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}.photo-credit a:hover{color:#b73569}
