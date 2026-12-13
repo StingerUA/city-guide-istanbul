@@ -23,7 +23,9 @@ export async function POST(req:Request){
    method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},
    body:JSON.stringify({email}),cache:'no-store',signal:AbortSignal.timeout(10000)
   });
-  if(response.status===429)throw new AppError('rate_limited',429);
+  // Supabase may return 429 during its per-account cooldown. Normalize it too,
+  // otherwise the response reveals whether the submitted email has an account.
+  if(response.status===429)return Response.json({sent:true},{headers:noStore});
   if(!response.ok)throw new AppError('password_reset_unavailable',503);
   // Always return the same response, whether or not the address belongs to an account.
   return Response.json({sent:true},{headers:noStore});
