@@ -1,8 +1,9 @@
 import {getSupabaseUser} from '@/lib/supabase/auth';
 import {list,insertIgnore,DataError} from '@/lib/supabase/data';
 import {accountRole} from './access-policy';
-import {demoVenues,isCategoryEnabled,isLang,type Venue,type Profile,type AppState,type Surface,type Feedback,type Review,type Booking} from './model';
+import {demoVenues,isCategoryEnabled,isLang,type Venue,type Profile,type AppState,type Surface,type Feedback,type Review,type Booking,type PartnerRequest} from './model';
 import {AppError} from './errors';
+import {guideAnchorRows,GUIDE_SEED_KEY} from './guide-anchors';
 export {AppError} from './errors';
 export {boundedBody,sameOrigin} from './http-security';
 
@@ -26,13 +27,20 @@ export async function profile(accessToken?:string):Promise<Profile>{
 }
 export async function seed(){
  // On a fresh installation only; never overwrite content edited by staff.
- const existing=await list<{key:string}>('cg_meta',{key:'eq.seed_v1'},'key');
- if(existing.length)return;
- await insertIgnore('cg_venues',demoVenues.map(v=>({
-   id:v.id,owner_id:v.ownerId,status:v.status,city:v.city,category:v.category,
-   is_demo:true,version:1,payload:v,updated_at:v.updatedAt
- })),'id');
- await insertIgnore('cg_meta',[{key:'seed_v1',value:'done'}],'key');
+ const existing=await list<{key:string}>('cg_meta',{key:'in.(seed_v1,'+GUIDE_SEED_KEY+')'},'key');
+ const done=new Set(existing.map(row=>row.key));
+ if(!done.has('seed_v1')){
+  await insertIgnore('cg_venues',demoVenues.map(v=>({
+    id:v.id,owner_id:v.ownerId,status:v.status,city:v.city,category:v.category,
+    is_demo:true,version:1,payload:v,updated_at:v.updatedAt
+  })),'id');
+  await insertIgnore('cg_meta',[{key:'seed_v1',value:'done'}],'key');
+ }
+ // Curated guide places: one anchor row each (favourites, photos and coordinates added by admins).
+ if(!done.has(GUIDE_SEED_KEY)){
+  await insertIgnore('cg_venues',guideAnchorRows(),'id');
+  await insertIgnore('cg_meta',[{key:GUIDE_SEED_KEY,value:'done'}],'key');
+ }
 }
 export async function venue(id:string):Promise<Venue>{
  const rows=await list<{payload:Venue;version:number}>('cg_venues',{id:'eq.'+id});
@@ -66,7 +74,9 @@ export async function checkVenueMedia(u:Profile,v:{image:string;gallery:string[]
 export async function state(surface?:Surface):Promise<AppState>{
  const u=await profile();await seed();
  if(surface==='admin'&&u.role!=='admin')throw new AppError('forbidden',403);
- if(surface==='partner'&&u.role==='tourist')throw new AppError('forbidden',403);
+ // A signed-in visitor on the partner site sees only their own partner application, nothing else.
+ if(surface==='partner'&&u.role==='tourist')return {user:u,venues:[],bookings:[],favorites:[],reviews:[],feedback:[],
+   partnerRequest:await partnerRequestOf(u.id),mode:'live',revision:new Date().toISOString()};
  const tourist=surface==='tourist'||u.role==='tourist';
  const admin=u.role==='admin'&&!tourist&&surface!=='partner';
  const partner=!tourist&&!admin;
@@ -98,11 +108,29 @@ export async function state(surface?:Surface):Promise<AppState>{
    author:profiles.get(t.user_id)||u.name,kind:t.kind,status:t.status,
    version:t.version,createdAt:t.created_at,updatedAt:t.payload.updatedAt||t.created_at,
    reply:t.payload.reply||''}));
+ const partnerRequests=admin?await allPartnerRequests(people):undefined;
  return {user:u,venues:visible,
    bookings:br.map(x=>x.payload).filter(b=>admin||b.userId===u.id||partner&&owned.has(b.venueId)),
    favorites:fr.map(x=>x.venue_id),reviews,feedback,
    ...(admin?{users:people.map(x=>({...x.payload,id:x.id,email:x.email,role:accountRole(x.email,x.role)}))}:{}),
+   ...(partnerRequests?{partnerRequests}:{}),
    mode:'live',revision:new Date().toISOString()};
+}
+type PartnerRequestRow={user_id:string;status:PartnerRequest['status'];version:number;payload:Partial<PartnerRequest>;created_at:string;updated_at:string};
+function partnerRequestFrom(row:PartnerRequestRow,person?:{email:string;payload:Profile}):PartnerRequest{
+ const p=row.payload||{};
+ return {userId:row.user_id,status:row.status,version:row.version,businessName:p.businessName||'',category:p.category||'',
+  district:p.district||'',phone:p.phone||'',website:p.website||'',note:p.note||'',decisionNote:p.decisionNote||'',
+  ...(person?{email:person.email,name:person.payload?.name||''}:{}),createdAt:row.created_at,updatedAt:row.updated_at};
+}
+export async function partnerRequestOf(userId:string):Promise<PartnerRequest|null>{
+ const rows=await list<PartnerRequestRow>('cg_partner_requests',{user_id:'eq.'+userId});
+ return rows.length?partnerRequestFrom(rows[0]):null;
+}
+async function allPartnerRequests(people:{id:string;email:string;payload:Profile}[]):Promise<PartnerRequest[]>{
+ const rows=await list<PartnerRequestRow>('cg_partner_requests',{order:'updated_at.desc',limit:'200'});
+ const byId=new Map(people.map(p=>[p.id,p]));
+ return rows.map(r=>partnerRequestFrom(r,byId.get(r.user_id)));
 }
 export function handleError(e:unknown){
  console.error(JSON.stringify({event:'api_error',code:e instanceof AppError||e instanceof DataError?e.code:'internal_error'}));

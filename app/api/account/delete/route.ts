@@ -46,6 +46,7 @@ export async function POST(req:Request){try{
  await remove('cg_reviews',{user_id:'eq.'+uid});
  await remove('cg_feedback',{user_id:'eq.'+uid});
  await remove('cg_favorites',{user_id:'eq.'+uid});
+ await remove('cg_partner_requests',{user_id:'eq.'+uid});
  await remove('cg_bookings',{user_id:'eq.'+uid});
 
  // Заведения партнёра остаются в базе (на них могут ссылаться чужие бронирования), но снимаются

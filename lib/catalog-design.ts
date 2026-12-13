@@ -21,7 +21,7 @@ export function subcategoryLabel(item:Subcategory,lang:Lang){
 export type Subcategory = {id:string;en:string;tr:string;ru:string;aliases:string[]};
 type Entry = [string,string,string,string,string[]?];
 const entries:Partial<Record<Category,Entry[]>> = {
- shopping:[['vip','V.I.P','V.I.P','VIP',['luxury']],['mall','Mall’s','AVM','ТЦ',['mall','malls','shopping mall']],['outlet','Outlet','Outlet','Аутлет'],['historic-shop','H. Shop’s','Tarihi çarşı','Исторические лавки',['historical shop','bazaar']]],
+ shopping:[['vip','V.I.P','V.I.P','VIP',['luxury']],['mall','Mall’s','AVM','ТЦ',['mall','malls','shopping mall']],['outlet','Outlet','Outlet','Аутлет'],['historic-shop','H. Shop’s','Tarihi çarşı','Исторические лавки',['historical shop','bazaar']],['street','Streets','Caddeler','Улицы',['street','avenue','cadde']]],
  restaurant:[['fish','Fish','Balık','Рыба'],['steak','Steak','Et','Стейки'],['sushi','Sushi','Suşi','Суши'],['vegan','Vegan','Vegan','Веган'],['sweet','Sweet','Tatlı','Десерты'],['order','Order','Sipariş','Заказать']],
  fun:[['atv','ATV Safari','ATV Safari','Квадроциклы',['atv safari']],['kart','Go Kart','Go Kart','Картинг',['go kart','karting']],['theme-park','Theme Park','Tema parkı','Парк аттракционов'],['polygon','Polygon','Atış poligonu','Тир'],['pool','Pool','Havuz','Бассейн'],['paragliding','Paragliding','Yamaç paraşütü','Параплан'],['skiing','Skiing','Kayak','Лыжи']],
  nightlife:[['night-club','Night Club','Gece kulübü','Ночной клуб'],['arabic-dance','Arabic Dance','Oryantal','Восточные танцы'],['striptease','Striptease','Striptiz','Стриптиз'],['karaoke','Karaoke','Karaoke','Караоке'],['live-music','Live Music','Canlı müzik','Живая музыка'],['rock','Rock','Rock','Рок']],
@@ -32,7 +32,7 @@ const entries:Partial<Record<Category,Entry[]>> = {
  museum:[['museum','All Museums','Müzeler','Музеи',['all museum']]],
  pray:[['mosque','Mosque','Cami','Мечеть'],['church','Church','Kilise','Церковь'],['synagogue','Synagogue','Sinagog','Синагога']],
  clinic:[['surgery','Surgery','Cerrahi','Хирургия'],['hair-transplant','Hair Transplant','Saç ekimi','Пересадка волос',['hair transport']],['tooth','Tooth','Diş','Стоматология',['dental','dentist']]],
- emergency:[['hospital','Hospital','Hastane','Больница'],['pharmacy','Pharmacy','Eczane','Аптека'],['police','Police','Polis','Полиция']],
+ emergency:[['hospital','Hospital','Hastane','Больница'],['pharmacy','Pharmacy','Eczane','Аптека'],['police','Police','Polis','Полиция'],['info','Tourist info','Turizm danışma','Турист. справка',['tourist information','danisma']]],
 };
 export const subcategories = Object.fromEntries(Object.entries(entries).map(([key,rows])=>[key,rows.map(([id,en,tr,ru,aliases=[]])=>({id,en,tr,ru,aliases}))])) as Record<string,Subcategory[]>;
 export function matchesSubcategory(value:string,subcategory:Subcategory){

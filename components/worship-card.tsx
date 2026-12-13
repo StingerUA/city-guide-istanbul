@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import {MapPin,Navigation,Footprints,TriangleAlert,Lightbulb,IdCard,Shirt,Camera,DoorOpen,ChevronRight,Route as RouteIcon,Landmark,CalendarClock,Info,Sun} from 'lucide-react';
+import {MapPin,Navigation,Footprints,TriangleAlert,Lightbulb,IdCard,Shirt,Camera,DoorOpen,ChevronRight,Route as RouteIcon,Landmark,CalendarClock,Info,Sun,Heart,ExternalLink} from 'lucide-react';
 import {Sheet,SheetContent,SheetHeader,SheetTitle,SheetDescription} from '@/components/ui/sheet';
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
@@ -8,14 +8,11 @@ import VenueGallery from '@/components/venue-gallery';
 import {TabIndicator} from '@/components/motion';
 import type {Lang,Venue} from '@/lib/model';
 import {wt} from '@/lib/worship-i18n';
-import {worshipTypeKey,worshipStatusKey,worshipDirectionsUrl,worshipMapUrl,type WorshipInfo,type WorshipRoute} from '@/lib/worship';
+import {worshipTypeKey,worshipStatusKey,worshipDirectionsUrl,worshipMapUrl,worshipLinks,leadSentence,type WorshipInfo,type WorshipRoute} from '@/lib/worship';
 
 type Translate=(key:string)=>string;
 
-function lead(text:string){
- const match=/^(.+?[.!?。])(\s|$)/.exec(text);
- return match?match[1]:text;
-}
+const lead=leadSentence;
 
 export function WorshipTypeBadge({info,lang,className=''}:{info:WorshipInfo;lang:Lang;className?:string}){
  return <span className={'worship-type '+info.group+' '+className}>{wt(worshipTypeKey(info),lang)}</span>;
@@ -23,8 +20,16 @@ export function WorshipTypeBadge({info,lang,className=''}:{info:WorshipInfo;lang
 
 function entryKey(info:WorshipInfo){return 'entry_'+info.entry}
 
+/** Heart for curated places that have their anchor row in the database (shown only to signed-in users). */
+export type Favorite={active:boolean;busy?:boolean;toggle:()=>void};
+export function FavoriteButton({favorite,lang,name,className=''}:{favorite?:Favorite;lang:Lang;name:string;className?:string}){
+ if(!favorite)return null;
+ const label=wt(favorite.active?'saved':'save',lang)+' · '+name;
+ return <button type="button" className={'guide-favorite'+(favorite.active?' selected':'')+(className?' '+className:'')} aria-pressed={favorite.active} aria-label={label} title={label} disabled={favorite.busy} onClick={favorite.toggle}><Heart size={18} fill={favorite.active?'currentColor':'none'} aria-hidden="true"/></button>;
+}
+
 /** Compact row in the "Places of worship" list. Favourites and booking are not offered: these places are not partner listings. */
-export function WorshipPlaceCard({v,lang,onOpen}:{v:Venue;lang:Lang;onOpen:(v:Venue)=>void}){
+export function WorshipPlaceCard({v,lang,onOpen,favorite}:{v:Venue;lang:Lang;onOpen:(v:Venue)=>void;favorite?:Favorite}){
  const info=v.worship!;
  return <article className="worship-row">
   <button type="button" className="worship-row-main" onClick={()=>onOpen(v)}>
@@ -37,6 +42,7 @@ export function WorshipPlaceCard({v,lang,onOpen}:{v:Venue;lang:Lang;onOpen:(v:Ve
    </span>
   </button>
   <a className="worship-row-directions" href={worshipDirectionsUrl(info)} target="_blank" rel="noreferrer" aria-label={wt('directions',lang)+' · '+v.name} title={wt('directions',lang)}><Navigation size={18} aria-hidden="true"/></a>
+  <FavoriteButton favorite={favorite} lang={lang} name={v.name} className="in-row"/>
  </article>;
 }
 
@@ -85,7 +91,7 @@ function Nearby({v,routes,venues,lang,onOpen}:{v:Venue;routes:WorshipRoute[];ven
 }
 
 /** Detail sheet for a place of worship, following the 5-tab layout of the City Guide worship guide. */
-export function WorshipSheet({v,lang,t,venues,routes,onOpen,onClose}:{v:Venue;lang:Lang;t:Translate;venues:Venue[];routes:WorshipRoute[];onOpen:(v:Venue)=>void;onClose:()=>void}){
+export function WorshipSheet({v,lang,t,venues,routes,onOpen,onClose,favorite}:{v:Venue;lang:Lang;t:Translate;venues:Venue[];routes:WorshipRoute[];onOpen:(v:Venue)=>void;onClose:()=>void;favorite?:Favorite}){
  const info=v.worship!;
  const status=info.status||wt(worshipStatusKey(v),lang);
  const group=info.kind==='mosque'?wt('group_'+info.group,lang):'';
@@ -94,7 +100,7 @@ export function WorshipSheet({v,lang,t,venues,routes,onOpen,onClose}:{v:Venue;la
   <SheetHeader><SheetTitle className="brand">City Guide</SheetTitle><SheetDescription>{t('pray')} · {v.city}</SheetDescription></SheetHeader>
   <div className="detail-body">
    <div className="worship-gallery"><VenueGallery venue={v}/><WorshipTypeBadge info={info} lang={lang} className="on-photo"/></div>
-   <div className="detail-heading"><div><h2>{v.name}</h2><p><MapPin size={14}/>{v.district} · {v.city}</p></div></div>
+   <div className="detail-heading"><div><h2>{v.name}</h2><p><MapPin size={14}/>{v.district} · {v.city}</p></div><FavoriteButton favorite={favorite} lang={lang} name={v.name}/></div>
    {note&&<p className="worship-lang-note"><Info size={15} aria-hidden="true"/>{note}</p>}
    <Tabs defaultValue="overview" key={v.id}>
     <TabsList className="detail-tabs worship-tabs"><TabIndicator/>
@@ -138,7 +144,10 @@ export function WorshipSheet({v,lang,t,venues,routes,onOpen,onClose}:{v:Venue;la
   </div>
   <div className="detail-bottom worship-bottom">
    <div><strong className={'worship-entry '+info.entry}>{wt(entryKey(info),lang)}</strong>{info.passport&&<small>{wt('passport',lang)}</small>}</div>
-   <a className="button primary" href={worshipDirectionsUrl(info)} target="_blank" rel="noreferrer"><Navigation size={17} aria-hidden="true"/>{wt('directions',lang)}</a>
+   <div className="worship-bottom-actions">
+    {worshipLinks(v).map(link=><a key={link.key} className="button" href={link.href} target="_blank" rel="noreferrer"><ExternalLink size={16} aria-hidden="true"/>{wt(link.key,lang)}</a>)}
+    <a className="button primary" href={worshipDirectionsUrl(info)} target="_blank" rel="noreferrer"><Navigation size={17} aria-hidden="true"/>{wt('directions',lang)}</a>
+   </div>
   </div>
  </SheetContent></Sheet>;
 }

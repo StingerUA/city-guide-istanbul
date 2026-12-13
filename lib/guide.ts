@@ -1,0 +1,73 @@
+import type {Category,Lang,Venue} from './model';
+import {loadWorship,worshipTextLang,type WorshipRoute,type WorshipTextLang} from './worship';
+
+/**
+ * Curated City Guide places (history, museums, nature, shopping, nearby help) live in lib/guide-data,
+ * next to the worship guide in lib/worship-data. Their rich texts are static and multilingual; each place
+ * also has a small "anchor" row in cg_venues (see lib/guide-anchors.ts) so favourites work and admins can
+ * add photos, coordinates, phone or website. The client merges both.
+ */
+export type GuideEntry='free'|'ticket';
+type GuideStructure={id:string;category:Category;subcategory:string;district:string;nameTr:string;entry?:GuideEntry;phone?:string;website?:string};
+type GuideText={name:string;about:string;tip:string};
+export type GuideInfo={nameTr:string;districtTr:string;textLang:WorshipTextLang;about:string;tip:string;entry?:GuideEntry;phone?:string;website?:string;stored?:boolean};
+export type CuratedCatalog={lang:Lang;venues:Venue[];routes:WorshipRoute[]};
+
+const texts:Record<WorshipTextLang,()=>Promise<{default:unknown}>>={
+ tr:()=>import('./guide-data/tr.json'),
+ ru:()=>import('./guide-data/ru.json'),
+ en:()=>import('./guide-data/en.json'),
+};
+/** Categories whose content now comes from the curated guide; demo cards there are hidden. */
+export const curatedCategories=new Set<string>(['pray','history','museum','nature','shopping','emergency']);
+
+export async function loadGuidePlaces(lang:Lang):Promise<Venue[]>{
+ const textLang=worshipTextLang(lang);
+ const [structureModule,textModule]=await Promise.all([import('./guide-data/places.json'),texts[textLang]()]);
+ const places=(structureModule.default as unknown as {places:GuideStructure[]}).places;
+ const text=(textModule.default as unknown as {places:Record<string,GuideText>}).places;
+ return places.flatMap(place=>{
+  const t=text[place.id];
+  if(!t)return [];
+  const summary=[place.nameTr,t.name,t.about].join(' · ');
+  const info:GuideInfo={nameTr:place.nameTr,districtTr:place.district,textLang,about:t.about,tip:t.tip,entry:place.entry,phone:place.phone,website:place.website};
+  const venue:Venue={
+   id:place.id,name:t.name,category:place.category,subcategory:place.subcategory,city:'İstanbul',district:place.district,
+   address:place.district+', İstanbul',lat:0,lng:0,description:{tr:summary,ru:summary,en:summary,[lang]:summary},
+   image:'/images/categories/'+place.category+'.webp',gallery:[],phone:place.phone||'',website:place.website||'',open:'',close:'',
+   price:0,currency:'TRY',bookingType:'none',capacity:0,alcohol:false,status:'published',isDemo:false,
+   ownerId:'city-guide',updatedAt:'2026-12-13T00:00:00.000Z',version:1,discount:0,services:[],place:info,
+  };
+  return [venue];
+ });
+}
+
+export async function loadCurated(lang:Lang):Promise<CuratedCatalog>{
+ const [worship,guide]=await Promise.all([loadWorship(lang),loadGuidePlaces(lang)]);
+ return {lang,routes:worship.routes,venues:[...worship.venues,...guide]};
+}
+
+const placeholder=(image:string)=>!image||image.startsWith('/images/worship/')||image.startsWith('/images/categories/');
+
+/**
+ * Curated texts win; the stored anchor row adds what staff edited (photos, coordinates, branches, phone,
+ * website) and tells the UI that the place can be saved to favourites.
+ */
+export function mergeCurated(stored:Venue[],curated:Venue[]):Venue[]{
+ const byId=new Map(stored.map(v=>[v.id,v]));
+ const merged=curated.map(v=>{
+  const row=byId.get(v.id);
+  if(!row)return v;
+  const photos=!placeholder(row.image);
+  const located=!!(row.lat||row.lng);
+  return {...v,
+   image:photos?row.image:v.image,gallery:photos?row.gallery:v.gallery,
+   lat:located?row.lat:v.lat,lng:located?row.lng:v.lng,locations:located?row.locations:undefined,
+   phone:row.phone||v.phone,website:row.website||v.website,version:row.version,
+   worship:v.worship?{...v.worship,stored:true}:undefined,
+   place:v.place?{...v.place,stored:true,phone:row.phone||v.place.phone,website:row.website||v.place.website}:undefined};
+ });
+ const curatedIds=new Set(curated.map(v=>v.id));
+ const rest=stored.filter(v=>!curatedIds.has(v.id)&&!(v.isDemo&&curatedCategories.has(v.category)));
+ return [...rest,...merged];
+}

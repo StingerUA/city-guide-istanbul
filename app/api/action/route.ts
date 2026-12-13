@@ -5,7 +5,7 @@ import {AppError,profile,venue,canEdit,checkVenueMedia,boundedBody,seed,state,ha
 import {list,insert,insertIgnore,patch,remove,dataRequest,DataError} from '@/lib/supabase/data';
 import {venueInput,bookingInput} from '@/lib/validation';
 import {isAdminEmail} from '@/lib/access-policy';
-import {istanbulDate,isCategoryEnabled,venueLocations,type Venue,type Booking,type Review,type Profile} from '@/lib/model';
+import {categories,istanbulDate,isCategoryEnabled,venueLocations,type Venue,type Booking,type Review,type Profile} from '@/lib/model';
 export const dynamic='force-dynamic';
 
 function failConflict(rows:unknown[]){if(!rows.length)throw new AppError('conflict',409)}
@@ -18,11 +18,12 @@ export async function POST(req:Request){try{
  const u=await profile();
  await enforceLimit(env.USER_WRITE_RATE_LIMITER,u.id);
  const input=z.object({
-  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus']),
+  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision']),
   surface:z.enum(['admin','partner','tourist']).optional(),data:z.unknown()
  }).parse(await jsonBody(req,200000));
  await seed();const now=new Date().toISOString();let result:unknown=null;
- if(input.surface==='admin'&&u.role!=='admin'||input.surface==='partner'&&u.role==='tourist')throw new AppError('forbidden',403);
+ // Visitors may use the partner site only to send their partner application.
+ if(input.surface==='admin'&&u.role!=='admin'||input.surface==='partner'&&u.role==='tourist'&&input.action!=='partnerRequest')throw new AppError('forbidden',403);
 
  if(input.action==='saveVenue'){
   if(u.role==='tourist')throw new AppError('forbidden',403);
@@ -166,8 +167,48 @@ export async function POST(req:Request){try{
     {status:p.status,version:p.version+1,
       payload:{...rows[0].payload,reply:p.reply,updatedAt:now}}));
 
+ }else if(input.action==='partnerRequest'){
+  // Business owners apply once; a pending or rejected request can be edited and sent again.
+  if(u.role!=='tourist')throw new AppError('conflict',409);
+  const p=z.object({
+   businessName:z.string().trim().min(2).max(120),category:z.enum(categories),
+   district:z.string().trim().min(2).max(80),phone:z.string().trim().min(5).max(40).regex(/^[+0-9 ()-]+$/),
+   website:z.string().trim().max(200).refine(v=>v===''||/^https:\/\/[^\s]+$/.test(v)),note:z.string().trim().max(1000),
+   version:z.number().int().min(1).optional()}).parse(input.data);
+  const payload={businessName:p.businessName,category:p.category,district:p.district,phone:p.phone,website:p.website,note:p.note};
+  const rows=await list<{status:string;version:number}>('cg_partner_requests',{user_id:'eq.'+u.id});
+  if(!rows.length){
+   await insertIgnore('cg_partner_requests',[{user_id:u.id,status:'pending',version:1,payload,created_at:now,updated_at:now}],'user_id');
+  }else{
+   const r=rows[0];
+   if(r.status==='approved')throw new AppError('conflict',409);
+   if(p.version!==undefined&&p.version!==r.version)throw new AppError('conflict',409);
+   failConflict(await patch('cg_partner_requests',{user_id:'eq.'+u.id,version:'eq.'+r.version},
+     {status:'pending',version:r.version+1,payload,updated_at:now}));
+  }
+
+ }else if(input.action==='partnerDecision'){
+  if(u.role!=='admin')throw new AppError('forbidden',403);
+  const p=z.object({userId:z.string().uuid(),decision:z.enum(['approve','reject']),
+   note:z.string().trim().max(500),version:z.number().int().min(1)}).parse(input.data);
+  const rows=await list<{status:string;version:number;payload:object}>('cg_partner_requests',{user_id:'eq.'+p.userId});
+  if(!rows.length)throw new AppError('not_found',404);
+  const r=rows[0];
+  if(r.version!==p.version||r.status!=='pending')throw new AppError('conflict',409);
+  if(p.decision==='approve'){
+   const people=await list<{email:string;role:'partner'|'tourist';payload:Profile}>('cg_users',{id:'eq.'+p.userId});
+   if(!people.length)throw new AppError('not_found',404);
+   if(isAdminEmail(people[0].email))throw new AppError('owner_locked',409);
+   if(people[0].role!=='partner')
+    failConflict(await patch('cg_users',{id:'eq.'+p.userId,role:'eq.'+people[0].role},
+      {role:'partner',payload:{...people[0].payload,role:'partner'}}));
+  }
+  failConflict(await patch('cg_partner_requests',{user_id:'eq.'+p.userId,version:'eq.'+r.version},
+    {status:p.decision==='approve'?'approved':'rejected',version:r.version+1,
+     payload:{...r.payload,decisionNote:p.note},updated_at:now}));
+
  }else throw new AppError('invalid_action');
- if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue'].includes(input.action))
+ if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue','partnerDecision'].includes(input.action))
    console.info(JSON.stringify({event:'security_action',action:input.action,actorId:u.id}));
  return Response.json({state:await state(input.surface),result},{headers:{'Cache-Control':'no-store'}});
 }catch(e){if(e instanceof z.ZodError||e instanceof SyntaxError||e instanceof RangeError)

@@ -75,7 +75,7 @@ html[data-mode=dark]{
 .worship-lang-note{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;font-size:12.5px;color:var(--ui-muted)}
 .worship-map-button{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;align-self:flex-start}
 .worship-bottom .worship-entry{font-size:14px;min-height:30px;padding:4px 12px;border-radius:15px}
-.worship-bottom>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.worship-bottom>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .worship-bottom .button.primary{display:inline-flex;align-items:center;gap:8px}
 
 /* Route stops (sheet + dialog) */
@@ -122,3 +122,36 @@ button.worship-stop-name:hover b{text-decoration:underline}
 [dir=rtl] .worship-fact-row b{text-align:left}
 .worship-route-dialog [data-slot=dialog-header]{text-align:left;padding-right:44px}
 [dir=rtl] .worship-route-dialog [data-slot=dialog-header]{text-align:right;padding-right:0;padding-left:44px}
+
+/* Curated guide places (history, museums, nature, shopping, nearby help) share the worship row layout */
+:root{--g-history:#9A5B2E;--g-museum:#6B4FA0;--g-nature:#2F7D4F;--g-shopping:#C2417A;--g-emergency:#C0392B}
+html[data-mode=dark]{--g-history:#C27E4C;--g-museum:#9479C7;--g-nature:#4FA571;--g-shopping:#E0679A;--g-emergency:#E25C4E}
+.worship-type.guide-history{--w:var(--g-history)}
+.worship-type.guide-museum{--w:var(--g-museum)}
+.worship-type.guide-nature{--w:var(--g-nature)}
+.worship-type.guide-shopping{--w:var(--g-shopping)}
+.worship-type.guide-emergency{--w:var(--g-emergency)}
+.reference-guide .worship-row-entry.phone{color:var(--g-emergency)}
+.reference-guide .worship-row-directions.call{background:var(--bad-bg);color:var(--bad-ink)}
+.worship-chip.phone{background:var(--bad-bg);color:var(--bad-ink);text-decoration:none}
+.worship-warning.emergency{background:var(--bad-bg);color:var(--bad-ink)}
+
+/* Favourite heart on curated places */
+.guide-favorite{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:20px;background:var(--ui-soft);color:var(--cg-deep);cursor:pointer;transition:transform .45s var(--ease-spring-bouncy,ease),background-color .25s}
+.guide-favorite:active{transform:scale(.86)}
+.guide-favorite.selected{background:var(--cg-tint);color:var(--cg-deep)}
+.guide-favorite.selected>svg{animation:cg-heart .6s var(--ease-out,ease-out)}
+.guide-favorite:disabled{opacity:.6}
+.reference-guide .guide-favorite.in-row{position:absolute;right:10px;top:56px}
+.detail-heading{gap:12px}
+[dir=rtl] .reference-guide .guide-favorite.in-row{right:auto;left:10px}
+
+/* Bottom bar with a secondary link (community site, museum, official website) */
+.worship-bottom-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.worship-bottom-actions .button{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:480px){
+ .worship-bottom{flex-wrap:wrap;gap:10px}
+ .worship-bottom-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .worship-bottom-actions .button{justify-content:center;min-height:46px;padding:0 12px;white-space:nowrap}
+ .worship-bottom-actions .button.primary,.worship-bottom-actions .button:only-child{grid-column:1/-1}
+}

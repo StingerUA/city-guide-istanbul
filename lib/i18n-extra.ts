@@ -282,6 +282,8 @@ const rows: Record<string, Row> = {
 
   subcategory_vip:["VIP","VIP","VIP","VIP","VIP","VIP","贵宾","VIP","VIP"],
   subcategory_mall:["Einkaufszentrum","Centre commercial","Centro comercial","Centro commerciale","Centro comercial","مركز تسوق","购物中心","ショッピングモール","쇼핑몰"],
+  subcategory_street:["Einkaufsstraßen","Rues commerçantes","Calles comerciales","Vie dello shopping","Ruas comerciais","شوارع التسوق","购物街","ショッピング街","쇼핑 거리"],
+  subcategory_info:["Touristeninfo","Info touristique","Info turística","Info turistiche","Info turística","معلومات سياحية","旅游咨询","観光案内所","관광 안내소"],
   subcategory_outlet:["Outlet","Magasin d’usine","Outlet","Outlet","Outlet","متجر تصفية","奥特莱斯","アウトレット","아울렛"],
   'subcategory_historic-shop':["Historische Geschäfte","Boutiques historiques","Tiendas históricas","Negozi storici","Lojas históricas","متاجر تاريخية","历史商店","歴史的な商店","역사적인 상점"],
   subcategory_fish:["Fisch","Poisson","Pescado","Pesce","Peixe","سمك","鱼类","魚料理","생선"],

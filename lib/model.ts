@@ -1,4 +1,5 @@
 import type {WorshipInfo} from './worship';
+import type {GuideInfo} from './guide';
 export type Lang='ru'|'tr'|'en'|'de'|'fr'|'es'|'it'|'pt'|'ar'|'zh'|'ja'|'ko';
 export type Localized=Partial<Record<Lang,string>> & {ru:string;tr:string;en:string};
 export const locale:Record<Lang,string>={
@@ -27,13 +28,15 @@ export function venueLocations(v:Pick<Venue,'locations'|'address'|'lat'|'lng'|'n
  return v.locations?.length?v.locations:[{id:'main',label:v.name,address:v.address,lat:v.lat,lng:v.lng}];
 }
 export type Service={id:string;name:Localized;price:number;duration:number;image:string};
-export type Venue={id:string;name:string;category:Category;subcategory:string;city:string;district:string;address:string;lat:number;lng:number;description:Localized;image:string;gallery:string[];locations?:VenueLocation[];phone:string;website:string;open:string;close:string;price:number;currency:'TRY'|'USD'|'EUR';bookingType:'table'|'rental'|'appointment'|'ticket'|'stay'|'none';capacity:number;alcohol:boolean;status:'draft'|'pending'|'published'|'archived';isDemo:boolean;ownerId:string;updatedAt:string;version:number;discount:number;services:Service[];worship?:WorshipInfo};
+export type Venue={id:string;name:string;category:Category;subcategory:string;city:string;district:string;address:string;lat:number;lng:number;description:Localized;image:string;gallery:string[];locations?:VenueLocation[];phone:string;website:string;open:string;close:string;price:number;currency:'TRY'|'USD'|'EUR';bookingType:'table'|'rental'|'appointment'|'ticket'|'stay'|'none';capacity:number;alcohol:boolean;status:'draft'|'pending'|'published'|'archived';isDemo:boolean;ownerId:string;updatedAt:string;version:number;discount:number;services:Service[];worship?:WorshipInfo;place?:GuideInfo;guide?:'worship'|'place'};
 export type Surface='admin'|'partner'|'tourist';
 export type Profile={id:string;name:string;email:string;phone:string;language:Lang;homeAddress:string;role:'admin'|'partner'|'tourist'};
 export type Booking={id:string;venueId:string;locationId?:string;locationLabel?:string;venueName:string;userId:string;name:string;phone:string;date:string;time:string;endDate:string;guests:number;status:'pending'|'confirmed'|'cancelled'|'completed';total:number;currency:string;payment:'onsite'|'demo';isDemo:boolean;note:string;createdAt:string};
 export type Review={id:string;venueId:string;bookingId:string;userId:string;author:string;rating:number;text:string;createdAt:string;isDemo:boolean;status?:'published'|'hidden';reply?:string;version?:number};
 export type Feedback={id:string;userId:string;author:string;kind:'app'|'help';rating:number;text:string;createdAt:string;updatedAt:string;status:'open'|'in_progress'|'resolved';reply:string;version:number};
-export type AppState={user:Profile|null;venues:Venue[];bookings:Booking[];favorites:string[];reviews:Review[];mode:'live'|'preview';revision?:string;users?:Profile[];feedback?:Feedback[]};
+/** A business owner's request to become a partner (reviewed by an admin). */
+export type PartnerRequest={userId:string;status:'pending'|'approved'|'rejected';version:number;businessName:string;category:string;district:string;phone:string;website:string;note:string;decisionNote?:string;email?:string;name?:string;createdAt:string;updatedAt:string};
+export type AppState={partnerRequest?:PartnerRequest|null;partnerRequests?:PartnerRequest[];user:Profile|null;venues:Venue[];bookings:Booking[];favorites:string[];reviews:Review[];mode:'live'|'preview';revision?:string;users?:Profile[];feedback?:Feedback[]};
 export const demoDescription:Localized={
  ru:'Демонстрационная карточка City Guide. Фото из предоставленных макетов. Цены, расписание и условия приведены только для показа.',
  tr:'City Guide örnek kaydı. Görseller sağlanan tasarımlardan alınmıştır. Fiyatlar, saatler ve koşullar yalnızca gösterim amaçlıdır.',

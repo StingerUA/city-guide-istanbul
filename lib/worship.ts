@@ -16,6 +16,8 @@ export type WorshipInfo={
  nameTr:string;districtTr:string;textLang:WorshipTextLang;
  rite?:string;status?:string;year?:string;architect?:string;
  history:string;community:string;tips:string;routes:string[];
+ /** True when the place also has its anchor row in cg_venues (favourites work). */
+ stored?:boolean;
 };
 export type WorshipCatalog={lang:Lang;venues:Venue[];routes:WorshipRoute[]};
 
@@ -88,3 +90,21 @@ export async function loadWorship(lang:Lang):Promise<WorshipCatalog>{
 
 /** Real coordinates are not imported yet; such places stay out of map views. */
 export function hasCoordinates(v:Pick<Venue,'lat'|'lng'>){return !!(v.lat||v.lng)}
+
+/** Official sites found for visit requests (Türk Yahudi Toplumu) and the Jewish Museum of Turkey next to Neve Shalom. */
+export const JEWISH_COMMUNITY_SITE='https://www.turkyahudileri.com/';
+export const JEWISH_MUSEUM_SITE='https://www.muze500.com/';
+export function worshipLinks(v:Pick<Venue,'id'|'worship'|'website'>){
+ const info=v.worship;
+ const links:{key:string;href:string}[]=[];
+ if(v.website)links.push({key:'website',href:v.website});
+ if(info?.kind==='synagogue'&&info.entry==='booking')links.push({key:'community_site',href:JEWISH_COMMUNITY_SITE});
+ if(v.id==='w-neve-salom-sinagogu')links.push({key:'museum_site',href:JEWISH_MUSEUM_SITE});
+ return links;
+}
+
+/** First sentence of a text; ignores Turkish ordinals such as "15. yüzyıl" and Russian "XV в.". */
+export function leadSentence(text:string){
+ const match=/^(.+?[^\d\s][.!?。])\s+(?=[A-ZÇĞİÖŞÜА-ЯЁ0-9"«“(])/u.exec(text);
+ return match?match[1]:text;
+}
