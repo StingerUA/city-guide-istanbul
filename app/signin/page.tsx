@@ -139,6 +139,8 @@ function getCopy(lang:Lang):Copy{
  };
 }
 const LANGUAGE_STORAGE_KEY='city-guide-signin-language';
+const SAFE_AUTH_ERRORS=new Set(['denied','invalid_flow','exchange_failed','unverified','unavailable','supabase_unavailable','supabase_not_configured','invalid_credentials','signup_failed','email_not_verified','forbidden','invalid_input','weak_password','rate_limited']);
+function safeAuthError(value:string|null|undefined){return value&&SAFE_AUTH_ERRORS.has(value)?value:'';}
 
 export default function SigninPage(){
   // Turkish is the default for new visitors, regardless of browser language.
@@ -163,7 +165,7 @@ export default function SigninPage(){
     else if(isLang(stored))setLang(stored);
     else {setLang('tr');try{window.localStorage.setItem(LANGUAGE_STORAGE_KEY,'tr');window.localStorage.setItem('city-guide-language','tr')}catch{/* Optional preference. */}}
     const reason=search.get('oauth_error');
-    if(reason)setErrorCode(reason);
+    if(reason)setErrorCode(safeAuthError(reason));
   },[]);
 
   function changeLanguage(next:Lang){
@@ -185,7 +187,7 @@ export default function SigninPage(){
           email:form.get('email'),password:form.get('password'),returnTo:rawReturn})
       });
       const data=await response.json() as {error?:string;next?:string;confirmationRequired?:boolean};
-      if(!response.ok)throw new Error(data.error||'failed');
+      if(!response.ok)throw new Error(safeAuthError(data.error)||'failed');
       if(data.confirmationRequired){setSent(true);return}
       window.location.assign(data.next||'/tourist');
     }catch(err){setErrorCode(err instanceof Error?err.message:'failed')}
