@@ -19,7 +19,7 @@ async function signOut(){
  * What a signed-in visitor sees on the partner site: an application form, then its status.
  * Approval by an admin turns the account into a partner and this page into the partner panel.
  */
-export function PartnerApply({lang,t,user,request,busy,mutate,tools}:{lang:Lang;t:Translate;user:Profile;request:PartnerRequest|null|undefined;busy:boolean;mutate:Mutate;tools:React.ReactNode}){
+export function PartnerApply({lang,t,user,request,busy,mutate,tools,categories=visibleCategories}:{lang:Lang;t:Translate;user:Profile;request:PartnerRequest|null|undefined;busy:boolean;mutate:Mutate;tools:React.ReactNode;categories?:readonly string[]}){
  const [form,setForm]=useState({businessName:'',category:'restaurant',district:'',phone:'',website:'',note:''});
  useEffect(()=>{if(request)setForm({businessName:request.businessName,category:request.category||'restaurant',district:request.district,phone:request.phone,website:request.website,note:request.note})},[request?.version]);
  const set=(key:keyof typeof form)=>(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>)=>setForm(f=>({...f,[key]:e.target.value}));
@@ -46,7 +46,7 @@ export function PartnerApply({lang,t,user,request,busy,mutate,tools}:{lang:Lang;
    <form className="panel partner-apply-form" onSubmit={submit}>
     <label className="field"><span>{pt('business_name',lang)}</span><Input required minLength={2} maxLength={120} value={form.businessName} onChange={set('businessName')} autoComplete="organization"/></label>
     <div className="partner-apply-row">
-     <label className="field"><span>{pt('category',lang)}</span><select className="native-select" value={form.category} onChange={set('category')}>{visibleCategories.map(c=><option key={c} value={c}>{t(c)}</option>)}</select></label>
+     <label className="field"><span>{pt('category',lang)}</span><select className="native-select" value={form.category} onChange={set('category')}>{[...new Set([...categories,form.category])].map(c=><option key={c} value={c}>{t(c)}</option>)}</select></label>
      <label className="field"><span>{pt('district',lang)}</span><Input required minLength={2} maxLength={80} value={form.district} onChange={set('district')} placeholder="Kadıköy"/></label>
     </div>
     <div className="partner-apply-row">

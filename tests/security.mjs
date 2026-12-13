@@ -17,7 +17,7 @@ const venue={id:'public-venue',ownerId:uid.partner,name:'Test venue',category:'r
 // Use a real model category to preserve compatibility with the application's catalog.
 const model=await readFile('lib/model.ts','utf8');
 venue.category=model.match(/export const categories\s*=\s*\[\s*['"]([^'"]+)/)?.[1]||'restaurants';
-const tables={cg_partner_requests:[],cg_users:profiles,cg_meta:[{key:'seed_v1'}],cg_venues:[{id:venue.id,owner_id:uid.partner,status:'published',version:1,payload:venue},{id:'private-venue',owner_id:uid.other,status:'draft',version:1,payload:{...venue,id:'private-venue',ownerId:uid.other,status:'draft'}}],cg_bookings:[{id:bookingId,user_id:uid.other,venue_id:venue.id,status:'confirmed',payload:{id:bookingId,userId:uid.other,venueId:venue.id,status:'confirmed'}}],cg_favorites:[],cg_reviews:[{id:reviewId,user_id:uid.other,venue_id:venue.id,status:'published',version:1,payload:{id:reviewId,userId:uid.other,bookingId,venueId:venue.id,author:'Guest',text:'Test',rating:5}}],cg_feedback:[],cg_uploads:[{id:uploadId,user_id:uid.other,key:'photos/'+uploadId,content_type:'image/png'}],cg_ai_conversations:[]};
+const tables={cg_cities:[],cg_categories:[],cg_partner_requests:[],cg_users:profiles,cg_meta:[{key:'seed_v1'}],cg_venues:[{id:venue.id,owner_id:uid.partner,status:'published',version:1,payload:venue},{id:'private-venue',owner_id:uid.other,status:'draft',version:1,payload:{...venue,id:'private-venue',ownerId:uid.other,status:'draft'}}],cg_bookings:[{id:bookingId,user_id:uid.other,venue_id:venue.id,status:'confirmed',payload:{id:bookingId,userId:uid.other,venueId:venue.id,status:'confirmed'}}],cg_favorites:[],cg_reviews:[{id:reviewId,user_id:uid.other,venue_id:venue.id,status:'published',version:1,payload:{id:reviewId,userId:uid.other,bookingId,venueId:venue.id,author:'Guest',text:'Test',rating:5}}],cg_feedback:[],cg_uploads:[{id:uploadId,user_id:uid.other,key:'photos/'+uploadId,content_type:'image/png'}],cg_ai_conversations:[]};
 let providerCalls=0,revoked=false,failContext=false,denyLogin=false,failUnenroll=false,ip=0;
 const factors={tourist:null,other:null,partner:null,admin:null};
 const account=token=>token.replace(/-weak$/,'');
@@ -46,7 +46,7 @@ const outbound=async req=>{
  if(u.pathname===`/auth/v1/factors/${factorId}/verify`){const d=await req.json();if(d.code!=='123456')return Response.json({error:'wrong_code'},{status:400});factors[account(token)]='verified';return Response.json({access_token:account(token),refresh_token:'new-refresh-fixture',expires_in:3600})}
  if(u.pathname===`/auth/v1/factors/${factorId}`&&req.method==='DELETE'){if(failUnenroll)return Response.json({error:'provider_failure'},{status:400});if(factors[account(token)]==='verified'&&token.endsWith('-weak'))return Response.json({error:'aal2_required'},{status:403});factors[account(token)]=null;return new Response(null,{status:204})}
  if(u.pathname.startsWith('/rest/v1/')){
-  const name=u.pathname.split('/').at(-1),data=tables[name];if(!data)return Response.json({error:'unknown_table'},{status:400});
+  const name=u.pathname.split('/').at(-1),data=tables[name];if(!data)return Response.json({code:'PGRST205',message:'Could not find the table'},{status:404});
   if(req.method==='GET')return Response.json(data.filter(row=>matches(row,u.searchParams)));
   if(req.method==='PATCH'){const patch=await req.json(),rows=data.filter(row=>matches(row,u.searchParams));rows.forEach(row=>Object.assign(row,patch));return Response.json(rows)}
   if(req.method==='POST'){const rows=await req.json();data.push(...rows);return Response.json(rows)}
@@ -161,5 +161,58 @@ try{
  await check('admin sees applications with contact details',async()=>{const d=await (await status('/api/state?surface=admin','admin',undefined,200,{origin:adminOrigin})).json();const r=d.partnerRequests.find(x=>x.userId===uid.other);assert.equal(r.businessName,'Test Cafe');assert.equal(r.email,'other@example.invalid')});
  await check('stale decision is refused',async()=>assert.equal((await request('/api/action','admin',{action:'partnerDecision',data:{userId:uid.other,decision:'approve',note:'',version:99},surface:'admin'},{origin:adminOrigin})).status,409));
  await check('approval turns the visitor into a partner',async()=>{assert.equal((await request('/api/action','admin',{action:'partnerDecision',data:{userId:uid.other,decision:'approve',note:'Welcome',version:1},surface:'admin'},{origin:adminOrigin})).status,200);assert.equal(tables.cg_users.find(u=>u.id===uid.other).role,'partner');assert.equal(tables.cg_partner_requests.find(r=>r.user_id===uid.other).status,'approved')});
+ // Cities, categories, sources and curated corrections (admin content tools)
+ const adminAction=(act,data,who='admin')=>request('/api/action',who,{action:act,data,surface:'admin'},{origin:adminOrigin});
+ const touristState=async()=>(await (await status('/api/state?surface=tourist','tourist',undefined,200)).json());
+ const placeIn=(id,city,category,extra={})=>({id,owner_id:uid.partner,status:'published',version:1,payload:{...venue,id,city,category,ownerId:uid.partner,isDemo:false,...extra}});
+ tables.cg_venues.push(placeIn('ankara-place','Ankara','restaurant'),placeIn('museum-place','İstanbul','museum'),
+  {id:'guide-hidden',owner_id:'city-guide',status:'archived',version:1,payload:{...venue,id:'guide-hidden',ownerId:'city-guide',category:'history',status:'archived',guide:'place'}});
+ await check('travellers get only live cities and the category settings',async()=>{const d=await touristState();assert.deepEqual(d.cities.map(c=>c.slug),['istanbul']);assert.equal(d.categoryConfig.length,13);assert.ok(d.cities.every(c=>c.note===''))});
+ await check('places in cities that are not live stay hidden from travellers',async()=>{const d=await touristState();assert.ok(!d.venues.some(v=>v.id==='ankara-place'));assert.ok(d.venues.some(v=>v.id==='museum-place'))});
+ await check('archived guide places are reported as hidden, not sent as places',async()=>{const d=await touristState();assert.deepEqual(d.hiddenGuide,['guide-hidden']);assert.ok(!d.venues.some(v=>v.id==='guide-hidden'))});
+ await check('only admins change cities and categories',async()=>{
+  for(const who of ['tourist','partner'])assert.equal((await action('saveCity',{slug:'ankara',status:'active',version:0,lat:39.9,lng:32.8,image:'',description:{},note:''},who)).status,403);
+  assert.equal((await action('saveCategory',{key:'museum',enabled:false,version:0,labels:{},image:''},'partner')).status,403);
+  assert.equal((await action('categoryOrder',{keys:[]},'partner')).status,403)});
+ await check('unknown provinces and coordinates outside Türkiye are refused',async()=>{
+  assert.equal((await adminAction('saveCity',{slug:'atlantis',status:'active',version:0,lat:39.9,lng:32.8,image:'',description:{},note:''})).status,400);
+  assert.equal((await adminAction('saveCity',{slug:'ankara',status:'active',version:0,lat:51.5,lng:-0.1,image:'',description:{},note:''})).status,400);
+  assert.equal((await adminAction('saveCity',{slug:'ankara',status:'active',version:0,lat:39.9,lng:32.8,image:'javascript:alert(1)',description:{},note:''})).status,400)});
+ await check('admin opens a city and travellers see its places',async()=>{
+  assert.equal((await adminAction('saveCity',{slug:'ankara',status:'active',version:0,lat:39.93,lng:32.86,image:'',description:{tr:'Başkent'},note:'internal'})).status,200);
+  assert.equal(tables.cg_cities.find(c=>c.slug==='ankara').updated_by,uid.admin);
+  const d=await touristState();assert.ok(d.venues.some(v=>v.id==='ankara-place'));assert.equal(d.cities.find(c=>c.slug==='ankara').note,'')});
+ await check('stale city edit is refused',async()=>assert.equal((await adminAction('saveCity',{slug:'ankara',status:'hidden',version:0,lat:39.93,lng:32.86,image:'',description:{},note:''})).status,409));
+ await check('switching a category off hides it from travellers but not from admins',async()=>{
+  assert.equal((await adminAction('saveCategory',{key:'museum',enabled:false,version:0,labels:{tr:'Müzeler'},image:''})).status,200);
+  assert.ok(!(await touristState()).venues.some(v=>v.id==='museum-place'));
+  const a=await (await status('/api/state?surface=admin','admin',undefined,200,{origin:adminOrigin})).json();assert.ok(a.venues.some(v=>v.id==='museum-place'));
+  assert.equal(a.categoryConfig.find(c=>c.key==='museum').labels.tr,'Müzeler')});
+ await check('category order needs the complete list',async()=>{
+  assert.equal((await adminAction('categoryOrder',{keys:['museum']})).status,400);
+  const keys=JSON.parse(JSON.stringify((await (await status('/api/state?surface=admin','admin',undefined,200,{origin:adminOrigin})).json()).categoryConfig.map(c=>c.key))).reverse();
+  assert.equal((await adminAction('categoryOrder',{keys})).status,200);
+  const d=await touristState();assert.equal(d.categoryConfig[0].key,keys[0])});
+ const editable={...venue,id:undefined,name:'Partner place',city:'İstanbul',description:{tr:'Açıklama',en:'Description',ru:'Описание'},open:'09:00',close:'22:00',status:'draft'};
+ delete editable.id;
+ await check('places must be in one of the 81 provinces',async()=>assert.equal((await action('saveVenue',{...editable,city:'Gotham'},'partner')).status,400));
+ await check('partners cannot use a switched-off category',async()=>assert.equal((await action('saveVenue',{...editable,category:'museum'},'partner')).status,400));
+ await check('a partner save is recorded as the business confirming it today',async()=>{
+  assert.equal((await action('saveVenue',{...editable,city:'istanbul',source:{kind:'official',name:'Forged',url:''}},'partner')).status,200);
+  const row=tables.cg_venues.find(r=>r.payload.name==='Partner place');
+  assert.equal(row.payload.city,'İstanbul');assert.equal(row.payload.source.kind,'partner');assert.equal(row.payload.updatedBy,uid.partner);assert.match(row.payload.checkedAt,/^\d{4}-\d{2}-\d{2}$/)});
+ await check('admins correct a curated guide place and keep its guide link',async()=>{
+  const anchor={id:'guide-anchor',owner_id:'city-guide',status:'published',version:1,payload:{...venue,id:'guide-anchor',ownerId:'city-guide',category:'pray',city:'İstanbul',open:'',close:'',capacity:0,bookingType:'none',image:'/images/worship/mosque.svg',guide:'worship',isDemo:false}};
+  tables.cg_venues.push(anchor);
+  const r=await adminAction('saveVenue',{...anchor.payload,version:1,name:'Corrected name',source:{kind:'official',name:'Vakıflar',url:'https://www.vgm.gov.tr/'},checkedAt:'2026-12-13'});
+  assert.equal(r.status,200,await r.clone().text());
+  const row=tables.cg_venues.find(x=>x.id==='guide-anchor');assert.equal(row.payload.guide,'worship');assert.equal(row.payload.source.name,'Vakıflar');assert.equal(row.payload.checkedAt,'2026-12-13')});
+ await check('bookable places still need opening hours',async()=>assert.equal((await action('saveVenue',{...editable,open:'',close:''},'partner')).status,400));
+ await check('without the settings tables the app keeps working on defaults',async()=>{
+  const saved={cg_cities:tables.cg_cities,cg_categories:tables.cg_categories};delete tables.cg_cities;delete tables.cg_categories;
+  try{const d=await touristState();assert.deepEqual(d.cities.map(c=>c.slug),['istanbul']);assert.ok(d.venues.some(v=>v.id==='museum-place'));
+   const r=await adminAction('saveCity',{slug:'izmir',status:'active',version:0,lat:38.42,lng:27.14,image:'',description:{},note:''});
+   assert.equal(r.status,404);assert.equal((await r.json()).error,'missing_table')}
+  finally{Object.assign(tables,saved)}});
  console.log(JSON.stringify({passed:checks,scope:'compiled Worker with isolated Supabase HTTP fixtures; no external requests'}));
 }finally{await mf.dispose()}

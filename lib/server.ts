@@ -1,9 +1,10 @@
 import {getSupabaseUser} from '@/lib/supabase/auth';
 import {list,insertIgnore,DataError} from '@/lib/supabase/data';
 import {accountRole} from './access-policy';
-import {demoVenues,isCategoryEnabled,isLang,type Venue,type Profile,type AppState,type Surface,type Feedback,type Review,type Booking,type PartnerRequest} from './model';
+import {demoVenues,isLang,type Venue,type Profile,type AppState,type Surface,type Feedback,type Review,type Booking,type PartnerRequest} from './model';
 import {AppError} from './errors';
 import {guideAnchorRows,GUIDE_SEED_KEY} from './guide-anchors';
+import {cityConfigs,categoryConfigs,enabledCategories,cityOpen,type CityRow,type CategoryRow} from './content-config';
 export {AppError} from './errors';
 export {boundedBody,sameOrigin} from './http-security';
 
@@ -71,19 +72,38 @@ export async function checkVenueMedia(u:Profile,v:{image:string;gallery:string[]
     throw new AppError('forbidden',403);
  }
 }
+/** Cities (81 provinces) and categories as configured by admins; never-edited rows use the defaults. */
+export async function contentSettings(){
+ // Until the settings tables exist (migration 20261213140000) the built-in defaults apply; the app keeps working.
+ const rows=<T,>(table:string)=>list<T>(table).catch(e=>{
+  if(e instanceof DataError&&e.code==='missing_table'){console.error(JSON.stringify({event:'settings_unavailable',table}));return [] as T[]}
+  throw e;
+ });
+ const [cityRows,categoryRows]=await Promise.all([rows<CityRow>('cg_cities'),rows<CategoryRow>('cg_categories')]);
+ return {cities:cityConfigs(cityRows),categories:categoryConfigs(categoryRows)};
+}
 export async function state(surface?:Surface):Promise<AppState>{
  const u=await profile();await seed();
  if(surface==='admin'&&u.role!=='admin')throw new AppError('forbidden',403);
  // A signed-in visitor on the partner site sees only their own partner application, nothing else.
- if(surface==='partner'&&u.role==='tourist')return {user:u,venues:[],bookings:[],favorites:[],reviews:[],feedback:[],
+ const settings=await contentSettings();
+ const categoryConfig=settings.categories.map(({updatedBy,...c})=>u.role==='admin'?{...c,updatedBy}:{...c,updatedBy:''});
+ if(surface==='partner'&&u.role==='tourist')return {user:u,venues:[],bookings:[],favorites:[],reviews:[],feedback:[],categoryConfig,
    partnerRequest:await partnerRequestOf(u.id),mode:'live',revision:new Date().toISOString()};
  const tourist=surface==='tourist'||u.role==='tourist';
  const admin=u.role==='admin'&&!tourist&&surface!=='partner';
  const partner=!tourist&&!admin;
- const vr=await list<{payload:Venue;version:number}>('cg_venues',
-   tourist?{status:'eq.published'}:admin?{}:{or:'(status.eq.published,owner_id.eq.'+u.id+')'});
- const allVenues=vr.map(x=>({...x.payload,version:x.version} as Venue));
- const visible=allVenues.filter(v=>isCategoryEnabled(v.category));
+ // Travellers also receive the ids of curated guide places an admin has taken offline, so the app can hide them.
+ const vr=await list<{payload:Venue;version:number;status:Venue['status']}>('cg_venues',
+   tourist?{or:'(status.eq.published,owner_id.eq.city-guide)'}:admin?{}:{or:'(status.eq.published,owner_id.eq.'+u.id+')'});
+ const allVenues=vr.map(x=>({...x.payload,status:x.status||x.payload.status,version:x.version} as Venue));
+ const enabled=new Set<string>(enabledCategories(settings.categories));
+ const open=(v:Venue)=>v.status==='published'&&enabled.has(v.category)&&cityOpen(v.city,settings.cities);
+ const hiddenGuide=tourist?allVenues.filter(v=>v.ownerId==='city-guide'&&v.status!=='published').map(v=>v.id):[];
+ // Admins manage everything; partners see their own records and what travellers can see; travellers see open places.
+ const visible=allVenues.filter(v=>admin||(partner&&v.ownerId===u.id)||open(v));
+ const cities=admin?settings.cities:settings.cities.filter(c=>tourist?c.status==='active':c.status!=='hidden')
+   .map(({note,updatedBy,...c})=>({...c,note:'',updatedBy:''}));
  const owned=new Set(visible.filter(v=>v.ownerId===u.id).map(v=>v.id));
  const [br,fr,rr,tr,people]=await Promise.all([
    list<{payload:Booking}>('cg_bookings',
@@ -114,6 +134,7 @@ export async function state(surface?:Surface):Promise<AppState>{
    favorites:fr.map(x=>x.venue_id),reviews,feedback,
    ...(admin?{users:people.map(x=>({...x.payload,id:x.id,email:x.email,role:accountRole(x.email,x.role)}))}:{}),
    ...(partnerRequests?{partnerRequests}:{}),
+   cities,categoryConfig,...(tourist?{hiddenGuide}:{}),
    mode:'live',revision:new Date().toISOString()};
 }
 type PartnerRequestRow={user_id:string;status:PartnerRequest['status'];version:number;payload:Partial<PartnerRequest>;created_at:string;updated_at:string};

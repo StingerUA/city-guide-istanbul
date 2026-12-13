@@ -2,8 +2,10 @@ import {useId} from 'react';
 
 /** Category tile photos (generated for City Guide, 600×450 WebP in /images/categories). */
 const categoryPhotos=new Set(['restaurant','shopping','fun','nightlife','rent','beauty','history','nature','museum','pray','clinic','emergency']);
-export function CategoryPhoto({category}:{category:string}){
- return categoryPhotos.has(category)?<img className="reference-category-photo" src={'/images/categories/'+category+'.webp'} alt="" width={600} height={450} loading="lazy" decoding="async"/>:null;
+/** `src` is an admin-uploaded cover; otherwise the built-in tile photo (if the category has one). */
+export function CategoryPhoto({category,src}:{category:string;src?:string}){
+ const url=src||(categoryPhotos.has(category)?'/images/categories/'+category+'.webp':'');
+ return url?<img className="reference-category-photo" src={url} alt="" width={600} height={450} loading="lazy" decoding="async"/>:null;
 }
 export function Cloudscape(){return <svg className="weather-cloudscape" viewBox="47 335 285 73" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="/images/city-guide-reference.jpg" width="1536" height="1241"/></svg>}
 export function WeatherArt({kind='sun'}:{kind?:'sun'|'cloud'|'rain'}){

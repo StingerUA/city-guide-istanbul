@@ -1,11 +1,12 @@
 import {z} from 'zod';
 import {env} from 'cloudflare:workers';
 import {jsonBody,enforceLimit} from '@/lib/http-security';
-import {AppError,profile,venue,canEdit,checkVenueMedia,boundedBody,seed,state,handleError,sameOrigin} from '@/lib/server';
+import {AppError,profile,venue,canEdit,checkVenueMedia,boundedBody,seed,state,handleError,sameOrigin,contentSettings} from '@/lib/server';
 import {list,insert,insertIgnore,patch,remove,dataRequest,DataError} from '@/lib/supabase/data';
-import {venueInput,bookingInput} from '@/lib/validation';
+import {venueInput,bookingInput,image} from '@/lib/validation';
+import {provinceOf,provinceBySlug,enabledCategories,cityOpen} from '@/lib/content-config';
 import {isAdminEmail} from '@/lib/access-policy';
-import {categories,istanbulDate,isCategoryEnabled,venueLocations,type Venue,type Booking,type Review,type Profile} from '@/lib/model';
+import {categories,languageOptions,istanbulDate,venueLocations,type Venue,type Booking,type Review,type Profile} from '@/lib/model';
 export const dynamic='force-dynamic';
 
 function failConflict(rows:unknown[]){if(!rows.length)throw new AppError('conflict',409)}
@@ -18,7 +19,7 @@ export async function POST(req:Request){try{
  const u=await profile();
  await enforceLimit(env.USER_WRITE_RATE_LIMITER,u.id);
  const input=z.object({
-  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision']),
+  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder']),
   surface:z.enum(['admin','partner','tourist']).optional(),data:z.unknown()
  }).parse(await jsonBody(req,200000));
  await seed();const now=new Date().toISOString();let result:unknown=null;
@@ -28,13 +29,24 @@ export async function POST(req:Request){try{
  if(input.action==='saveVenue'){
   if(u.role==='tourist')throw new AppError('forbidden',403);
   const p=venueInput.parse(input.data);
-  if(!isCategoryEnabled(p.category))throw new AppError('unavailable');
   const old=p.id?await venue(p.id):null;
   if(old&&!canEdit(u,old))throw new AppError('forbidden',403);
+  // Every place belongs to one of the 81 provinces; partners may use only enabled categories and open cities.
+  const province=provinceOf(p.city);
+  if(!province)throw new AppError('unknown_city');
+  if(u.role!=='admin'){
+   const settings=await contentSettings();
+   if(!enabledCategories(settings.categories).includes(p.category))throw new AppError('unavailable');
+   if(settings.cities.find(c=>c.slug===province.slug)?.status==='hidden')throw new AppError('unavailable');
+  }
   await checkVenueMedia(u,p);
   const status=u.role==='admin'?p.status:p.status==='published'?'pending':p.status;
-  const v:Venue={...p,id:old?.id||crypto.randomUUID(),ownerId:old?.ownerId||u.id,
-   isDemo:old?.isDemo||false,version:(old?.version||0)+1,status,updatedAt:now};
+  // Admins record the source and check date; a partner's own edit is the business confirming its details today.
+  const source=u.role==='admin'?p.source||old?.source:{kind:'partner' as const,name:old?.source?.kind==='partner'?old.source.name:'',url:p.website||''};
+  const checkedAt=u.role==='admin'?(p.checkedAt??old?.checkedAt??''):now.slice(0,10);
+  const v:Venue={...p,city:province.name,id:old?.id||crypto.randomUUID(),ownerId:old?.ownerId||u.id,
+   isDemo:old?.isDemo||false,version:(old?.version||0)+1,status,updatedAt:now,updatedBy:u.id,
+   ...(source?{source}:{}),checkedAt,...(old?.guide?{guide:old.guide}:{})};
   const row={owner_id:v.ownerId,status:v.status,city:v.city,category:v.category,
    is_demo:v.isDemo,version:v.version,payload:v,updated_at:now};
   if(old){
@@ -46,7 +58,8 @@ export async function POST(req:Request){try{
  }else if(input.action==='favorite'){
   const p=z.object({id:z.string().max(100),value:z.boolean()}).parse(input.data);
   if(p.value){
-   const v=await venue(p.id);if(!isCategoryEnabled(v.category))throw new AppError('unavailable');
+   const v=await venue(p.id);const settings=await contentSettings();
+   if(!enabledCategories(settings.categories).includes(v.category)||!cityOpen(v.city,settings.cities))throw new AppError('unavailable');
    if(v.status!=='published'&&!canEdit(u,v))throw new AppError('forbidden',403);
    await insertIgnore('cg_favorites',[{user_id:u.id,venue_id:p.id}],'user_id,venue_id');
   }else await remove('cg_favorites',{user_id:'eq.'+u.id,venue_id:'eq.'+p.id});
@@ -61,7 +74,9 @@ export async function POST(req:Request){try{
   };
   const existing=await previous();if(existing.length)return await retry(existing[0]);
   const v=await venue(p.venueId);
-  if(!isCategoryEnabled(v.category)||v.status!=='published'||v.bookingType==='none')throw new AppError('unavailable');
+  const settings=await contentSettings();
+  if(!enabledCategories(settings.categories).includes(v.category)||!cityOpen(v.city,settings.cities)||
+     v.status!=='published'||v.bookingType==='none'||!v.open||!v.close)throw new AppError('unavailable');
   const start=new Date(p.date+'T00:00:00Z');
   if(isNaN(start.getTime())||start.toISOString().slice(0,10)!==p.date||
      p.date<istanbulDate()||start.getTime()>Date.now()+366*86400000)throw new AppError('invalid_date');
@@ -126,7 +141,7 @@ export async function POST(req:Request){try{
   const p=z.object({id:z.string().max(100),status:z.enum(['draft','pending','published','archived']),
    version:z.number().int().min(1)}).parse(input.data);
   const v=await venue(p.id);if(v.version!==p.version)throw new AppError('conflict',409);
-  const updated={...v,status:p.status,version:v.version+1,updatedAt:now};
+  const updated={...v,status:p.status,version:v.version+1,updatedAt:now,updatedBy:u.id};
   failConflict(await patch('cg_venues',{id:'eq.'+p.id,version:'eq.'+p.version},
    {status:p.status,version:updated.version,payload:updated,updated_at:now}));
 
@@ -207,8 +222,53 @@ export async function POST(req:Request){try{
     {status:p.decision==='approve'?'approved':'rejected',version:r.version+1,
      payload:{...r.payload,decisionNote:p.note},updated_at:now}));
 
+ }else if(input.action==='saveCity'){
+  // One of the 81 provinces: who sees it, where its map opens, cover photo, description and an internal note.
+  if(u.role!=='admin')throw new AppError('forbidden',403);
+  const texts=z.object(Object.fromEntries(languageOptions.map(o=>[o.value,z.string().trim().max(2000).optional()])));
+  const p=z.object({slug:z.string().max(40),status:z.enum(['active','soon','hidden']),version:z.number().int().min(0),
+   lat:z.number().min(35).max(43),lng:z.number().min(25).max(45.5),image,description:texts,note:z.string().trim().max(1000)}).parse(input.data);
+  if(!provinceBySlug(p.slug))throw new AppError('unknown_city');
+  const row={status:p.status,version:p.version+1,payload:{lat:p.lat,lng:p.lng,image:p.image,description:p.description,note:p.note},updated_at:now,updated_by:u.id};
+  const rows=await list<{version:number}>('cg_cities',{slug:'eq.'+p.slug},'version');
+  if(rows.length){
+   if(rows[0].version!==p.version)throw new AppError('conflict',409);
+   failConflict(await patch('cg_cities',{slug:'eq.'+p.slug,version:'eq.'+p.version},row));
+  }else{
+   if(p.version!==0)throw new AppError('conflict',409);
+   await insert('cg_cities',[{slug:p.slug,...row}]);
+  }
+
+ }else if(input.action==='saveCategory'){
+  if(u.role!=='admin')throw new AppError('forbidden',403);
+  const labels=z.object(Object.fromEntries(languageOptions.map(o=>[o.value,z.string().trim().max(60).optional()])));
+  const p=z.object({key:z.enum(categories),enabled:z.boolean(),version:z.number().int().min(0),labels,image}).parse(input.data);
+  const rows=await list<{version:number;position:number}>('cg_categories',{key:'eq.'+p.key},'version,position');
+  const row={enabled:p.enabled,version:p.version+1,payload:{labels:p.labels,image:p.image},updated_at:now,updated_by:u.id};
+  if(rows.length){
+   if(rows[0].version!==p.version)throw new AppError('conflict',409);
+   failConflict(await patch('cg_categories',{key:'eq.'+p.key,version:'eq.'+p.version},row));
+  }else{
+   if(p.version!==0)throw new AppError('conflict',409);
+   await insert('cg_categories',[{key:p.key,position:categories.indexOf(p.key),...row}]);
+  }
+
+ }else if(input.action==='categoryOrder'){
+  // The complete category list in its new order (positions only; names and switches are untouched).
+  if(u.role!=='admin')throw new AppError('forbidden',403);
+  const p=z.object({keys:z.array(z.enum(categories)).length(categories.length)}).parse(input.data);
+  if(new Set(p.keys).size!==categories.length)throw new AppError('invalid_input');
+  const rows=await list<{key:string}>('cg_categories',{},'key');
+  const stored=new Set(rows.map(r=>r.key));
+  const defaults=(await contentSettings()).categories;
+  const missing=p.keys.filter(k=>!stored.has(k)).map(k=>{const d=defaults.find(c=>c.key===k)!;
+   return {key:k,enabled:d.enabled,position:p.keys.indexOf(k),version:1,payload:{labels:{},image:''},updated_at:now,updated_by:u.id}});
+  if(missing.length)await insertIgnore('cg_categories',missing,'key');
+  for(const key of p.keys.filter(k=>stored.has(k)))
+   await patch('cg_categories',{key:'eq.'+key},{position:p.keys.indexOf(key),updated_at:now,updated_by:u.id});
+
  }else throw new AppError('invalid_action');
- if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue','partnerDecision'].includes(input.action))
+ if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue','partnerDecision','saveCity','saveCategory','categoryOrder'].includes(input.action))
    console.info(JSON.stringify({event:'security_action',action:input.action,actorId:u.id}));
  return Response.json({state:await state(input.surface),result},{headers:{'Cache-Control':'no-store'}});
 }catch(e){if(e instanceof z.ZodError||e instanceof SyntaxError||e instanceof RangeError)

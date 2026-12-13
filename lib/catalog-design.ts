@@ -10,7 +10,8 @@ export const homePhotoFrames: Record<string, [number,number,number,number]> = {
  pray:[31,986,151,83], clinic:[211,986,151,83], emergency:[391,986,151,83],
 };
 const homeEnglish: Record<string,string> = {shopping:'Shopping',restaurant:'Restaurant',fun:'Fun’s',nightlife:'Night Life',rent:'For Rent',beauty:'Hair Style',history:'History',nature:'Nature',museum:'Museum',pray:'Pray',clinic:'Clinic',emergency:'Emergency'};
-export function categoryLabel(category:string,lang:Lang,t:(key:string)=>string){return lang==='en' ? homeEnglish[category]||t(category) : t(category)}
+/** `custom` is a name an admin set for this language (it wins over the design's names). */
+export function categoryLabel(category:string,lang:Lang,t:(key:string)=>string,custom=''){if(custom)return custom;return lang==='en' ? homeEnglish[category]||t(category) : t(category)}
 export function subcategoryLabel(item:Subcategory,lang:Lang){
  const extra=extraTranslation('subcategory_'+item.id,lang);
  if(extra)return extra;

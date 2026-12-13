@@ -53,19 +53,34 @@ const placeholder=(image:string)=>!image||image.startsWith('/images/worship/')||
  * Curated texts win; the stored anchor row adds what staff edited (photos, coordinates, branches, phone,
  * website) and tells the UI that the place can be saved to favourites.
  */
-export function mergeCurated(stored:Venue[],curated:Venue[]):Venue[]{
+/** The anchor rows' generated label ("Cami · City Guide rehberi"); anything else in the description is an admin's own text. */
+export const anchorLabel=/City Guide (rehberi|guide)$|путеводитель City Guide$/;
+function adminText(row:Venue,lang:Lang){
+ const text=(row.description?.[lang]||'').trim();
+ return text&&!anchorLabel.test(text)?text:'';
+}
+export function mergeCurated(stored:Venue[],curated:Venue[],options:{hidden?:string[];lang?:Lang}={}):Venue[]{
  const byId=new Map(stored.map(v=>[v.id,v]));
- const merged=curated.map(v=>{
+ const hidden=new Set(options.hidden||[]);
+ const merged=curated.filter(v=>!hidden.has(v.id)).map(v=>{
   const row=byId.get(v.id);
   if(!row)return v;
   const photos=!placeholder(row.image);
   const located=!!(row.lat||row.lng);
+  // Admin corrections: a new name or district, and a text of their own in the reader's language.
+  const nameTr=v.place?.nameTr||v.worship?.nameTr||'';
+  const renamed=!!row.name&&!!nameTr&&row.name!==nameTr;
+  const district=row.district&&row.district!==v.district?row.district:'';
+  const text=options.lang?adminText(row,options.lang):'';
   return {...v,
+   name:renamed?row.name:v.name,district:district||v.district,address:district?district+', '+v.city:v.address,
    image:photos?row.image:v.image,gallery:photos?row.gallery:v.gallery,
    lat:located?row.lat:v.lat,lng:located?row.lng:v.lng,locations:located?row.locations:undefined,
    phone:row.phone||v.phone,website:row.website||v.website,version:row.version,
-   worship:v.worship?{...v.worship,stored:true}:undefined,
-   place:v.place?{...v.place,stored:true,phone:row.phone||v.place.phone,website:row.website||v.place.website}:undefined};
+   source:row.source,checkedAt:row.checkedAt,updatedAt:row.updatedAt||v.updatedAt,
+   worship:v.worship?{...v.worship,stored:true,...(renamed?{nameTr:row.name}:{}),...(district?{districtTr:district}:{}),...(text?{history:text}:{})}:undefined,
+   place:v.place?{...v.place,stored:true,phone:row.phone||v.place.phone,website:row.website||v.place.website,
+    ...(renamed?{nameTr:row.name}:{}),...(district?{districtTr:district}:{}),...(text?{about:text}:{})}:undefined};
  });
  const curatedIds=new Set(curated.map(v=>v.id));
  const rest=stored.filter(v=>!curatedIds.has(v.id)&&!(v.isDemo&&curatedCategories.has(v.category)));
