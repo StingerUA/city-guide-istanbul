@@ -16,7 +16,9 @@ export async function POST(req:Request){
   await enforceLimit(env.AUTH_ACCOUNT_RATE_LIMITER,'password-reset:'+email);
   const cfg=supabaseConfig();
   if(!cfg)throw new AppError('supabase_not_configured',503);
-  const redirectUrl=new URL('/reset-password',new URL(req.url).origin);\n  if(input.lang)redirectUrl.searchParams.set('lang',input.lang);\n  const redirectTo=redirectUrl.toString();
+  const redirectUrl=new URL('/reset-password',new URL(req.url).origin);
+  if(input.lang)redirectUrl.searchParams.set('lang',input.lang);
+  const redirectTo=redirectUrl.toString();
   const response=await fetch(cfg.url+'/auth/v1/recover?redirect_to='+encodeURIComponent(redirectTo),{
    method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},
    body:JSON.stringify({email}),cache:'no-store',signal:AbortSignal.timeout(10000)
