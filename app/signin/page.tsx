@@ -19,9 +19,12 @@ type Copy={
   createAccount:string;
   alreadyHaveAccount:string;
   checkEmail:string;
+  forgotPassword:string;
   errorGeneric:string;
   errors:Record<string,string>;
 };
+
+const forgotLabels:Record<Lang,string>={tr:'Şifremi unuttum',ru:'Забыли пароль?',en:'Forgot password?',de:'Passwort vergessen?',fr:'Mot de passe oublié ?',es:'¿Olvidaste tu contraseña?',it:'Password dimenticata?',pt:'Esqueceu a senha?',ar:'هل نسيت كلمة المرور؟',zh:'忘记密码？',ja:'パスワードをお忘れですか？',ko:'비밀번호를 잊으셨나요?'};
 
 const translations:Record<LegacyLang,Copy>={
   tr:{
@@ -38,6 +41,7 @@ const translations:Record<LegacyLang,Copy>={
     createAccount:'Hesabınız yok mu? Kayıt olun',
     alreadyHaveAccount:'Zaten hesabınız var mı? Giriş yapın',
     checkEmail:'E-postanızı kontrol edin ve hesabınızı doğruladıktan sonra giriş yapın.',
+    forgotPassword:forgotLabels.tr,
     errorGeneric:'İşlem gerçekleştirilemedi. Lütfen tekrar deneyin.',
     errors:{
       denied:'Google ile giriş iptal edildi.',
@@ -68,6 +72,7 @@ const translations:Record<LegacyLang,Copy>={
     createAccount:'Нет аккаунта? Зарегистрироваться',
     alreadyHaveAccount:'Уже есть аккаунт? Войти',
     checkEmail:'Проверьте почту, подтвердите адрес электронной почты и затем войдите.',
+    forgotPassword:forgotLabels.ru,
     errorGeneric:'Не удалось выполнить действие. Попробуйте ещё раз.',
     errors:{
       denied:'Вход через Google отменён.',
@@ -98,6 +103,7 @@ const translations:Record<LegacyLang,Copy>={
     createAccount:"Don't have an account? Sign up",
     alreadyHaveAccount:'Already have an account? Sign in',
     checkEmail:'Check your inbox, verify your email address, then sign in.',
+    forgotPassword:forgotLabels.en,
     errorGeneric:'Something went wrong. Please try again.',
     errors:{
       denied:'Google sign-in was cancelled.',
@@ -124,7 +130,7 @@ function getCopy(lang:Lang):Copy{
   language:t('language'),headingSignIn:t('signin'),headingSignUp:t('signup'),
   email:t('email'),password:t('password'),signIn:t('signin'),signUp:t('signup'),
   signInBusy:t('busy'),or:t('or'),google:t('google'),createAccount:t('create_account'),
-  alreadyHaveAccount:t('already_account'),checkEmail:t('check_email'),errorGeneric:t('error'),
+  alreadyHaveAccount:t('already_account'),checkEmail:t('check_email'),forgotPassword:forgotLabels[lang],errorGeneric:t('error'),
   errors:{denied:t('denied'),invalid_flow:t('error'),exchange_failed:t('error'),
    unverified:t('error'),unavailable:t('error'),supabase_unavailable:t('error'),
    supabase_not_configured:t('error'),invalid_credentials:t('invalid_credentials'),
@@ -133,6 +139,8 @@ function getCopy(lang:Lang):Copy{
  };
 }
 const LANGUAGE_STORAGE_KEY='city-guide-signin-language';
+const SAFE_AUTH_ERRORS=new Set(['denied','invalid_flow','exchange_failed','unverified','unavailable','supabase_unavailable','supabase_not_configured','invalid_credentials','signup_failed','email_not_verified','forbidden','invalid_input','weak_password','rate_limited']);
+function safeAuthError(value:string|null|undefined){return value&&SAFE_AUTH_ERRORS.has(value)?value:'';}
 
 export default function SigninPage(){
   // Turkish is the default for new visitors, regardless of browser language.
@@ -157,7 +165,7 @@ export default function SigninPage(){
     else if(isLang(stored))setLang(stored);
     else {setLang('tr');try{window.localStorage.setItem(LANGUAGE_STORAGE_KEY,'tr');window.localStorage.setItem('city-guide-language','tr')}catch{/* Optional preference. */}}
     const reason=search.get('oauth_error');
-    if(reason)setErrorCode(reason);
+    if(reason)setErrorCode(safeAuthError(reason));
   },[]);
 
   function changeLanguage(next:Lang){
@@ -179,7 +187,7 @@ export default function SigninPage(){
           email:form.get('email'),password:form.get('password'),returnTo:rawReturn})
       });
       const data=await response.json() as {error?:string;next?:string;confirmationRequired?:boolean};
-      if(!response.ok)throw new Error(data.error||'failed');
+      if(!response.ok)throw new Error(safeAuthError(data.error)||'failed');
       if(data.confirmationRequired){setSent(true);return}
       window.location.assign(data.next||'/tourist');
     }catch(err){setErrorCode(err instanceof Error?err.message:'failed')}
@@ -219,6 +227,7 @@ export default function SigninPage(){
         </button>
       </form>}
       {sent&&errorCode&&<p role="alert" style={{color:'#a20b40'}}>{t.errors[errorCode]||t.errorGeneric}</p>}
+      {!signup&&!sent&&<a href={'/forgot-password?lang='+lang} style={{display:'block',marginTop:14,textAlign:'end',color:'#9b2458',textDecoration:'underline',fontSize:13}}>{t.forgotPassword}</a>}
       <div style={{display:'flex',alignItems:'center',gap:12,margin:'20px 0',color:'#999',fontSize:12}}>
         <div style={{height:1,background:'#e5dde4',flex:1}}/>
         {t.or}
