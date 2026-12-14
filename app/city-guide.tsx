@@ -1,7 +1,7 @@
 'use client';
 import {BridgeBackdrop} from '@/components/bridge-backdrop';
 import React,{createContext,useContext,useEffect,useMemo,useRef,useState} from 'react';
-import {ChevronLeft,Menu,Megaphone,ChevronDown,MapPin,Plus,Globe,Store,CalendarDays,LayoutDashboard,Search,Heart,Star,Gift,Settings,LifeBuoy,Compass,Map,LayoutGrid,ChevronRight,Check,CheckCircle2,Clock,MoreHorizontal,Download,LogOut,Utensils,ShoppingBag,Sparkles,Car,Scissors,Landmark,Trees,Building2,Church,Stethoscope,ShieldPlus,BedDouble,Music,Shuffle,Navigation,ImagePlus,Eye,Pencil,RefreshCw,Users,Languages,Flag,CircleHelp,BookOpen,Coins,CreditCard,Upload,X,Loader2,Send,Home,House,UserRound,ShieldCheck,MessageSquare,Mic,Sun,Moon,Dices,Cloud,CloudRain} from 'lucide-react';
+import {ChevronLeft,Menu,Megaphone,ChevronDown,MapPin,Plus,Globe,Store,CalendarDays,LayoutDashboard,Search,Heart,Star,Gift,Settings,LifeBuoy,Compass,Map,LayoutGrid,ChevronRight,Check,CheckCircle2,Clock,MoreHorizontal,Download,LogOut,Utensils,ShoppingBag,Sparkles,Car,Scissors,Landmark,Trees,Building2,Church,Stethoscope,ShieldPlus,BedDouble,Music,Shuffle,Navigation,ImagePlus,Eye,Pencil,RefreshCw,Users,Languages,Flag,CircleHelp,BookOpen,Coins,CreditCard,Upload,X,Loader2,Send,Home,House,UserRound,ShieldCheck,MessageSquare,Mic,Sun,Moon,Dices,Cloud,CloudRain,CloudSun,CloudMoon,CloudLightning,CloudSnow,CloudDrizzle,CloudFog} from 'lucide-react';
 import {SidebarProvider,Sidebar,SidebarHeader,SidebarContent,SidebarGroup,SidebarGroupLabel,SidebarMenu,SidebarMenuItem,SidebarMenuButton,SidebarFooter,SidebarTrigger,useSidebar} from '@/components/ui/sidebar';
 import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from '@/components/ui/select';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
@@ -18,7 +18,10 @@ import {translate} from '@/lib/i18n';
 import {phases} from '@/lib/roadmap';
 import {venueLocations} from '@/lib/model';
 import {homeCategories,categoryLabel,subcategoryLabel,subcategories,matchesSubcategory} from '@/lib/catalog-design';
-import {CategoryPhoto,WeatherArt,NavigationArt} from '@/components/reference-art';
+import {CategoryPhoto,NavigationArt} from '@/components/reference-art';
+import {WeatherScene} from '@/components/weather-scene';
+import {useDayPhase} from '@/components/use-day-phase';
+import {weatherEffect,type WeatherEffect} from '@/lib/weather-effect';
 import VenueLocationEditor from '@/components/venue-location-editor';
 import VenueGallery from '@/components/venue-gallery';
 import {VenueLocationsView,VenueCatalogMap} from '@/components/venue-locations-view';
@@ -301,8 +304,13 @@ function WeatherCard(){
  const centre=cityList.find(c=>c.name===name)||cityConfigs().find(c=>c.name===name);
  const place=state.venues.find(v=>v.city===name&&(v.lat||v.lng));const coords=centre?[centre.lat,centre.lng]:place?[place.lat,place.lng]:null;const lat=coords?.[0],lon=coords?.[1];
  useEffect(()=>{setForecast(null);setFailed(false);if(lat===undefined||lon===undefined){setFailed(true);return}const controller=new AbortController();fetch('/api/weather?lat='+lat+'&lon='+lon,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(12000)])}).then(async r=>{if(!r.ok)throw new Error('unavailable');const data=await r.json() as {temperature:number;symbol:string;time:string};if(!Number.isFinite(data.temperature)||typeof data.symbol!=='string'||!Number.isFinite(Date.parse(data.time)))throw new Error('unavailable');return data}).then(setForecast).catch(()=>{if(!controller.signal.aborted)setFailed(true)});return()=>controller.abort()},[lat,lon,retry]);
- const rain=forecast?.symbol.match(/rain|snow|sleet|thunder/),cloud=forecast?.symbol.includes('cloud'),Icon=rain?CloudRain:cloud?Cloud:Sun;
- return <section className="weather-card" aria-label={t('forecastTitle')}><div className="weather-content">{cityList.length>1?<label className="weather-city"><span className="sr-only">{t('city')}</span><select value={name} onChange={e=>setCity(e.target.value)}>{cityList.map(c=><option key={c.slug} value={c.name}>{c.name}</option>)}</select><ChevronDown size={18} aria-hidden="true"/></label>:<h2>{name}</h2>}<div className="weather-value">{forecast?<strong>{Math.round(forecast.temperature)}°</strong>:failed?<button className="reference-weather-retry" onClick={()=>setRetry(r=>r+1)} aria-label={t('retry')}><RefreshCw size={15}/>{t('retry')}</button>:<Loader2 size={20} className="spin" aria-label={t('loading')}/>}</div>{failed?<span className="weather-error">{t('forecast_unavailable')}</span>:<a className="weather-credit" href="https://www.met.no/en" target="_blank" rel="noreferrer" title="Weather data: MET Norway · CC BY 4.0">MET Norway</a>}</div><WeatherArt kind={rain?'rain':cloud?'cloud':'sun'}/></section>;
+ const phase=useDayPhase(),effect=forecast?weatherEffect(forecast.symbol):null;
+ return <section className="weather-card has-scene" aria-label={t('forecastTitle')}><WeatherScene phase={phase} effect={effect}/><div className="weather-content">{cityList.length>1?<label className="weather-city"><span className="sr-only">{t('city')}</span><select value={name} onChange={e=>setCity(e.target.value)}>{cityList.map(c=><option key={c.slug} value={c.name}>{c.name}</option>)}</select><ChevronDown size={18} aria-hidden="true"/></label>:<h2>{name}</h2>}<div className="weather-value">{forecast?<><strong>{Math.round(forecast.temperature)}°</strong>{effect&&<WeatherIcon effect={effect} night={phase==='night'}/>}</>:failed?<button className="reference-weather-retry" onClick={()=>setRetry(r=>r+1)} aria-label={t('retry')}><RefreshCw size={15}/>{t('retry')}</button>:<Loader2 size={20} className="spin" aria-label={t('loading')}/>}</div>{failed?<span className="weather-error">{t('forecast_unavailable')}</span>:<a className="weather-credit" href="https://www.met.no/en" target="_blank" rel="noreferrer" title="Weather data: MET Norway · CC BY 4.0">MET Norway</a>}</div></section>;
+}
+function WeatherIcon({effect,night}:{effect:WeatherEffect;night:boolean}){
+ const Icon=effect.thunder?CloudLightning:effect.precip==='snow'||effect.precip==='sleet'?CloudSnow:effect.precip==='rain'?(effect.intensity===1?CloudDrizzle:CloudRain)
+  :effect.sky==='fog'?CloudFog:effect.sky==='cloudy'||effect.sky==='overcast'?Cloud:effect.sky==='clear'?(night?Moon:Sun):night?CloudMoon:CloudSun;
+ return <Icon className="weather-icon" aria-hidden="true"/>;
 }
 function TouristHome(){
  const{t,lang,state,navigate,catalogQuery,setCatalogQuery,setCatalogCategory,categories}=useGuide();const[exchange,setExchange]=useState(false);

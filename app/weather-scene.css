@@ -1,0 +1,70 @@
+/* City Guide · weather card with Hagia Sophia and animated weather (December 2026).
+   See components/weather-scene.tsx. Loaded after hero.css. */
+
+.reference-guide .weather-card.has-scene{
+ background:#1f2638;color:#fff;align-items:stretch;
+ min-height:clamp(152px,34vw + 20px,210px);padding:16px 20px 13px
+}
+.reference-guide .has-scene .weather-content{position:relative;z-index:1;justify-content:space-between;text-shadow:0 1px 10px rgba(6,10,24,.5)}
+.reference-guide .has-scene .weather-content h2,.reference-guide .has-scene .weather-city select{color:#fff}
+.reference-guide .has-scene .weather-city option{color:#1d1d1f}
+.reference-guide .has-scene .weather-value{flex-direction:row;align-items:center;gap:10px;min-height:0}
+.reference-guide .has-scene .weather-value strong{color:#fff;text-shadow:0 2px 16px rgba(6,10,24,.55)}
+.reference-guide .has-scene .weather-credit,.reference-guide .has-scene .weather-error{color:rgba(255,255,255,.84)}
+.reference-guide .has-scene .weather-icon{width:30px;height:30px;flex:0 0 30px;color:#fff;filter:drop-shadow(0 1px 6px rgba(6,10,24,.5))}
+.reference-guide .has-scene .reference-weather-retry{text-shadow:none}
+
+.wx-scene{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none;--wx-pos:100% 50%;
+ --oc:104 112 126;--fog:236 238 242}
+.wx-scene[data-phase=dawn],.wx-scene[data-phase=evening]{--oc:92 86 104;--fog:226 216 222}
+.wx-scene[data-phase=night]{--oc:16 18 26;--fog:118 126 148}
+.wx-scene>*{position:absolute;inset:0}
+.wx-scene canvas{width:100%;height:100%;display:block}
+
+/* the photo, dimmed and greyed by the weather */
+.wx-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--wx-pos);opacity:0;
+ transition:opacity .8s var(--ease-out,ease),filter 1s ease}
+.wx-photo img.ready{opacity:1}
+.wx-scene[data-sky=cloudy] .wx-photo img{filter:saturate(.85) brightness(.93)}
+.wx-scene[data-sky=overcast] .wx-photo img{filter:saturate(.7) brightness(.84) contrast(.96)}
+.wx-scene[data-thunder] .wx-photo img{filter:saturate(.62) brightness(.72) contrast(1.02)}
+.wx-scene[data-sky=fog] .wx-photo img{filter:saturate(.55) contrast(.78) brightness(1.03)}
+.wx-scene[data-precip=snow] .wx-photo img{filter:saturate(.7) brightness(.92)}
+
+/* everything in the sky layer stays behind the building and the trees */
+.wx-sky{-webkit-mask:url(/images/mosque/mosque-sky-mask.png) var(--wx-pos)/cover no-repeat;mask:url(/images/mosque/mosque-sky-mask.png) var(--wx-pos)/cover no-repeat}
+.wx-sky>*{position:absolute;inset:0}
+.wx-overcast{opacity:0;transition:opacity 1s ease;background:linear-gradient(180deg,rgb(var(--oc) / .96),rgb(var(--oc) / .6) 55%,rgb(var(--oc) / .32))}
+.wx-scene[data-sky=cloudy] .wx-overcast{opacity:.42}
+.wx-scene[data-sky=overcast] .wx-overcast{opacity:.78}
+.wx-scene[data-thunder] .wx-overcast{opacity:.92}
+.wx-scene[data-sky=fog] .wx-overcast{opacity:.3}
+
+/* the sun above the dome, with slowly turning rays */
+.wx-sky>.wx-sun{inset:auto;left:48%;top:-58%;width:60%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,#fffef4 0 5%,rgba(255,244,205,.88) 9%,rgba(255,228,165,.38) 22%,rgba(255,214,140,.12) 40%,transparent 62%);
+ animation:wx-sun-pulse 7s ease-in-out infinite}
+.wx-sun::before{content:'';position:absolute;inset:-12%;border-radius:50%;
+ background:repeating-conic-gradient(rgba(255,246,214,.24) 0 2.5deg,transparent 2.5deg 11deg);
+ -webkit-mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.45) 28%,transparent 60%);mask:radial-gradient(circle,#000 6%,rgba(0,0,0,.45) 28%,transparent 60%);
+ animation:wx-sun-spin 90s linear infinite}
+@keyframes wx-sun-spin{to{transform:rotate(1turn)}}
+@keyframes wx-sun-pulse{50%{transform:scale(1.07);opacity:.88}}
+
+/* fog: drifting banks, thickest near the ground */
+.wx-fog{-webkit-mask:linear-gradient(0deg,#000 25%,rgba(0,0,0,.6) 65%,rgba(0,0,0,.3));mask:linear-gradient(0deg,#000 25%,rgba(0,0,0,.6) 65%,rgba(0,0,0,.3))}
+.wx-fog::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgb(var(--fog) / .7),rgb(var(--fog) / .34) 55%,rgb(var(--fog) / .16))}
+.wx-fog i{position:absolute;left:0;bottom:-12%;width:200%;height:72%;filter:blur(7px);
+ background:radial-gradient(ellipse 22% 40% at 12% 60%,rgb(var(--fog) / .78),transparent 70%),radial-gradient(ellipse 17% 30% at 36% 42%,rgb(var(--fog) / .6),transparent 70%),
+  radial-gradient(ellipse 24% 42% at 63% 62%,rgb(var(--fog) / .72),transparent 70%),radial-gradient(ellipse 19% 32% at 87% 48%,rgb(var(--fog) / .58),transparent 70%);
+ background-size:50% 100%;background-repeat:repeat-x;animation:wx-fog-drift 48s linear infinite}
+.wx-fog i:nth-child(2){bottom:20%;height:55%;opacity:.7;animation-duration:74s;animation-direction:reverse}
+.wx-fog i:nth-child(3){bottom:-28%;height:82%;opacity:.85;animation-duration:34s}
+@keyframes wx-fog-drift{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+
+/* keeps the city name and temperature readable on any sky */
+.wx-scrim{background:linear-gradient(90deg,rgba(8,12,26,.44),rgba(8,12,26,.2) 40%,rgba(8,12,26,0) 62%)}
+.wx-flash{background:#ecebff;opacity:0;mix-blend-mode:screen}
+
+@media (min-width:600px){.wx-scene{--wx-pos:100% 42%}}
+@media (prefers-reduced-motion:reduce){.wx-sun,.wx-sun::before,.wx-fog i{animation:none}}
