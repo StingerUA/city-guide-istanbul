@@ -1,5 +1,6 @@
 'use client';
 
+import {AuthLogo} from '@/components/auth-logo';
 import {useEffect,useState,type FormEvent} from 'react';
 import {type Lang,languageOptions,isLang,isRtl} from '@/lib/model';
 import {translate} from '@/lib/i18n';
@@ -197,18 +198,16 @@ export default function SigninPage(){
   const inputStyle={display:'block',width:'100%',border:'1px solid #ddd',borderRadius:9,padding:12,marginTop:6} as const;
   return <main style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:24,background:'#f9f7fa'}}>
     <section lang={lang} dir={isRtl(lang)?'rtl':'ltr'} style={{background:'white',borderRadius:20,padding:28,width:'100%',maxWidth:400,boxShadow:'0 6px 30px #00000012'}}>
-      <header style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,marginBottom:20,flexWrap:'wrap'}}>
-        <div style={{display:'flex',alignItems:'center',gap:10,minWidth:0}}><img src="/images/city-guide-logo.webp" alt="City Guide logo" width={64} height={64} style={{display:'block',width:64,height:64,objectFit:'contain',objectPosition:'center',flexShrink:0}}/><h1 style={{fontSize:25,fontWeight:700,margin:0,whiteSpace:'nowrap'}}>City Guide</h1></div>
-        <label htmlFor="signin-language" style={{fontSize:12,color:'#555',display:'grid',gap:4}}>
-          {t.language}
-          <select id="signin-language" aria-label={t.language} value={lang}
-            onChange={e=>changeLanguage(e.target.value as Lang)}
-            style={{background:'#fff',color:'#333',border:'1px solid #ddd',borderRadius:8,padding:'7px 9px',fontSize:13,cursor:'pointer'}}>
-            {languageOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
-          </select>
-        </label>
+      <header style={{display:'grid',justifyItems:'center',gap:16,marginBottom:22}}>
+        <AuthLogo/>
+        <label htmlFor="signin-language" className="sr-only">{t.language}</label>
+        <select id="signin-language" aria-label={t.language} value={lang}
+          onChange={e=>changeLanguage(e.target.value as Lang)}
+          style={{background:'#fff',color:'#333',border:'1px solid #ddd',borderRadius:999,padding:'7px 14px',fontSize:13,cursor:'pointer'}}>
+          {languageOptions.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
       </header>
-      <p style={{color:'#666',marginBottom:24}}>{signup?t.headingSignUp:t.headingSignIn}</p>
+      <p style={{color:'#666',marginBottom:24,textAlign:'center',fontSize:18}}>{signup?t.headingSignUp:t.headingSignIn}</p>
       {sent?<p role="status">{t.checkEmail}</p>:
       <form onSubmit={submit} style={{display:'grid',gap:14}}>
         <label>{t.email}
@@ -246,7 +245,7 @@ export default function SigninPage(){
         {t.google}
       </button>
       <button type="button" onClick={()=>{setSignup(!signup);setSent(false);setErrorCode('')}}
-        style={{marginTop:18,color:'#9b2458',textDecoration:'underline',cursor:'pointer'}}>
+        style={{display:'block',width:'100%',marginTop:18,textAlign:'center',color:'#9b2458',textDecoration:'underline',cursor:'pointer'}}>
         {signup?t.alreadyHaveAccount:t.createAccount}
       </button>
     </section>
