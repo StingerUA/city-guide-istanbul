@@ -1,4 +1,4 @@
-import {actor,AppError,handleError} from '@/lib/server';
+import {AppError,handleError} from '@/lib/server';
 
 import {list,dataRequest} from '@/lib/supabase/data';
 
@@ -19,7 +19,7 @@ async function latest():Promise<Rates>{
 }
 export async function GET(){
  try{
-  await actor();
+  // Public figures, cached for six hours: also shown in the preview for visitors without an account.
   const stored=await list<{value:string}>('cg_meta',{key:'eq.exchange_rates'},'value');
   const cache=stored[0];
   if(cache){

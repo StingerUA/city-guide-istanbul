@@ -165,6 +165,7 @@ export default function SigninPage(){
     else if(isLang(shared))setLang(shared);
     else if(isLang(stored))setLang(stored);
     else {setLang('tr');try{window.localStorage.setItem(LANGUAGE_STORAGE_KEY,'tr');window.localStorage.setItem('city-guide-language','tr')}catch{/* Optional preference. */}}
+    if(search.get('mode')==='signup')setSignup(true);
     const reason=search.get('oauth_error');
     if(reason)setErrorCode(safeAuthError(reason));
   },[]);

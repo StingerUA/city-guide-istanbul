@@ -109,6 +109,6 @@ try{
  }
  const rootResponse=await mf.dispatchFetch('http://local.test/',{headers:headers('qa-owner'),redirect:'manual'});check([302,303,307,308].includes(rootResponse.status)&&rootResponse.headers.get('location')==='/tourist','root sends administrators to the client home');
  const blocked=await mf.dispatchFetch('http://local.test/admin',{headers:headers('qa-tourist'),redirect:'manual'});check([302,303,307,308].includes(blocked.status)&&blocked.headers.get('location')==='/tourist','protected administrator page redirects a tourist');
- const anon=await mf.dispatchFetch('http://local.test/tourist',{redirect:'manual'});check([302,303,307,308].includes(anon.status)&&anon.headers.get('location').startsWith('/signin-with-chatgpt'),'tourist page requires a signed-in user');
+ const anon=await mf.dispatchFetch('http://local.test/tourist',{redirect:'manual'});check(anon.status===200,'tourist page opens as a preview without an account');
  console.log(JSON.stringify({passed:checks,scope:'compiled Worker + in-memory D1/R2',browserQA:false}));
 }finally{await mf.dispose()}

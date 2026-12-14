@@ -93,6 +93,21 @@ export async function getSupabaseUser(accessToken?:string):Promise<SupabaseUser|
   } catch {return null}
 }
 
+/**
+ * For pages visitors may also see without an account (tourist and partner previews):
+ * a signed-in user still goes through MFA and token refresh; otherwise null.
+ */
+export async function optionalSupabaseUser(returnTo:string):Promise<SupabaseUser|null> {
+  const user=await getSupabaseUser();
+  const safe=safeReturnPath(returnTo);
+  if(user){
+    if(user.requiresMfa&&user.aal!=='aal2')redirect('/security?return_to='+encodeURIComponent(safe));
+    return user;
+  }
+  const jar=await cookies();
+  if(jar.get(REFRESH_COOKIE)?.value) redirect('/api/auth/refresh?return_to='+encodeURIComponent(safe));
+  return null;
+}
 export async function requireSupabaseUser(returnTo:string):Promise<SupabaseUser> {
   const user=await getSupabaseUser();
   if(user){
