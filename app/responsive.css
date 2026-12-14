@@ -1,0 +1,112 @@
+/* City Guide · layouts per screen size (December 2026).
+   Travellers: phone-first app; from 1100px a desktop layout with a top menu instead of the bottom bar.
+   Partner and admin panels: desktop-first; below 768px a one-line top bar, the city and language
+   pickers in the menu drawer, a bottom tab bar and tables shown as cards.
+   Loaded last, so these rules refine the ones in the other stylesheets. */
+
+/* ── Traveller app ─────────────────────────────────────────────────────────────── */
+.tourist-desktop-nav{display:none}
+.reference-guide .desktop-only{display:none}
+.tourist-header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+
+@media (min-width:1100px){
+ .reference-guide .tourist-header{max-width:none;margin:0;gap:28px;padding:12px max(40px,calc((100vw - 1200px)/2));border-bottom:1px solid color-mix(in srgb,var(--ui-line) 70%,transparent)}
+ .reference-guide .tourist-wordmark{font-size:38px}
+ .tourist-desktop-nav{display:flex;align-items:center;gap:2px;margin-right:auto;min-width:0}
+ .tourist-desktop-nav button{height:40px;padding:0 15px;border:0;border-radius:20px;background:transparent;color:var(--ui-muted);font:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
+ .tourist-desktop-nav button:hover{color:var(--ui-ink);background:var(--ui-soft)}
+ .tourist-desktop-nav button.active{color:var(--cg-on-tint);background:var(--cg-tint)}
+ .tourist-desktop-nav button:focus-visible,.tourist-header-actions button:focus-visible{outline:2px solid var(--cg-deep);outline-offset:2px}
+ .reference-guide .desktop-only{display:inline-flex}
+ .tourist-header-icon{width:40px;height:40px;border-radius:20px;border:1px solid var(--ui-line);background:var(--ui-card);color:var(--ui-ink);align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+ .tourist-header-icon:hover{background:var(--ui-soft)}
+ .tourist-assistant-link{height:40px;padding:0 16px 0 6px;gap:8px;align-items:center;border:0;border-radius:20px;background:var(--cg-deep);color:#fff;font:inherit;font-size:14px;font-weight:800;white-space:nowrap;cursor:pointer;transition:filter .2s}
+ .tourist-assistant-link:hover{filter:brightness(1.08)}
+ .tourist-assistant-link img{width:28px;height:28px;border-radius:14px;background:rgba(255,255,255,.18);padding:4px}
+ .tourist-assistant-link.active{box-shadow:0 0 0 3px var(--cg-tint)}
+ .tourist-avatar{width:40px;height:40px;border-radius:20px;border:0;background:var(--cg-tint);color:var(--cg-on-tint);font:inherit;font-size:16px;font-weight:800;align-items:center;justify-content:center;cursor:pointer}
+ .tourist-avatar.active{box-shadow:0 0 0 2px var(--cg-deep)}
+
+ /* the bottom bar is replaced by the top menu */
+ .reference-guide .reference-navigation.tourist-navigation{display:none}
+ .reference-guide .tourist-content,.reference-guide.reference-home .tourist-content{max-width:1200px;padding:28px 40px 72px}
+
+ /* Home: greeting and search beside the weather, categories six across */
+ .reference-guide.reference-home .tourist-content{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr);grid-template-areas:"greet weather" "search weather" "cats cats";gap:18px 28px;align-items:end}
+ .reference-guide.reference-home .tourist-content>*{grid-column:1/-1}
+ .reference-guide.reference-home .tourist-content>.traveler-greeting{grid-area:greet;align-self:end}
+ .reference-guide.reference-home .traveler-greeting p{font-size:40px;letter-spacing:-.03em;line-height:1.1}
+ .reference-guide.reference-home .tourist-content>.weather-card{grid-area:weather;align-self:stretch;min-height:184px;padding:22px 26px}
+ .reference-guide.reference-home .tourist-content>.tourist-search{grid-area:search;align-self:start}
+ .reference-guide.reference-home .tourist-content>.home-categories{grid-area:cats;margin-top:18px}
+ .reference-guide .category-photo-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 18px}
+
+ /* Lists of places: three across */
+ .reference-guide .reference-place-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px}
+ .reference-guide .reference-place-list>.worship-row{align-self:start}
+
+ /* Account: appearance and notifications side by side */
+ .reference-guide.view-settings .tourist-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;align-items:start}
+ .reference-guide.view-settings .tourist-content>*{grid-column:1/-1}
+ .reference-guide.view-settings .tourist-content>.reference-appearance,.reference-guide.view-settings .tourist-content>.notify-settings{grid-column:auto;margin:0}
+
+ .reference-guide .assistant-page{max-width:880px;margin:0 auto;width:100%}
+}
+@media (min-width:1100px) and (max-width:1240px){
+ .tourist-desktop-nav button{padding:0 11px;font-size:14px}
+ .tourist-assistant-link{padding:0 6px}
+ .tourist-assistant-link{font-size:0;gap:0}
+}
+
+/* ── Partner and admin panels on phones ────────────────────────────────────────── */
+.sidebar-mobile-tools{display:none}
+.panel-tabbar{display:none}
+
+@media (max-width:767px){
+ .topbar{flex-wrap:nowrap;height:60px;min-height:60px;padding:0 12px 0 10px;gap:8px}
+ .breadcrumb{min-width:0;flex:1}
+ .breadcrumb b{font-size:16px;font-weight:800;color:var(--ui-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .top-actions{width:auto;flex:0 0 auto;justify-content:flex-end}
+ .top-actions .city-choice,.top-actions .language-choice{display:none}
+ .top-actions .mode-toggle{width:40px;height:40px;flex-basis:40px}
+
+ /* city and language live in the menu drawer */
+ .sidebar-mobile-tools{display:flex;flex-direction:column;gap:8px;padding:2px 2px 10px;margin-bottom:6px;border-bottom:1px solid var(--ui-line)}
+ .sidebar-mobile-tools .city-choice,.sidebar-mobile-tools .language-choice{width:100%!important;max-width:none}
+
+ /* bottom tab bar */
+ .panel-tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--ui-card) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--ui-line)}
+ .panel-tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;height:54px;padding:4px 2px;border:0;border-radius:14px;background:transparent;color:var(--ui-muted);font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .2s,color .2s}
+ .panel-tabbar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;letter-spacing:-.01em}
+ .panel-tabbar button.active{color:var(--cg-deep);background:var(--cg-tint)}
+ .panel-tabbar button:focus-visible{outline:2px solid var(--cg-deep);outline-offset:-2px}
+ .app-main{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ [data-sonner-toaster][data-y-position=bottom]{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+
+ /* page headings: less chrome, more content */
+ .content{padding:20px 16px 28px}
+ .content .page-title{gap:14px;margin-bottom:20px}
+ .content .page-title .eyebrow{display:none}
+ .content .page-title h1{font-size:26px;line-height:1.15}
+ .content .page-title>.button,.content .page-title>a.button{width:100%;justify-content:center}
+
+ /* tables become one card per row */
+ .content [data-slot=table-container]{overflow:visible}
+ .content table[data-slot=table]{display:block;width:100%}
+ .content table[data-slot=table] thead{display:none}
+ .content table[data-slot=table] tbody{display:block}
+ .content table[data-slot=table] tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 2px;border-bottom:1px solid var(--ui-line)}
+ .content table[data-slot=table] tr:last-child{border-bottom:0}
+ .content table[data-slot=table] td{display:block;height:auto!important;min-height:0!important;padding:0!important;border:0;white-space:normal;max-width:100%;min-width:0}
+ .content table[data-slot=table] td:first-child{flex:1 1 100%}
+ .content table[data-slot=table] td:empty{display:none}
+ .content table[data-slot=table] td>*{margin-top:0;margin-bottom:0}
+ .content table[data-slot=table] td.table-right{margin-left:auto}
+ .table-panel{padding:4px 14px}
+
+ /* dialogs use the whole screen */
+ .editor-dialog{width:100vw!important;max-width:100vw!important;height:100dvh;max-height:100dvh!important;border-radius:0!important}
+}
+@media (max-width:767px) and (prefers-reduced-motion:no-preference){
+ .panel-tabbar button.active svg{animation:cg-pop-in .35s var(--ease-spring-bouncy,ease)}
+}
