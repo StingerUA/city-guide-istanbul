@@ -38,14 +38,14 @@ def licence(p: dict) -> str:
     return p['license']
 
 
-def download(url: str) -> bytes:
-    for _ in range(40):
+def download(url: str, attempts: int = 3) -> bytes:
+    for _ in range(attempts):
         try:
             return urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=60).read()
         except urllib.error.HTTPError as e:
             if e.code != 429:
                 raise
-            wait = int(e.headers.get('retry-after') or 30) + 5
+            wait = min(int(e.headers.get('retry-after') or 30), 120) + 5
             print(f'  429, waiting {wait}s', file=sys.stderr)
             time.sleep(wait)
     raise RuntimeError('rate limit did not clear')
@@ -59,6 +59,28 @@ def save_webp(raw: bytes, path: str) -> None:
     img.save(path, 'WEBP', quality=80, method=6)
 
 
+def fetch_missing(places: dict) -> None:
+    """Download missing previews; files that keep getting 429 are retried in later passes."""
+    todo = [pid for pid, p in places.items() if p.get('file') and FREE.match(p['licenseCode'])
+            and not os.path.exists(os.path.join(OUT_DIR, pid + '.webp'))]
+    for rnd in range(3):
+        if not todo:
+            break
+        print(f'pass {rnd + 1}: {len(todo)} to download', file=sys.stderr)
+        left = []
+        for pid in todo:
+            try:
+                save_webp(download(places[pid]['thumb']), os.path.join(OUT_DIR, pid + '.webp'))
+                print('ok', pid, file=sys.stderr)
+            except Exception as e:  # keep going; run again later for the rest
+                print('  skipped', pid, e, file=sys.stderr)
+                left.append(pid)
+            time.sleep(20)
+        todo = left
+    if todo:
+        print('still missing:', ', '.join(todo), file=sys.stderr)
+
+
 def sql_str(s: str) -> str:
     return "'" + s.replace("'", "''") + "'"
 
@@ -67,18 +89,13 @@ def main() -> None:
     offline = '--offline' in sys.argv
     places = json.load(open(DATA, encoding='utf-8'))['places']
     os.makedirs(OUT_DIR, exist_ok=True)
+    if not offline:
+        fetch_missing(places)
     credits, statements = {}, []
     for pid, p in places.items():
         webp = os.path.join(OUT_DIR, pid + '.webp')
         image = None
         if p.get('file') and FREE.match(p['licenseCode']):
-            if not os.path.exists(webp) and not offline:
-                print('downloading', pid, file=sys.stderr)
-                try:
-                    save_webp(download(p['thumb']), webp)
-                    time.sleep(30)
-                except Exception as e:  # keep going; run again later for the rest
-                    print('  skipped:', e, file=sys.stderr)
             if os.path.exists(webp):
                 image = '/images/places/' + pid + '.webp'
                 credits[pid] = {'image': image, 'author': author(p['artistHtml']), 'license': licence(p),
