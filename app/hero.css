@@ -1,0 +1,49 @@
+/* City Guide · home header with the Bosphorus Bridge (December 2026).
+   The picture follows the real time of day in Istanbul (morning, midday, sunset, night);
+   at night the bridge lights take the colour of the chosen theme. See components/bridge-backdrop.tsx.
+   Loaded after responsive.css. */
+
+.reference-guide.reference-home .tourist-header.has-hero{
+ position:relative;top:auto;isolation:isolate;
+ display:grid;grid-template-columns:1fr auto 1fr;align-items:center;align-content:start;gap:12px;
+ max-width:none;margin:0;min-height:clamp(206px,26vw + 104px,300px);
+ padding:max(14px,env(safe-area-inset-top)) max(20px,calc((100vw - 760px)/2 + 20px)) 0;
+ background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;box-shadow:none;animation:none;
+ color:#fff;overflow:visible
+}
+.has-hero>.tourist-brand{grid-column:2;grid-row:1;justify-self:center}
+.has-hero>.tourist-header-actions{grid-column:3;grid-row:1;justify-self:end}
+.reference-guide .has-hero .tourist-wordmark{color:#fff;text-shadow:0 2px 14px rgba(8,10,30,.45),0 1px 2px rgba(8,10,30,.35)}
+.reference-guide .has-hero .tourist-brand-mark{box-shadow:0 6px 18px rgba(8,10,30,.3)}
+.has-hero .notify-bell,.has-hero .mode-toggle{box-shadow:0 4px 14px rgba(8,10,30,.22)}
+
+/* the photo, fading into the page at the bottom */
+.bridge-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+ background:linear-gradient(180deg,var(--bridge-sky,#232340),var(--bridge-water,#3b3550));
+ -webkit-mask-image:linear-gradient(180deg,#000 68%,transparent);mask-image:linear-gradient(180deg,#000 68%,transparent)}
+.bridge-backdrop[data-phase=morning]{--bridge-sky:#a9b1da;--bridge-water:#5d7287}
+.bridge-backdrop[data-phase=noon]{--bridge-sky:#3d7fcb;--bridge-water:#2c5878}
+.bridge-backdrop[data-phase=sunset]{--bridge-sky:#6f7ab3;--bridge-water:#34556c}
+.bridge-backdrop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .8s var(--ease-out,ease)}
+.bridge-backdrop img.ready{opacity:1}
+/* a light shade under the logo and buttons keeps them readable on the pale morning sky */
+.bridge-backdrop::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,32,.28),rgba(10,12,32,0) 40%)}
+
+/* tablets: the picture is wider than tall enough, so show a little more sky */
+@media (min-width:600px) and (max-width:1099px){
+ .bridge-backdrop img{object-position:50% 42%}
+}
+
+/* computers: menu row on top of the sky, the whole bridge below */
+@media (min-width:1100px){
+ .reference-guide.reference-home .tourist-header.has-hero{
+  display:flex;align-items:flex-start;gap:28px;min-height:clamp(340px,24vw,520px);
+  padding:16px max(40px,calc((100vw - 1200px)/2)) 0
+ }
+ .bridge-backdrop img{object-position:50% 43%}
+ .has-hero .tourist-desktop-nav button{color:rgba(255,255,255,.86);text-shadow:0 1px 8px rgba(8,10,30,.35)}
+ .has-hero .tourist-desktop-nav button:hover{color:#fff;background:rgba(255,255,255,.16)}
+ .has-hero .tourist-desktop-nav button.active{color:#fff;background:rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+ .has-hero .tourist-header-icon{border-color:transparent}
+ .reference-guide.reference-home .tourist-header.has-hero+.tourist-content{padding-top:4px}
+}

@@ -1,4 +1,5 @@
 'use client';
+import {BridgeBackdrop} from '@/components/bridge-backdrop';
 import React,{createContext,useContext,useEffect,useMemo,useRef,useState} from 'react';
 import {ChevronLeft,Menu,Megaphone,ChevronDown,MapPin,Plus,Globe,Store,CalendarDays,LayoutDashboard,Search,Heart,Star,Gift,Settings,LifeBuoy,Compass,Map,LayoutGrid,ChevronRight,Check,CheckCircle2,Clock,MoreHorizontal,Download,LogOut,Utensils,ShoppingBag,Sparkles,Car,Scissors,Landmark,Trees,Building2,Church,Stethoscope,ShieldPlus,BedDouble,Music,Shuffle,Navigation,ImagePlus,Eye,Pencil,RefreshCw,Users,Languages,Flag,CircleHelp,BookOpen,Coins,CreditCard,Upload,X,Loader2,Send,Home,House,UserRound,ShieldCheck,MessageSquare,Mic,Sun,Moon,Dices,Cloud,CloudRain} from 'lucide-react';
 import {SidebarProvider,Sidebar,SidebarHeader,SidebarContent,SidebarGroup,SidebarGroupLabel,SidebarMenu,SidebarMenuItem,SidebarMenuButton,SidebarFooter,SidebarTrigger,useSidebar} from '@/components/ui/sidebar';
@@ -384,10 +385,10 @@ function useRandomPlace(){
  return ()=>{const places=state.venues.filter(v=>v.status==='published'&&(city==='all'||v.city===city));if(places.length)detail(places[Math.floor(Math.random()*places.length)]);else toast.info(t('noResults'))};
 }
 function TouristHeader(){
- const{navigate,state,lang,mutate,t,view}=useGuide();const actions=useNotificationActions();const surprise=useRandomPlace();
+ const{navigate,state,lang,mutate,t,view,theme}=useGuide();const hero=view==='home';const actions=useNotificationActions();const surprise=useRandomPlace();
  // On wide screens the bottom bar is replaced by this top menu (see app/responsive.css).
  const links=['home','discover','campaigns','favorites','bookings'];
- return <header className="tourist-header"><button className="tourist-brand" onClick={()=>navigate('home')} aria-label="City Guide"><span className="tourist-brand-mark"><img src="/images/logo-pin.svg" alt="" width={512} height={512}/></span><span className="tourist-wordmark">City Guide</span></button>
+ return <header className={'tourist-header'+(hero?' has-hero':'')}>{hero&&<BridgeBackdrop theme={theme}/>}<button className="tourist-brand" onClick={()=>navigate('home')} aria-label="City Guide"><span className="tourist-brand-mark"><img src="/images/logo-pin.svg" alt="" width={512} height={512}/></span><span className="tourist-wordmark">City Guide</span></button>
   <nav className="tourist-desktop-nav" aria-label={t('guide')}>{links.map(k=><button key={k} className={view===k?'active':''} aria-current={view===k?'page':undefined} onClick={()=>navigate(k)}>{t(k)}</button>)}</nav>
   <div className="tourist-header-actions">
    <button className="tourist-header-icon desktop-only" onClick={surprise} aria-label={t('random')} title={t('random')}><Dices size={20}/></button>
