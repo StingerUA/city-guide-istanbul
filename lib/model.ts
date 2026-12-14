@@ -34,13 +34,20 @@ export type Venue={id:string;name:string;category:Category;subcategory:string;ci
  /** Where the information comes from, when it was last confirmed (YYYY-MM-DD) and who saved it last. */
  source?:DataSource;checkedAt?:string;updatedBy?:string};
 export type Surface='admin'|'partner'|'tourist';
-export type Profile={id:string;name:string;email:string;phone:string;language:Lang;homeAddress:string;role:'admin'|'partner'|'tourist'};
+export type Profile={id:string;name:string;email:string;phone:string;language:Lang;homeAddress:string;role:'admin'|'partner'|'tourist';
+ /** Everything newer than this is unread. */ notificationsSeenAt?:string;notifyPrefs?:Partial<NotifyPrefs>};
+export type NotificationKind='booking'|'support'|'review'|'partner'|'news';
+export type NotifyPrefs={booking:boolean;support:boolean;review:boolean;news:boolean};
+/** `event` picks the text (see lib/notification-i18n.ts); announcements carry their own title and body per language. */
+export type AppNotification={id:string;kind:NotificationKind;event:string;createdAt:string;
+ venueId?:string;venueName?:string;bookingId?:string;date?:string;time?:string;text?:string;
+ title?:Partial<Record<Lang,string>>;body?:Partial<Record<Lang,string>>};
 export type Booking={id:string;venueId:string;locationId?:string;locationLabel?:string;venueName:string;userId:string;name:string;phone:string;date:string;time:string;endDate:string;guests:number;status:'pending'|'confirmed'|'cancelled'|'completed';total:number;currency:string;payment:'onsite'|'demo';isDemo:boolean;note:string;createdAt:string};
 export type Review={id:string;venueId:string;bookingId:string;userId:string;author:string;rating:number;text:string;createdAt:string;isDemo:boolean;status?:'published'|'hidden';reply?:string;version?:number};
 export type Feedback={id:string;userId:string;author:string;kind:'app'|'help';rating:number;text:string;createdAt:string;updatedAt:string;status:'open'|'in_progress'|'resolved';reply:string;version:number};
 /** A business owner's request to become a partner (reviewed by an admin). */
 export type PartnerRequest={userId:string;status:'pending'|'approved'|'rejected';version:number;businessName:string;category:string;district:string;phone:string;website:string;note:string;decisionNote?:string;email?:string;name?:string;createdAt:string;updatedAt:string};
-export type AppState={cities?:CityConfig[];categoryConfig?:CategoryConfig[];hiddenGuide?:string[];partnerRequest?:PartnerRequest|null;partnerRequests?:PartnerRequest[];user:Profile|null;venues:Venue[];bookings:Booking[];favorites:string[];reviews:Review[];mode:'live'|'preview';revision?:string;users?:Profile[];feedback?:Feedback[]};
+export type AppState={notifications?:AppNotification[];announcements?:AppNotification[];cities?:CityConfig[];categoryConfig?:CategoryConfig[];hiddenGuide?:string[];partnerRequest?:PartnerRequest|null;partnerRequests?:PartnerRequest[];user:Profile|null;venues:Venue[];bookings:Booking[];favorites:string[];reviews:Review[];mode:'live'|'preview';revision?:string;users?:Profile[];feedback?:Feedback[]};
 export const demoDescription:Localized={
  ru:'Демонстрационная карточка City Guide. Фото из предоставленных макетов. Цены, расписание и условия приведены только для показа.',
  tr:'City Guide örnek kaydı. Görseller sağlanan tasarımlardan alınmıştır. Fiyatlar, saatler ve koşullar yalnızca gösterim amaçlıdır.',

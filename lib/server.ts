@@ -4,6 +4,7 @@ import {accountRole} from './access-policy';
 import {demoVenues,isLang,type Venue,type Profile,type AppState,type Surface,type Feedback,type Review,type Booking,type PartnerRequest} from './model';
 import {AppError} from './errors';
 import {guideAnchorRows,GUIDE_SEED_KEY} from './guide-anchors';
+import {notificationsFor,announcementList} from './notify';
 import {cityConfigs,categoryConfigs,enabledCategories,cityOpen,type CityRow,type CategoryRow} from './content-config';
 export {AppError} from './errors';
 export {boundedBody,sameOrigin} from './http-security';
@@ -129,12 +130,14 @@ export async function state(surface?:Surface):Promise<AppState>{
    version:t.version,createdAt:t.created_at,updatedAt:t.payload.updatedAt||t.created_at,
    reply:t.payload.reply||''}));
  const partnerRequests=admin?await allPartnerRequests(people):undefined;
+ // Travellers get their notifications (bell); admins get the announcements they manage.
+ const [notifications,announcements]=await Promise.all([tourist?notificationsFor(u):undefined,admin?announcementList():undefined]);
  return {user:u,venues:visible,
    bookings:br.map(x=>x.payload).filter(b=>admin||b.userId===u.id||partner&&owned.has(b.venueId)),
    favorites:fr.map(x=>x.venue_id),reviews,feedback,
    ...(admin?{users:people.map(x=>({...x.payload,id:x.id,email:x.email,role:accountRole(x.email,x.role)}))}:{}),
    ...(partnerRequests?{partnerRequests}:{}),
-   cities,categoryConfig,...(tourist?{hiddenGuide}:{}),
+   cities,categoryConfig,...(tourist?{hiddenGuide,notifications}:{}),...(announcements?{announcements}:{}),
    mode:'live',revision:new Date().toISOString()};
 }
 type PartnerRequestRow={user_id:string;status:PartnerRequest['status'];version:number;payload:Partial<PartnerRequest>;created_at:string;updated_at:string};

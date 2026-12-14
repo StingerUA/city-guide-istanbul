@@ -4,6 +4,7 @@ import {jsonBody,enforceLimit} from '@/lib/http-security';
 import {AppError,profile,venue,canEdit,checkVenueMedia,boundedBody,seed,state,handleError,sameOrigin,contentSettings} from '@/lib/server';
 import {list,insert,insertIgnore,patch,remove,dataRequest,DataError} from '@/lib/supabase/data';
 import {venueInput,bookingInput,image} from '@/lib/validation';
+import {notify} from '@/lib/notify';
 import {provinceOf,provinceBySlug,enabledCategories,cityOpen} from '@/lib/content-config';
 import {isAdminEmail} from '@/lib/access-policy';
 import {categories,languageOptions,istanbulDate,venueLocations,type Venue,type Booking,type Review,type Profile} from '@/lib/model';
@@ -19,7 +20,7 @@ export async function POST(req:Request){try{
  const u=await profile();
  await enforceLimit(env.USER_WRITE_RATE_LIMITER,u.id);
  const input=z.object({
-  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder']),
+  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder','notificationsSeen','notificationPrefs','announce','deleteAnnouncement']),
   surface:z.enum(['admin','partner','tourist']).optional(),data:z.unknown()
  }).parse(await jsonBody(req,200000));
  await seed();const now=new Date().toISOString();let result:unknown=null;
@@ -109,6 +110,7 @@ export async function POST(req:Request){try{
   if(!({pending:['confirmed','cancelled'],confirmed:['completed','cancelled'],completed:[],cancelled:[]} as Record<string,string[]>)[rows[0].status]?.includes(p.status))throw new AppError('invalid_transition',409);
   failConflict(await patch('cg_bookings',{id:'eq.'+p.id,status:'eq.'+rows[0].status},
     {status:p.status,payload:{...b,status:p.status}}));
+  if(b.userId&&b.userId!==u.id)await notify(b.userId,'booking',{event:'booking_'+p.status,bookingId:b.id,venueId:b.venueId,venueName:b.venueName||v.name,date:b.date,time:b.time});
 
  }else if(input.action==='review'){
   const p=z.object({bookingId:z.string().uuid(),rating:z.number().int().min(1).max(5),
@@ -170,17 +172,29 @@ export async function POST(req:Request){try{
   failConflict(await patch('cg_reviews',{id:'eq.'+p.id,version:'eq.'+p.version},
     {status,version:r.version+1,payload:{...r.payload,
       ...(p.reply!==undefined?{reply:p.reply}:{}),status,version:r.version+1}}));
+  const author=r.payload.userId;
+  if(author&&author!==u.id){
+   const place=await venue(r.payload.venueId).catch(()=>null);
+   const about={venueId:r.payload.venueId,venueName:place?.name||''};
+   if(p.reply&&p.reply!==(r.payload.reply||''))await notify(author,'review',{...about,event:'review_reply',text:p.reply.slice(0,280)});
+   if(status==='hidden'&&r.status!=='hidden')await notify(author,'review',{...about,event:'review_hidden'});
+  }
 
  }else if(input.action==='feedbackStatus'){
   if(u.role!=='admin')throw new AppError('forbidden',403);
   const p=z.object({id:z.string().uuid(),version:z.number().int().min(1),
    status:z.enum(['open','in_progress','resolved']),reply:z.string().trim().max(2000)}).parse(input.data);
-  const rows=await list<{payload:object;version:number}>('cg_feedback',{id:'eq.'+p.id});
+  const rows=await list<{payload:object;version:number;user_id:string;status:string}>('cg_feedback',{id:'eq.'+p.id});
   if(!rows.length)throw new AppError('not_found',404);
   if(rows[0].version!==p.version)throw new AppError('conflict',409);
   failConflict(await patch('cg_feedback',{id:'eq.'+p.id,version:'eq.'+p.version},
     {status:p.status,version:p.version+1,
       payload:{...rows[0].payload,reply:p.reply,updatedAt:now}}));
+  const ticket=rows[0] as {payload:{reply?:string};user_id:string;status:string};
+  if(ticket.user_id&&ticket.user_id!==u.id){
+   if(p.reply&&p.reply!==(ticket.payload.reply||''))await notify(ticket.user_id,'support',{event:'support_reply',text:p.reply.slice(0,280)});
+   else if(p.status==='resolved'&&ticket.status!=='resolved')await notify(ticket.user_id,'support',{event:'support_resolved'});
+  }
 
  }else if(input.action==='partnerRequest'){
   // Business owners apply once; a pending or rejected request can be edited and sent again.
@@ -221,6 +235,30 @@ export async function POST(req:Request){try{
   failConflict(await patch('cg_partner_requests',{user_id:'eq.'+p.userId,version:'eq.'+r.version},
     {status:p.decision==='approve'?'approved':'rejected',version:r.version+1,
      payload:{...r.payload,decisionNote:p.note},updated_at:now}));
+  await notify(p.userId,'partner',{event:p.decision==='approve'?'partner_approved':'partner_rejected',text:p.note.slice(0,280)});
+
+ }else if(input.action==='notificationsSeen'){
+  // Opening the bell marks everything up to now as read.
+  failConflict(await patch('cg_users',{id:'eq.'+u.id},{payload:{...u,notificationsSeenAt:now}}));
+
+ }else if(input.action==='notificationPrefs'){
+  const p=z.object({booking:z.boolean(),support:z.boolean(),review:z.boolean(),news:z.boolean()}).parse(input.data);
+  failConflict(await patch('cg_users',{id:'eq.'+u.id},{payload:{...u,notifyPrefs:p}}));
+
+ }else if(input.action==='announce'){
+  // An announcement reaches everyone who keeps "News and announcements" on.
+  if(u.role!=='admin')throw new AppError('forbidden',403);
+  const texts=(max:number)=>z.object(Object.fromEntries(languageOptions.map(o=>[o.value,z.string().trim().max(max).optional()])));
+  const p=z.object({title:texts(120),body:texts(1000)}).parse(input.data);
+  const clean=(t:Record<string,string|undefined>)=>Object.fromEntries(Object.entries(t).filter(([,v])=>v));
+  const title=clean(p.title),body=clean(p.body);
+  if(!title.tr&&!title.en)throw new AppError('invalid_input');
+  await insert('cg_notifications',[{id:crypto.randomUUID(),user_id:null,kind:'news',payload:{event:'news',title,body},created_at:now,created_by:u.id}]);
+
+ }else if(input.action==='deleteAnnouncement'){
+  if(u.role!=='admin')throw new AppError('forbidden',403);
+  const p=z.object({id:z.string().uuid()}).parse(input.data);
+  await remove('cg_notifications',{id:'eq.'+p.id,user_id:'is.null'});
 
  }else if(input.action==='saveCity'){
   // One of the 81 provinces: who sees it, where its map opens, cover photo, description and an internal note.
@@ -268,7 +306,7 @@ export async function POST(req:Request){try{
    await patch('cg_categories',{key:'eq.'+key},{position:p.keys.indexOf(key),updated_at:now,updated_by:u.id});
 
  }else throw new AppError('invalid_action');
- if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue','partnerDecision','saveCity','saveCategory','categoryOrder'].includes(input.action))
+ if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue','partnerDecision','saveCity','saveCategory','categoryOrder','announce','deleteAnnouncement'].includes(input.action))
    console.info(JSON.stringify({event:'security_action',action:input.action,actorId:u.id}));
  return Response.json({state:await state(input.surface),result},{headers:{'Cache-Control':'no-store'}});
 }catch(e){if(e instanceof z.ZodError||e instanceof SyntaxError||e instanceof RangeError)

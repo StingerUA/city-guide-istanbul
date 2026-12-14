@@ -51,7 +51,7 @@ function CoverPicker({value,onChange,lang,t}:{value:string;onChange:(v:string)=>
   </div>
  </div>;
 }
-function LangTexts({value,onChange,lang,max,rows=4,placeholder:hint}:{value:Partial<Record<Lang,string>>;onChange:(v:Partial<Record<Lang,string>>)=>void;lang:Lang;max:number;rows?:number;placeholder?:(l:Lang)=>string}){
+export function LangTexts({value,onChange,lang,max,rows=4,placeholder:hint}:{value:Partial<Record<Lang,string>>;onChange:(v:Partial<Record<Lang,string>>)=>void;lang:Lang;max:number;rows?:number;placeholder?:(l:Lang)=>string}){
  const [current,setCurrent]=useState<Lang>(lang);
  return <div className="lang-texts">
   <div className="lang-chips" role="tablist">{languageOptions.map(o=><button type="button" role="tab" aria-selected={current===o.value} key={o.value} className={(current===o.value?'active ':'')+(value[o.value]?.trim()?'filled':'')} onClick={()=>setCurrent(o.value)}>{o.value.toUpperCase()}</button>)}</div>

@@ -105,6 +105,17 @@ const rows:Record<string,Row>={
  open_page:['Aç','Открыть','Open'],
  in_city:['{city} içinde','в {city}','in {city}'],
  updated:['Güncellendi','Обновлено','Updated'],
+ announcements:['Duyurular','Объявления','Announcements'],
+ announcements_text:['Duyurular tüm gezginlere bildirim olarak gider (duyuruları kapatanlar hariç).','Объявления приходят всем туристам как уведомление (кроме тех, кто их отключил).','Announcements reach every traveller as a notification (except those who turned them off).'],
+ new_announcement:['Yeni duyuru','Новое объявление','New announcement'],
+ announce_title:['Başlık','Заголовок','Title'],
+ announce_body:['Metin','Текст','Text'],
+ announce_need_title:['En az Türkçe veya İngilizce başlık yazın. Diğer diller boşsa İngilizce, o da yoksa Türkçe gösterilir.','Нужен заголовок хотя бы на турецком или английском. Для пустых языков покажем английский, а если его нет — турецкий.','Add a title in at least Turkish or English. Empty languages show English, or Turkish if there is no English.'],
+ send:['Gönder','Отправить','Send'],
+ sent_list:['Gönderilen duyurular','Отправленные объявления','Sent announcements'],
+ no_announcements:['Henüz duyuru gönderilmedi.','Объявлений пока не было.','No announcements yet.'],
+ delete:['Sil','Удалить','Delete'],
+ confirm_delete:['Evet, sil','Да, удалить','Yes, delete'],
  not_in_list:['{name} (listede yok)','{name} (нет в списке)','{name} (not in the list)'],
 };
 const index:Partial<Record<Lang,number>>={tr:0,ru:1,en:2};

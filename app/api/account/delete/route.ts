@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {env} from 'cloudflare:workers';
 import {jsonBody,enforceLimit} from '@/lib/http-security';
 import {AppError,profile,handleError,sameOrigin} from '@/lib/server';
-import {list,patch,remove,storageRequest} from '@/lib/supabase/data';
+import {list,patch,remove,storageRequest,DataError} from '@/lib/supabase/data';
 import {supabaseConfig} from '@/lib/supabase/config';
 import {clearSession} from '@/lib/supabase/sessions';
 import {isAdminEmail} from '@/lib/access-policy';
@@ -47,6 +47,8 @@ export async function POST(req:Request){try{
  await remove('cg_feedback',{user_id:'eq.'+uid});
  await remove('cg_favorites',{user_id:'eq.'+uid});
  await remove('cg_partner_requests',{user_id:'eq.'+uid});
+ // Notifications table may not exist yet (migration 20261214010000); deletion must still succeed.
+ await remove('cg_notifications',{user_id:'eq.'+uid}).catch(e=>{if(!(e instanceof DataError&&e.code==='missing_table'))throw e});
  await remove('cg_bookings',{user_id:'eq.'+uid});
 
  // Заведения партнёра остаются в базе (на них могут ссылаться чужие бронирования), но снимаются

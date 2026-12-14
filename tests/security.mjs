@@ -17,7 +17,7 @@ const venue={id:'public-venue',ownerId:uid.partner,name:'Test venue',category:'r
 // Use a real model category to preserve compatibility with the application's catalog.
 const model=await readFile('lib/model.ts','utf8');
 venue.category=model.match(/export const categories\s*=\s*\[\s*['"]([^'"]+)/)?.[1]||'restaurants';
-const tables={cg_cities:[],cg_categories:[],cg_partner_requests:[],cg_users:profiles,cg_meta:[{key:'seed_v1'}],cg_venues:[{id:venue.id,owner_id:uid.partner,status:'published',version:1,payload:venue},{id:'private-venue',owner_id:uid.other,status:'draft',version:1,payload:{...venue,id:'private-venue',ownerId:uid.other,status:'draft'}}],cg_bookings:[{id:bookingId,user_id:uid.other,venue_id:venue.id,status:'confirmed',payload:{id:bookingId,userId:uid.other,venueId:venue.id,status:'confirmed'}}],cg_favorites:[],cg_reviews:[{id:reviewId,user_id:uid.other,venue_id:venue.id,status:'published',version:1,payload:{id:reviewId,userId:uid.other,bookingId,venueId:venue.id,author:'Guest',text:'Test',rating:5}}],cg_feedback:[],cg_uploads:[{id:uploadId,user_id:uid.other,key:'photos/'+uploadId,content_type:'image/png'}],cg_ai_conversations:[]};
+const tables={cg_notifications:[],cg_cities:[],cg_categories:[],cg_partner_requests:[],cg_users:profiles,cg_meta:[{key:'seed_v1'}],cg_venues:[{id:venue.id,owner_id:uid.partner,status:'published',version:1,payload:venue},{id:'private-venue',owner_id:uid.other,status:'draft',version:1,payload:{...venue,id:'private-venue',ownerId:uid.other,status:'draft'}}],cg_bookings:[{id:bookingId,user_id:uid.other,venue_id:venue.id,status:'confirmed',payload:{id:bookingId,userId:uid.other,venueId:venue.id,status:'confirmed'}}],cg_favorites:[],cg_reviews:[{id:reviewId,user_id:uid.other,venue_id:venue.id,status:'published',version:1,payload:{id:reviewId,userId:uid.other,bookingId,venueId:venue.id,author:'Guest',text:'Test',rating:5}}],cg_feedback:[],cg_uploads:[{id:uploadId,user_id:uid.other,key:'photos/'+uploadId,content_type:'image/png'}],cg_ai_conversations:[]};
 let providerCalls=0,revoked=false,failContext=false,denyLogin=false,failUnenroll=false,ip=0;
 const factors={tourist:null,other:null,partner:null,admin:null};
 const account=token=>token.replace(/-weak$/,'');
@@ -25,9 +25,10 @@ function identity(token){const base=token.replace(/-weak$/,'');return profiles.f
 function matches(row,search){for(const [key,value]of search){
  if(['select','limit','order','on_conflict'].includes(key))continue;
  if(key==='or'){
-  const terms=[...value.matchAll(/(\w+)\.eq\.([^,()]+)|(\w+)\.in\.\(([^)]+)\)/g)];
-  if(!terms.some(m=>m[1]?String(row[m[1]])===m[2]:m[4].split(',').includes(String(row[m[3]]))))return false;
- }else if(value.startsWith('eq.')&&String(row[key])!==value.slice(3))return false;
+  const terms=[...value.matchAll(/(\w+)\.eq\.([^,()]+)|(\w+)\.in\.\(([^)]+)\)|(\w+)\.is\.null/g)];
+  if(!terms.some(m=>m[1]?String(row[m[1]])===m[2]:m[3]?m[4].split(',').includes(String(row[m[3]])):row[m[5]]==null))return false;
+ }else if(value==='is.null'&&row[key]!=null)return false;
+ else if(value.startsWith('eq.')&&String(row[key])!==value.slice(3))return false;
  else if(value.startsWith('in.')&&!value.slice(4,-1).split(',').includes(String(row[key])))return false;
 }return true}
 const outbound=async req=>{
@@ -217,6 +218,44 @@ try{
  await check('a signed-in visitor on the partner site stays there to apply',async()=>{
   const r=await request('/partner','tourist',undefined,{origin:partnerOrigin});
   assert.equal(r.status,200,'got '+r.status+' '+(r.headers.get('location')||''))});
+ // Notifications: bell and Account page
+ const notesOf=async who=>(await (await status('/api/state?surface=tourist',who,undefined,200)).json());
+ await check('the traveller is notified when the business completes their booking',async()=>{
+  assert.equal((await request('/api/action','partner',{action:'bookingStatus',data:{id:bookingId,status:'completed'},surface:'partner'},{origin:partnerOrigin})).status,200);
+  const d=await notesOf('other');const n=d.notifications.find(x=>x.event==='booking_completed');
+  assert.ok(n);assert.equal(n.kind,'booking');assert.equal(n.bookingId,bookingId)});
+ await check('travellers see only their own notifications',async()=>{const d=await notesOf('tourist');assert.ok(!d.notifications.some(x=>x.kind==='booking'))});
+ await check('opening the bell marks everything read',async()=>{
+  assert.equal((await action('notificationsSeen',{},'other')).status,200);
+  const d=await notesOf('other');assert.ok(Date.parse(d.user.notificationsSeenAt)>=Date.parse(d.notifications[0].createdAt))});
+ const ticketId='99999999-9999-4999-8999-999999999999';
+ tables.cg_feedback.push({id:ticketId,user_id:uid.other,kind:'help',status:'open',version:1,created_at:'2026-12-01T00:00:00Z',payload:{kind:'help',rating:0,text:'Help please'}});
+ await check('notification settings are respected',async()=>{
+  assert.equal((await action('notificationPrefs',{booking:true,support:false,review:true,news:true},'other')).status,200);
+  assert.equal((await adminAction('feedbackStatus',{id:ticketId,version:1,status:'in_progress',reply:'We are on it'})).status,200);
+  assert.ok(!(await notesOf('other')).notifications.some(x=>x.kind==='support'));
+  assert.equal((await action('notificationPrefs',{booking:true,support:true,review:true,news:true},'other')).status,200);
+  assert.equal((await adminAction('feedbackStatus',{id:ticketId,version:2,status:'resolved',reply:'Fixed now'})).status,200);
+  const n=(await notesOf('other')).notifications.find(x=>x.kind==='support');assert.equal(n.event,'support_reply');assert.equal(n.text,'Fixed now')});
+ await check('notification settings accept only the four switches',async()=>assert.equal((await action('notificationPrefs',{booking:'yes'},'other')).status,400));
+ await check('only admins send announcements',async()=>{
+  for(const who of ['tourist','partner'])assert.equal((await action('announce',{title:{tr:'Merhaba'},body:{}},who)).status,403);
+  assert.equal((await adminAction('announce',{title:{},body:{tr:'No title'}})).status,400)});
+ await check('an announcement reaches every traveller, unless they turned news off',async()=>{
+  assert.equal((await adminAction('announce',{title:{tr:'Yeni şehir: Ankara',en:'New city: Ankara'},body:{tr:'Ankara artık City Guide’da.'}})).status,200);
+  assert.ok((await notesOf('tourist')).notifications.some(x=>x.kind==='news'&&x.title.tr==='Yeni şehir: Ankara'));
+  assert.equal((await action('notificationPrefs',{booking:true,support:true,review:true,news:false},'tourist')).status,200);
+  assert.ok(!(await notesOf('tourist')).notifications.some(x=>x.kind==='news'));
+  const a=await (await status('/api/state?surface=admin','admin',undefined,200,{origin:adminOrigin})).json();assert.equal(a.announcements.length,1)});
+ await check('admins remove an announcement; personal notifications are untouched',async()=>{
+  const id=tables.cg_notifications.find(r=>r.user_id===null).id;
+  assert.equal((await adminAction('deleteAnnouncement',{id})).status,200);
+  assert.ok(!tables.cg_notifications.some(r=>r.user_id===null));assert.ok(tables.cg_notifications.some(r=>r.user_id===uid.other))});
+ await check('without the notifications table actions and the bell keep working',async()=>{
+  const saved=tables.cg_notifications;delete tables.cg_notifications;
+  try{assert.equal((await adminAction('feedbackStatus',{id:ticketId,version:3,status:'in_progress',reply:'Again'})).status,200);
+   assert.deepEqual((await notesOf('other')).notifications,[])}
+  finally{tables.cg_notifications=saved}});
  await check('without the settings tables the app keeps working on defaults',async()=>{
   const saved={cg_cities:tables.cg_cities,cg_categories:tables.cg_categories};delete tables.cg_cities;delete tables.cg_categories;
   try{const d=await touristState();assert.deepEqual(d.cities.map(c=>c.slug),['istanbul']);assert.ok(d.venues.some(v=>v.id==='museum-place'));

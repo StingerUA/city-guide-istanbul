@@ -22,7 +22,6 @@
 @keyframes cg-ring{from{opacity:.75;transform:scale(.6)}to{opacity:0;transform:scale(1.7)}}
 @keyframes cg-chip{0%{transform:scale(.9)}100%{transform:none}}
 @keyframes cg-spin-in{from{opacity:0;transform:rotate(-90deg) scale(.6)}}
-@keyframes cg-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 
 /* Stagger index for list-like containers */
 .reference-guide .category-photo-grid>:nth-child(2),.reference-guide .reference-place-list>:nth-child(2),.reference-guide .reference-subcategories>:nth-child(2),.reference-guide .worship-routes-row>:nth-child(2),.detail-sheet .detail-body>:nth-child(2),.stats-grid>:nth-child(2),.worship-route-stops>:nth-child(2){--i:1}
@@ -86,7 +85,6 @@
 }
 .stats-grid>.stat-card{animation:cg-rise .55s var(--ease-spring) backwards;animation-delay:calc(var(--i,0) * 50ms)}
 .reference-guide .weather-value strong{display:inline-block;animation:cg-pop-in .5s var(--ease-spring-bouncy) backwards}
-.reference-guide .weather-card .weather-art{animation:cg-float 6s ease-in-out infinite}
 .mode-toggle>svg{animation:cg-spin-in .5s var(--ease-spring-bouncy)}
 
 /* 3. Screen transitions (View Transitions API): drill-in slides, tab switches fade through */
