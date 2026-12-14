@@ -50,7 +50,15 @@
  .reference-guide.view-settings .tourist-content>*{grid-column:1/-1}
  .reference-guide.view-settings .tourist-content>.reference-appearance,.reference-guide.view-settings .tourist-content>.notify-settings{grid-column:auto;margin:0}
 
- .reference-guide .assistant-page{max-width:880px;margin:0 auto;width:100%}
+ /* Assistant: a chat card under the top menu */
+ .reference-guide.view-assistant .tourist-header{display:flex}
+ .reference-guide.view-assistant .tourist-content{max-width:880px;padding:24px 40px 32px!important}
+ .reference-guide .assistant-page{height:calc(100dvh - 65px - 56px);min-height:520px;border:1px solid var(--ui-line);border-radius:28px;overflow:hidden;background:var(--ui-card)}
+ .reference-guide .assistant-back{display:none}
+ .reference-guide .assistant-bar{position:static;padding:14px 22px;background:var(--ui-card)}
+ .reference-guide .assistant-conversation{padding:24px 28px 16px}
+ .reference-guide .assistant-message,.reference-guide .assistant-starters button{max-width:72%}
+ .reference-guide .assistant-composer{position:static;padding:14px 20px;background:var(--ui-card)}
 }
 @media (min-width:1100px) and (max-width:1240px){
  .tourist-desktop-nav button{padding:0 11px;font-size:14px}
