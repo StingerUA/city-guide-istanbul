@@ -16,7 +16,7 @@ type Surface='tourist'|'partner';
 type Slide={key:string;image:string;pos:string;chip?:ReactNode;how?:string[][]};
 export const introSeenKey=(surface:Surface)=>'city-guide-intro-'+surface;
 
-export function Onboarding({surface,guest,lang,setLang,theme,t,onClose}:{surface:Surface;guest:boolean;lang:Lang;setLang:(l:Lang)=>void;theme:string;t:(k:string)=>string;onClose:()=>void}){
+export function Onboarding({surface,guest,lang,setLang,theme,t,onClose}:{surface:Surface;guest:boolean;lang:Lang;setLang:(l:Lang)=>void;theme:string;t:(k:string)=>string;onClose:(reason?:'guest')=>void}){
  const tx=(k:string)=>ot(k,lang).replace('{campaigns}',t('campaigns'));
  const label=(k:string)=>t(k).replace(/,\s*%$/,'');
  const slides:Slide[]=surface==='tourist'?[
@@ -98,7 +98,7 @@ export function Onboarding({surface,guest,lang,setLang,theme,t,onClose}:{surface
         <a className="onb-primary" href={links.signup} onClick={markSeen}>{surface==='tourist'?ot('signup_free',lang):gt('guest_signup',lang)}</a>
         <div className="onb-divider"><span>{ot(surface==='tourist'?'member_tourist':'member_partner',lang)}</span></div>
         <a className="onb-secondary" href={links.signin} onClick={markSeen}>{gt('guest_signin',lang)}</a>
-        <button type="button" className="onb-guest" onClick={close}>{ot(surface==='tourist'?'guest_tourist':'guest_partner',lang)}</button>
+        <button type="button" className="onb-guest" onClick={()=>{markSeen();onClose('guest')}}>{ot(surface==='tourist'?'guest_tourist':'guest_partner',lang)}</button>
        </div>
       </div>
      </section>}

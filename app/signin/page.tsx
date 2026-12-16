@@ -150,6 +150,8 @@ export default function SigninPage(){
   const [busy,setBusy]=useState(false);
   const [errorCode,setErrorCode]=useState('');
   const [sent,setSent]=useState(false);
+  // A visitor who filled in a profile without an account (components/profile-setup.tsx) gets the email pre-filled.
+  const [prefillEmail,setPrefillEmail]=useState('');
   const t=getCopy(lang);
 
   useEffect(()=>{
@@ -166,6 +168,7 @@ export default function SigninPage(){
     else if(isLang(stored))setLang(stored);
     else {setLang('tr');try{window.localStorage.setItem(LANGUAGE_STORAGE_KEY,'tr');window.localStorage.setItem('city-guide-language','tr')}catch{/* Optional preference. */}}
     if(search.get('mode')==='signup')setSignup(true);
+    try{const saved=JSON.parse(localStorage.getItem('city-guide-guest-profile')||'null');if(saved&&typeof saved.email==='string')setPrefillEmail(saved.email)}catch{}
     const reason=search.get('oauth_error');
     if(reason)setErrorCode(safeAuthError(reason));
   },[]);
@@ -212,7 +215,7 @@ export default function SigninPage(){
       {sent?<p role="status">{t.checkEmail}</p>:
       <form onSubmit={submit} style={{display:'grid',gap:14}}>
         <label>{t.email}
-          <input name="email" type="email" autoComplete="email" required style={inputStyle}/>
+          <input key={prefillEmail} name="email" type="email" autoComplete="email" required defaultValue={prefillEmail} style={inputStyle}/>
         </label>
         <label>{t.password}
           <input name="password" type="password" minLength={signup?15:8} maxLength={128} required

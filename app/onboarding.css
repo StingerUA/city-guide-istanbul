@@ -113,3 +113,66 @@ html[data-mode=dark] .onb-back:hover{background:rgba(255,255,255,.08)}
 @media (prefers-reduced-motion:reduce){
  .onb,.onb-card,.onb-track,.onb-slide *,.onb-final *{animation:none!important;transition:none!important}
 }
+
+/* ── visitor profile set-up after the intro (components/profile-setup.tsx) ── */
+.ps-top{position:relative;inset:auto;padding-bottom:6px}
+.ps-progress{flex:1;display:flex;gap:6px;justify-content:center;padding:0 6px}
+.ps-progress i{display:block;width:34px;height:5px;border-radius:999px;background:rgba(29,27,34,.12);transition:background .3s}
+.ps-progress i.on{background:var(--cg-deep,#c43d76)}
+.ps-screen{flex:1;min-height:0;display:flex;flex-direction:column}
+.ps-scroll{flex:1;min-height:0;overflow-y:auto;padding:8px 24px 18px;-webkit-user-select:text;user-select:text}
+.ps-scroll h2{margin:6px 0 8px;font-size:clamp(25px,7vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.ps-lead{margin:0 0 18px;font-size:15px;line-height:1.5;color:#57535f}
+.ps-required{margin:14px 0 0;font-size:12.5px;color:#8a8592}
+.ps-actions{display:grid;gap:10px;padding:12px 20px max(18px,env(safe-area-inset-bottom));border-top:1px solid rgba(29,27,34,.06);background:inherit}
+.ps-actions .onb-next{display:flex;align-items:center;justify-content:center;gap:8px}
+.ps-actions .onb-next[aria-disabled=true]{filter:saturate(.35);opacity:.6;box-shadow:none}
+.ps-secondary{height:52px;border:0;border-radius:999px;background:rgba(29,27,34,.07);color:inherit;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.ps-secondary:hover{background:rgba(29,27,34,.11)}
+.ps-fields{display:grid;gap:14px}
+.ps-field{display:grid;gap:6px;font-size:13.5px;font-weight:700}
+.ps-field>span i{font-style:normal;color:#d0313d;margin-inline-start:2px}
+.ps-field input,.ps-field select{height:50px;width:100%;box-sizing:border-box;padding:0 14px;border-radius:14px;border:1.5px solid rgba(29,27,34,.14);background:#fff;color:#1d1b22;
+ font-family:inherit;font-size:16px;font-weight:500;transition:border-color .2s,box-shadow .2s}
+.ps-field input:focus,.ps-field select:focus{outline:none;border-color:var(--cg-deep,#c43d76);box-shadow:0 0 0 4px color-mix(in srgb,var(--cg-deep,#c43d76) 16%,transparent)}
+.ps-field.invalid input{border-color:#d0313d}
+.ps-field small{color:#d0313d;font-size:12.5px;font-weight:600}
+.ps-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:14px;font-weight:700;cursor:pointer;position:relative}
+.ps-switch input{position:absolute;opacity:0;pointer-events:none}
+.ps-switch i{flex:0 0 50px;height:30px;border-radius:999px;background:rgba(29,27,34,.18);position:relative;transition:background .25s}
+.ps-switch i::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.22,.8,.2,1)}
+.ps-switch input:checked+i{background:var(--cg-deep,#c43d76)}
+.ps-switch input:checked+i::after{transform:translateX(20px)}
+.ps-switch input:focus-visible+i{outline:3px solid color-mix(in srgb,var(--cg-deep,#c43d76) 55%,#fff);outline-offset:2px}
+.ps-hero{margin:4px 0 16px;border-radius:22px;overflow:hidden;aspect-ratio:16/9;background:#ddd}
+.ps-hero img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.ps-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ps-chips button{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border-radius:999px;border:1.5px solid rgba(29,27,34,.14);background:#fff;color:inherit;
+ font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.ps-chips button.on{background:color-mix(in srgb,var(--cg-deep,#c43d76) 12%,#fff);border-color:var(--cg-deep,#c43d76);color:var(--cg-on-tint,#a1305f)}
+.ps-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ps-map{position:relative;width:min(200px,52vw);aspect-ratio:1;margin-bottom:28px}
+.ps-map svg{width:100%;height:100%}
+.ps-pin{position:absolute;left:50%;top:44%;transform:translate(-50%,-100%);width:62px;height:62px;border-radius:50% 50% 50% 4px;rotate:-45deg;
+ background:var(--cg-deep,#c43d76);display:grid;place-items:center;box-shadow:0 10px 24px color-mix(in srgb,var(--cg-deep,#c43d76) 40%,transparent);animation:ps-drop .7s .1s cubic-bezier(.22,.8,.2,1) both}
+.ps-pin img{width:34px;height:34px;rotate:45deg}
+@keyframes ps-drop{from{opacity:0;transform:translate(-50%,-160%)}}
+.ps-center .ps-lead{max-width:320px}
+html[data-mode=dark] .ps-progress i{background:rgba(255,255,255,.16)}
+html[data-mode=dark] .ps-progress i.on{background:var(--cg-deep,#c43d76)}
+html[data-mode=dark] .ps-lead{color:#b9b4c2}
+html[data-mode=dark] .ps-field input,html[data-mode=dark] .ps-field select,html[data-mode=dark] .ps-chips button{background:#211e28;color:#f3f1f6;border-color:rgba(255,255,255,.16)}
+html[data-mode=dark] .ps-secondary{background:rgba(255,255,255,.08)}
+html[data-mode=dark] .ps-map circle{fill:#2a2732}
+html[data-mode=dark] .ps-map path{stroke:#3a3644}
+html[data-mode=dark] .ps-actions{border-top-color:rgba(255,255,255,.06)}
+
+/* account section: the visitor's profile card */
+.guest-profile{display:grid;gap:14px}
+.guest-profile h2,.guest-profile h3{margin:0}
+.guest-profile h3{font-size:15px;margin-top:6px}
+.guest-profile .ps-field input,.guest-profile .ps-field select{height:46px}
+.guest-profile-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--cg-deep,#c43d76) 6%,var(--ui-card,#fff))}
+.guest-profile-row span{display:inline-flex;align-items:center;gap:6px}
+.guest-profile .button.danger{color:#c0303a}
+.reference-distance{color:var(--cg-on-tint,#a1305f);font-weight:700}
