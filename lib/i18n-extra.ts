@@ -292,6 +292,7 @@ const rows: Record<string, Row> = {
   subcategory_sweet:["Desserts","Desserts","Dulces","Dolci","Doces","حلويات","甜品","スイーツ","디저트"],
   subcategory_order:["Bestellung","Commande","Pedido","Ordine","Pedido","طلب","点单","注文","주문"],
   subcategory_atv:["Quad-Safari","Safari en quad","Safari en quad","Safari in quad","Safári de quadriciclo","سفاري مركبات رباعية","全地形车之旅","ATVサファリ","ATV 사파리"],
+  'subcategory_horse-riding':["Reiten","Équitation","Equitación","Equitazione","Equitação","ركوب الخيل","骑马","乗馬","승마"],
   subcategory_kart:["Gokart","Karting","Karting","Go-kart","Kart","سباق الكارت","卡丁车","ゴーカート","고카트"],
   'subcategory_theme-park':["Freizeitpark","Parc à thème","Parque temático","Parco divertimenti","Parque temático","مدينة ملاهٍ","主题公园","テーマパーク","테마파크"],
   subcategory_polygon:["Schießstand","Stand de tir","Polígono de tiro","Poligono di tiro","Estande de tiro","ميدان رماية","射击场","射撃場","사격장"],
