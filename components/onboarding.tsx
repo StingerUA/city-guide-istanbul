@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {ChevronLeft,CircleCheck,Sparkles,Star} from 'lucide-react';
+import {ChevronLeft,ChevronRight,CircleCheck,Sparkles,Star} from 'lucide-react';
 import {languageOptions,type Lang} from '@/lib/model';
 import {ot} from '@/lib/onboarding-i18n';
 import {gt} from '@/lib/guest-i18n';
@@ -104,9 +104,10 @@ export function Onboarding({surface,guest,lang,setLang,theme,t,onClose}:{surface
      </section>}
     </div>
    </div>
-   {!onFinal&&<footer className="onb-bottom">
+   {!onFinal&&<footer className="onb-bottom" dir="ltr">
     <div className="onb-dots" role="tablist" aria-label={`${index+1} / ${count}`}>{Array.from({length:count},(_,i)=><button key={i} type="button" role="tab" aria-selected={i===index} aria-label={`${i+1} / ${count}`} className={i===index?'active':''} onClick={()=>go(i)}/>)}</div>
-    <button ref={nextButton} type="button" className="onb-next" onClick={next}>{index===count-1?ot(surface==='tourist'?'start_tourist':'start_partner',lang):ot('next',lang)}</button>
+    {/* A small, quiet arrow instead of a big button (owner's request); swiping works too. */}
+    <button ref={nextButton} type="button" className="onb-arrow" onClick={next} aria-label={index===count-1?ot(surface==='tourist'?'start_tourist':'start_partner',lang):ot('next',lang)} title={index===count-1?ot(surface==='tourist'?'start_tourist':'start_partner',lang):ot('next',lang)}><ChevronRight size={20} aria-hidden="true"/></button>
    </footer>}
   </div>
  </div>;
