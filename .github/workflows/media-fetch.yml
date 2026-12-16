@@ -1,0 +1,47 @@
+name: Fetch Wikimedia media
+# Runs on pushes to media/** branches: downloads gallery photos and short videos for the curated
+# places from Wikimedia Commons (free licences only), uploads videos to the city-guide-media R2 bucket
+# and commits the photo candidates back to the same branch for review. Nothing here touches main.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['media/**']
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    environment: production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          python3 -m pip install -q --user --break-system-packages pillow
+      - name: Download photos and videos
+        run: timeout 300m python3 scripts/wikimedia-gallery.py fetch --videos || echo "fetch stopped early (run again to continue)"
+      - name: Upload videos to R2
+        if: always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          shopt -s nullglob
+          for f in media-out/videos/*.mp4 media-out/videos/*.webp; do
+            case "$f" in *.mp4) type=video/mp4;; *) type=image/webp;; esac
+            npx --yes wrangler@4 r2 object put "city-guide-media/videos/$(basename "$f")" --file "$f" \
+              --content-type "$type" --cache-control "public, max-age=31536000, immutable" --remote \
+              || echo "R2 upload failed: $f"
+          done
+      - name: Commit photo candidates
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/images/places/gallery scripts/wikimedia-gallery.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Wikimedia gallery candidates (automated)"
+          git push origin HEAD:${{ github.ref_name }}

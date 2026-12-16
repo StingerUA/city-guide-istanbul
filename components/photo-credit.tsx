@@ -3,7 +3,7 @@ import type {Venue} from '@/lib/model';
 
 /** Attribution for curated photos and videos taken from Wikimedia Commons
  *  (see scripts/wikimedia-photos.py and scripts/wikimedia-gallery.py). */
-export type MediaCreditEntry={author:string;license:string;licenseUrl:string;file:string;page:string};
+export type MediaCreditEntry={author:string;license:string;licenseUrl:string;page:string};
 export type VideoEntry=MediaCreditEntry&{src:string;poster:string};
 type CreditData={
  credits:Record<string,MediaCreditEntry&{image:string}>;

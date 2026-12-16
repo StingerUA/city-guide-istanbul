@@ -847,16 +847,10 @@
    "artistHtml": "User:Darwinek"
   },
   "w-kadrga-sokollu-mehmet-pasa-camii": {
-   "wikidata": "Q6071846",
-   "lat": 41.025,
-   "lng": 28.967778,
-   "file": "File:Sokollu Mehmet Pasha Mosque Azapkapi 7408.jpg",
-   "page": "https://commons.wikimedia.org/wiki/File:Sokollu_Mehmet_Pasha_Mosque_Azapkapi_7408.jpg",
-   "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Sokollu_Mehmet_Pasha_Mosque_Azapkapi_7408.jpg/960px-Sokollu_Mehmet_Pasha_Mosque_Azapkapi_7408.jpg",
-   "license": "CC BY-SA 4.0",
-   "licenseCode": "cc-by-sa-4.0",
-   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "artistHtml": "<a href=\"//commons.wikimedia.org/wiki/User:Dosseman\" title=\"User:Dosseman\">Dosseman</a>"
+   "wikidata": "Q1572472",
+   "lat": 41.004722,
+   "lng": 28.971944,
+   "photoNote": "Earlier matched to Azapkapı Sokollu (Q6071846) by mistake; photos come from the gallery fetch"
   },
   "w-atik-valide-camii": {
    "wikidata": "Q2483550",
