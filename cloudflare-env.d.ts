@@ -10,6 +10,8 @@ interface CloudflareEnv {
   UPLOAD_RATE_LIMITER?:import('./lib/http-security').Limiter;
   USER_WRITE_RATE_LIMITER?:import('./lib/http-security').Limiter;
   MFA_RATE_LIMITER?:import('./lib/http-security').Limiter;
+  /** R2 bucket city-guide-media: short Wikimedia Commons clips served under /media/ */
+  MEDIA?:R2Bucket;
   SUPABASE_URL?:string;
   SUPABASE_PUBLISHABLE_KEY?:string;
   /** Secret Workers binding: never expose via NEXT_PUBLIC_* */

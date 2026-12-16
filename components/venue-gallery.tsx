@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import type {Venue} from '@/lib/model';
+import {MediaCredit} from '@/components/photo-credit';
 
 export default function VenueGallery({venue}: {venue:Venue}){
  const images=[...new Set([venue.image,...(venue.gallery||[])].filter(Boolean))];
@@ -17,6 +18,7 @@ export default function VenueGallery({venue}: {venue:Venue}){
        <span className="venue-gallery-counter">{index+1} / {images.length}</span>
      </>}
    </div>
+   <MediaCredit url={images[index]}/>
    {images.length>1&&<div className="venue-gallery-thumbnails">
      {images.map((url,i)=><button key={url} type="button" onClick={()=>setCurrent(i)}
        className={index===i?'active':''} aria-label={'Photo '+(i+1)} aria-pressed={index===i}>

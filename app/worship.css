@@ -157,3 +157,4 @@ html[data-mode=dark]{--g-history:#C27E4C;--g-museum:#9479C7;--g-nature:#4FA571;-
 }
 
 .photo-credit{margin:8px 2px 0;font-size:11px;line-height:1.5;color:#8a7f88;overflow-wrap:anywhere}.photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}.photo-credit a:hover{color:#b73569}
+.venue-gallery-view .photo-credit{margin:6px 2px 8px}.venue-video{margin:12px 0 0}.venue-video video{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#111;object-fit:cover}.venue-video figcaption .photo-credit{margin-top:6px}

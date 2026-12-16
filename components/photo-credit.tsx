@@ -1,22 +1,50 @@
 import data from '@/lib/guide-data/photo-credits.json';
 import type {Venue} from '@/lib/model';
 
-/** Attribution for curated photos taken from Wikimedia Commons (see scripts/wikimedia-photos). */
-export type PhotoCreditEntry={image:string;author:string;license:string;licenseUrl:string;file:string;page:string;wikidata:string};
-const credits=(data as unknown as {credits:Record<string,PhotoCreditEntry>}).credits;
+/** Attribution for curated photos and videos taken from Wikimedia Commons
+ *  (see scripts/wikimedia-photos.py and scripts/wikimedia-gallery.py). */
+export type MediaCreditEntry={author:string;license:string;licenseUrl:string;file:string;page:string};
+export type VideoEntry=MediaCreditEntry&{src:string;poster:string};
+type CreditData={
+ credits:Record<string,MediaCreditEntry&{image:string}>;
+ images?:Record<string,MediaCreditEntry>;
+ videos?:Record<string,VideoEntry>;
+};
+const file=data as unknown as CreditData;
+const byImage:Record<string,MediaCreditEntry>={
+ ...Object.fromEntries(Object.values(file.credits).map(c=>[c.image,c])),
+ ...(file.images||{}),
+};
 
-export function photoCredit(v:Pick<Venue,'id'|'image'>):PhotoCreditEntry|undefined{
- const c=credits[v.id];
- return c&&c.image===v.image?c:undefined;
+/** Credit for one image URL; undefined for photos uploaded by staff or partners. */
+export function mediaCredit(url:string|undefined):MediaCreditEntry|undefined{
+ return url?byImage[url]:undefined;
 }
 
-/** Shown only while the venue still uses the Commons photo; an admin-uploaded photo hides it. */
-export function PhotoCredit({v}:{v:Pick<Venue,'id'|'image'>}){
- const c=photoCredit(v);
- if(!c)return null;
+export function videoFor(v:Pick<Venue,'id'>):VideoEntry|undefined{
+ return file.videos?.[v.id];
+}
+
+function CreditLine({c,label}:{c:MediaCreditEntry;label:string}){
  return <p className="photo-credit">
-  Fotoğraf: <a href={c.page} target="_blank" rel="noreferrer">{c.author}</a>
+  {label}: <a href={c.page} target="_blank" rel="noreferrer">{c.author}</a>
   {' · '}{c.licenseUrl?<a href={c.licenseUrl} target="_blank" rel="noreferrer">{c.license}</a>:c.license}
   {' · '}Wikimedia Commons
  </p>;
+}
+
+/** Shown under the photo on screen; nothing for photos that are not from Wikimedia Commons. */
+export function MediaCredit({url}:{url:string|undefined}){
+ const c=mediaCredit(url);
+ return c?<CreditLine c={c} label="Fotoğraf"/>:null;
+}
+
+/** Short silent clip from Wikimedia Commons, served from the city-guide-media R2 bucket via /media/. */
+export function VenueVideo({v}:{v:Pick<Venue,'id'|'name'>}){
+ const video=videoFor(v);
+ if(!video)return null;
+ return <figure className="venue-video">
+  <video src={video.src} poster={video.poster} controls muted playsInline preload="none" aria-label={v.name}/>
+  <figcaption><CreditLine c={video} label="Video"/></figcaption>
+ </figure>;
 }

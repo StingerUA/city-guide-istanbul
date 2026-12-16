@@ -20,6 +20,8 @@ export default {
    const decision=routeForSite(site,url,sites);
    if(decision&&'status' in decision)throw new AppError(decision.error,decision.status);
    if(decision)return withSecurity(new Response(null,{status:302,headers:{Location:decision.redirect}}),undefined,site);
+   // Short Wikimedia Commons clips live in the city-guide-media R2 bucket (see scripts/wikimedia-gallery.py).
+   if(url.pathname.startsWith('/media/'))return withSecurity(await serveMedia(request,url,env),undefined,site);
    // Never trust user-supplied proxy identity or revalidation headers.
    if(url.pathname.startsWith('/api/')){
     const mutation=!['GET','HEAD','OPTIONS'].includes(request.method);
@@ -56,6 +58,32 @@ export default {
   return response;
  }
 };
+
+const MEDIA_KEY=/^videos\/[a-z0-9-]{1,80}\.(mp4|webp)$/;
+
+async function serveMedia(request:Request,url:URL,env:CloudflareEnv):Promise<Response>{
+ if(request.method!=='GET'&&request.method!=='HEAD')return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
+ const key=url.pathname.slice('/media/'.length);
+ if(!MEDIA_KEY.test(key)||!env.MEDIA)return new Response('Not found',{status:404});
+ const object=await env.MEDIA.get(key,{range:request.headers,onlyIf:request.headers});
+ if(!object)return new Response('Not found',{status:404});
+ const headers=new Headers();
+ object.writeHttpMetadata(headers);
+ headers.set('ETag',object.httpEtag);
+ headers.set('Accept-Ranges','bytes');
+ headers.set('Cache-Control','public, max-age=31536000, immutable');
+ headers.set('Cross-Origin-Resource-Policy','same-origin');
+ if(!('body' in object))return new Response(null,{status:304,headers});
+ const range=object.range as {offset?:number;length?:number}|undefined;
+ if(range&&request.headers.has('range')){
+  const start=range.offset??0,length=range.length??object.size-start;
+  headers.set('Content-Range',`bytes ${start}-${start+length-1}/${object.size}`);
+  headers.set('Content-Length',String(length));
+  return new Response(request.method==='HEAD'?null:object.body,{status:206,headers});
+ }
+ headers.set('Content-Length',String(object.size));
+ return new Response(request.method==='HEAD'?null:object.body,{headers});
+}
 
 function withSecurity(input:Response,nonce:string|undefined,site:string){
  const response=new Response(input.body,input);

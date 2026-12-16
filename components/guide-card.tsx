@@ -3,7 +3,7 @@ import {MapPin,Navigation,Lightbulb,Phone,ExternalLink,DoorOpen,TriangleAlert,In
 import {Sheet,SheetContent,SheetHeader,SheetTitle,SheetDescription} from '@/components/ui/sheet';
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs';
 import VenueGallery from '@/components/venue-gallery';
-import {PhotoCredit} from '@/components/photo-credit';
+import {VenueVideo} from '@/components/photo-credit';
 import {TabIndicator} from '@/components/motion';
 import {FavoriteButton,type Favorite} from '@/components/worship-card';
 import type {Lang,Venue} from '@/lib/model';
@@ -67,7 +67,7 @@ export function GuideSheet({v,lang,t,onClose,favorite}:{v:Venue;lang:Lang;t:Tran
   <SheetHeader><SheetTitle className="brand">City Guide</SheetTitle><SheetDescription>{t(v.category)} · {v.city}</SheetDescription></SheetHeader>
   <div className="detail-body">
    <div className="worship-gallery"><VenueGallery venue={v}/><GuideTypeBadge v={v} lang={lang} t={t} className="on-photo"/></div>
-   <PhotoCredit v={v}/>
+   <VenueVideo v={v}/>
    <div className="detail-heading"><div><h2>{v.name}</h2><p><MapPin size={14}/>{v.district}{located?' · '+v.city:''}</p></div><FavoriteButton favorite={favorite} lang={lang} name={v.name}/></div>
    {note&&<p className="worship-lang-note"><Info size={15} aria-hidden="true"/>{note}</p>}
    <Tabs defaultValue="overview" key={v.id}>

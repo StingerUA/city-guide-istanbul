@@ -6,6 +6,12 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "city-guide-media"
+    }
+  ],
   "assets": {
     "not_found_handling": "none"
   },
