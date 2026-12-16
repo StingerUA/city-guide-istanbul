@@ -1,0 +1,115 @@
+/* City Guide · first-run carousel (December 2026). See components/onboarding.tsx.
+   Phone: full screen. Computer: a phone-sized card in the middle of the page. */
+
+.onb{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(16,13,24,.55);
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:onb-fade .35s ease both}
+.onb-card{position:relative;width:100%;height:100%;height:100dvh;overflow:hidden;display:flex;flex-direction:column;
+ background:#faf9fb;color:#1d1b22;font-family:inherit;-webkit-user-select:none;user-select:none}
+@media (min-width:700px){
+ .onb-card{width:420px;height:min(840px,calc(100dvh - 48px));border-radius:32px;box-shadow:0 30px 80px rgba(10,8,20,.45);animation:onb-pop .45s cubic-bezier(.22,.8,.2,1) both}
+}
+
+/* top bar: back · language · later */
+.onb-top{position:absolute;inset:0 0 auto;z-index:4;display:flex;align-items:center;gap:8px;padding:max(14px,env(safe-area-inset-top)) 14px 0 10px}
+.onb-back{width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:inherit;cursor:pointer}
+.onb-back:hover{background:rgba(0,0,0,.05)}
+.onb-lang{margin-left:auto;max-width:132px;height:34px;padding:0 10px;border-radius:999px;border:1px solid rgba(29,27,34,.14);background:rgba(255,255,255,.75);
+ color:inherit;font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;cursor:pointer}
+.onb-later{border:0;background:none;color:inherit;font-family:inherit;font-weight:700;font-size:15px;line-height:1;padding:10px 6px;cursor:pointer;white-space:nowrap}
+.onb-later:hover{color:var(--cg-deep,#c43d76)}
+.on-final .onb-top{color:#fff}
+.on-final .onb-back:hover{background:rgba(255,255,255,.14)}
+.on-final .onb-lang{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.on-final .onb-lang option{color:#1d1b22}
+
+/* slides */
+.onb-viewport{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
+.onb-track{display:flex;height:100%;transition:transform .55s cubic-bezier(.22,.8,.2,1);will-change:transform}
+.onb-track.dragging{transition:none}
+.onb-slide{flex:0 0 100%;height:100%;display:flex;flex-direction:column;position:relative;min-width:0}
+.onb-copy{position:relative;z-index:2;padding:calc(max(14px,env(safe-area-inset-top)) + 54px) 24px 0}
+.onb-logo{width:46px;height:46px;border-radius:14px;background:var(--cg-deep,#c43d76);display:grid;place-items:center;box-shadow:0 8px 20px color-mix(in srgb,var(--cg-deep,#c43d76) 30%,transparent)}
+.onb-logo img{width:30px;height:30px;object-fit:contain}
+.onb-copy h2{margin:18px 0 10px;font-size:clamp(26px,7.4vw,31px);line-height:1.12;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.onb-copy p{margin:0;font-size:15.5px;line-height:1.5;color:#57535f;text-wrap:pretty}
+.onb-how{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px}
+.onb-how small{font-size:12.5px;font-weight:700;color:#57535f}
+.onb-how>span{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;
+ background:color-mix(in srgb,var(--cg-deep,#c43d76) 10%,#fff);color:var(--cg-on-tint,#a1305f);font-size:12.5px}
+.onb-how>span>span{display:inline-flex;align-items:center;gap:4px}
+.onb-how i{font-style:normal;opacity:.6}
+.onb-photo{position:relative;flex:1;min-height:150px;margin-top:-6px}
+.onb-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 26%);mask-image:linear-gradient(180deg,transparent 0,#000 26%)}
+.onb-slide.active .onb-photo img{animation:onb-zoom 8s ease-out both}
+.onb-slide.active .onb-copy>*{animation:onb-rise .6s cubic-bezier(.22,.8,.2,1) both}
+.onb-slide.active .onb-copy>:nth-child(2){animation-delay:.06s}
+.onb-slide.active .onb-copy>:nth-child(3){animation-delay:.12s}
+.onb-slide.active .onb-copy>:nth-child(4){animation-delay:.18s}
+
+/* the small card floating on each photo */
+.onb-chip-wrap{position:absolute;left:20px;right:20px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 92px);display:flex}
+.onb-chip{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;font-size:14px;font-weight:700;color:#1d1b22;
+ background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(10,8,20,.22)}
+.onb-slide.active .onb-chip{animation:onb-chip .7s .35s cubic-bezier(.22,.8,.2,1) both}
+.onb-chip svg{color:var(--cg-deep,#c43d76)}
+.onb-langs i{font-style:normal;font-size:12px;padding:3px 7px;border-radius:8px;background:color-mix(in srgb,var(--cg-deep,#c43d76) 10%,#fff);color:var(--cg-on-tint,#a1305f)}
+.onb-langs b{font-size:12px;color:#57535f}
+.onb-booking{gap:14px}
+.onb-booking>span{display:grid;gap:2px}
+.onb-booking small{font-size:12px;font-weight:700;color:#a0640a}
+.onb-booking em{font-style:normal;padding:8px 14px;border-radius:999px;background:var(--cg-deep,#c43d76);color:#fff;font-size:13px}
+.onb-offer b{font-size:20px;color:var(--cg-deep,#c43d76)}
+.onb-offer span{display:inline-flex;align-items:center;gap:4px;color:#d38b00}
+
+/* bottom: dots and Next, over the photo */
+.onb-bottom{position:absolute;inset:auto 0 0;z-index:3;display:grid;gap:16px;justify-items:center;padding:0 20px max(20px,env(safe-area-inset-bottom))}
+.onb-dots{display:flex;gap:7px}
+.onb-dots button{width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(0,0,0,.08);cursor:pointer;transition:width .35s cubic-bezier(.22,.8,.2,1),background .35s}
+.onb-dots button.active{width:26px;background:#fff}
+.onb-next{width:100%;height:56px;border:0;border-radius:999px;background:var(--cg-deep,#c43d76);color:#fff;font-family:inherit;font-weight:800;font-size:16.5px;line-height:1;cursor:pointer;
+ box-shadow:0 12px 28px color-mix(in srgb,var(--cg-deep,#c43d76) 38%,transparent);transition:transform .15s,filter .15s}
+.onb-next:active{transform:scale(.98)}
+.onb-next:hover{filter:brightness(1.06)}
+.onb-next:focus-visible,.onb-later:focus-visible,.onb-back:focus-visible,.onb-lang:focus-visible,.onb-dots button:focus-visible,
+.onb-primary:focus-visible,.onb-secondary:focus-visible,.onb-guest:focus-visible{outline:3px solid color-mix(in srgb,var(--cg-deep,#c43d76) 55%,#fff);outline-offset:3px}
+
+/* last screen for visitors without an account: sign up, sign in, or look around */
+.onb-final{background:#0f0d18;color:#fff}
+.onb-final-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.onb-final::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,10,20,.35) 0%,rgba(12,10,20,.15) 30%,rgba(12,10,20,.78) 62%,rgba(12,10,20,.94) 100%)}
+.onb-final.active .onb-final-photo{animation:onb-zoom 10s ease-out both}
+.onb-final-body{position:relative;z-index:1;margin-top:auto;display:grid;gap:12px;padding:0 24px max(22px,env(safe-area-inset-bottom));text-align:center}
+.onb-final-brand{display:grid;justify-items:center;gap:10px;margin-bottom:6px}
+.onb-logo.big{width:78px;height:78px;border-radius:22px}
+.onb-logo.big img{width:52px;height:52px}
+.onb-wordmark{font-family:CityGuideScript,cursive;font-size:44px;line-height:1;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.4)}
+.onb-final h2{margin:0;font-size:clamp(25px,7vw,30px);line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.onb-final p{margin:0 auto;max-width:330px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.82)}
+.onb-final-actions{display:grid;gap:12px;margin-top:10px}
+.onb-primary,.onb-secondary{display:grid;place-items:center;height:54px;border-radius:999px;font-family:inherit;font-weight:800;font-size:16px;line-height:1;text-decoration:none;cursor:pointer}
+.onb-primary{background:var(--cg-deep,#c43d76);color:#fff;box-shadow:0 12px 28px color-mix(in srgb,var(--cg-deep,#c43d76) 45%,transparent)}
+.onb-secondary{background:#fff;color:#1d1b22}
+.onb-divider{display:flex;align-items:center;gap:12px;font-size:13px;color:rgba(255,255,255,.75)}
+.onb-divider::before,.onb-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.28)}
+.onb-guest{border:0;background:none;color:#fff;font-family:inherit;font-weight:700;font-size:15px;line-height:1;padding:10px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.45)}
+.onb-final.active .onb-final-body>*{animation:onb-rise .6s cubic-bezier(.22,.8,.2,1) both}
+.onb-final.active .onb-final-body>:nth-child(2){animation-delay:.06s}
+.onb-final.active .onb-final-body>:nth-child(3){animation-delay:.12s}
+.onb-final.active .onb-final-body>:nth-child(4){animation-delay:.18s}
+
+/* dark mode: the light slides follow the app */
+html[data-mode=dark] .onb-card:not(.on-final){background:#17151d;color:#f3f1f6}
+html[data-mode=dark] .onb-copy p,html[data-mode=dark] .onb-how small{color:#b9b4c2}
+html[data-mode=dark] .onb-lang{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+html[data-mode=dark] .onb-how>span{background:color-mix(in srgb,var(--cg-deep,#c43d76) 26%,#17151d);color:#f6d9e6}
+html[data-mode=dark] .onb-back:hover{background:rgba(255,255,255,.08)}
+
+@keyframes onb-fade{from{opacity:0}}
+@keyframes onb-pop{from{opacity:0;transform:translateY(18px) scale(.97)}}
+@keyframes onb-rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes onb-zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes onb-chip{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){
+ .onb,.onb-card,.onb-track,.onb-slide *,.onb-final *{animation:none!important;transition:none!important}
+}
