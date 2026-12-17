@@ -68,8 +68,14 @@ pmtiles extract "$source_url" "$OUT/$istanbul" --bbox="$ISTANBUL_BBOX" \
 [ "$mode" = dry ] && exit 0
 
 ls -l "$OUT/$turkey" "$OUT/$istanbul"
-pmtiles verify "$OUT/$turkey"
-pmtiles verify "$OUT/$istanbul"
+# An extract that starts above zoom 0 keeps the world's centre zoom (0), which verify rejects:
+# move the centre zoom into the archive's own zoom range.
+for file in "$OUT/$turkey" "$OUT/$istanbul"; do
+  pmtiles show "$file" --header-json \
+    | jq '.center[2] = ([([.center[2], .minzoom] | max), .maxzoom] | min)' > "$OUT/header.json"
+  pmtiles edit "$file" --header-json "$OUT/header.json"
+  pmtiles verify "$file"
+done
 
 jq -n --arg build "$build" --arg schema "$schema" --arg turkey "$turkey" --arg istanbul "$istanbul" \
   --argjson minzoom "$DETAIL_MINZOOM" --argjson maxzoom "$DETAIL_MAXZOOM" \
