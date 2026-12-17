@@ -5,7 +5,7 @@ The traveler interface follows the HOME PAGE overview supplied on 22 October 202
 ## Assets
 
 - `public/images/city-guide-reference.jpg` is the unmodified overview supplied by the project owner. `components/reference-art.tsx` displays its individual category photographs and cloud background through SVG viewports.
-- Twenty-four drawings in `public/category-icons/` were converted from the supplied reference screenshots into SVG paths. The remaining twenty SVG drawings cover the categories listed in the overview whose drawings were not visible in the screenshots.
+- `public/category-icons/` holds one soft-3D icon per subcategory (`{id}.webp`, 192 px, transparent). They were generated from one style reference (the canoe) with a fixed palette: hot pink #E0457B, magenta #B0257A, sunset orange #FF8A3D, turquoise #2EC4C6, cream #FFE9D6, cobalt #2C3E9E; warm key light from the upper left, pink rim light on the right, no base, plain grey background removed afterwards. Chips show them at 34 px; in dark mode they get a glow in the theme colour.
 - Navigation and weather illustrations are SVG components. Each instance uses its own gradient identifiers.
 - `public/fonts/Italianno-Regular.ttf` is the Italianno typeface from the Google Fonts repository. Its SIL Open Font License is included alongside the font.
 
