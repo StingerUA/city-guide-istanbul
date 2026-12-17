@@ -196,8 +196,10 @@
 .venue-map-pin.active{background:#65254c;box-shadow:0 2px 12px #46213985;z-index:4}
 .venue-map-zoom{position:absolute;top:10px;right:10px;z-index:5;display:grid;gap:4px}
 .venue-map-zoom button{width:34px;height:34px;border-radius:8px;background:white;color:#674057;font-size:23px;box-shadow:0 1px 6px #0002}
-.venue-map-attribution{position:absolute;bottom:0;right:0;padding:2px 6px;color:#353535;background:#ffffffd9;font-size:9px;z-index:5}
-.venue-map-attribution a{text-decoration:underline}
+.venue-map-attribution{position:absolute;bottom:4px;right:4px;z-index:5;display:flex;align-items:center;gap:5px;padding:2px;border-radius:999px;color:#353535;background:#ffffffd9;font-size:10px;line-height:1}
+.venue-map-attribution.is-open{padding-left:8px}
+.venue-map-attribution a{text-decoration:underline;white-space:nowrap;color:inherit}
+.venue-map-credit{display:grid;place-items:center;width:18px;height:18px;min-width:0;min-height:0;margin:0;padding:0;border:1.5px solid currentColor;border-radius:50%;background:transparent;color:inherit;font:italic 700 11px/1 Georgia,'Times New Roman',serif;box-shadow:none;cursor:pointer}
 .venue-map-canvas{isolation:isolate}
 .venue-map-canvas>.venue-map-gl{position:absolute;inset:0}
 .venue-map-canvas .maplibregl-canvas-container.maplibregl-interactive{cursor:grab}

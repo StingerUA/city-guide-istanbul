@@ -49,5 +49,8 @@ Workflow **Build own map tiles** (`.github/workflows/map-tiles.yml`) запус�
 
 ## Лицензии
 
-- Данные: © OpenStreetMap contributors, ODbL — подпись стоит в углу каждой карты.
+- Данные: © OpenStreetMap contributors, ODbL. В углу карты при открытии видна подпись «© OpenStreetMap»
+  (ссылка на openstreetmap.org/copyright); через 5 секунд или при первом движении/клике она сворачивается
+  в значок ⓘ, по нажатию раскрывается снова. Так разрешают правила OSMF (Attribution Guideline, 2021).
+  Совсем убирать подпись нельзя — это условие лицензии ODbL. Упоминание Protomaps необязательно.
 - Сборка тайлов и иконки: Protomaps (BSD-3), шрифты Noto Sans (SIL OFL, `public/map/fonts/OFL.txt`).

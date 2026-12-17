@@ -44,9 +44,9 @@ function currentMode():MapMode{
  return typeof document!=='undefined'&&document.documentElement.dataset.mode==='dark'?'dark':'light';
 }
 function words(lang:Lang){
- if(lang==='tr')return {pick:'Haritadan konum seç',view:'İşletme konumları',help:'Haritaya dokunun, sürükleyin veya + / − ile yakınlaştırın.',failed:'Harita bu cihazda açılamadı.',unavailable:'Harita şu anda yüklenemedi.'};
- if(lang==='ru')return {pick:'Выберите место на карте',view:'Точки заведения',help:'Нажмите на карту, перемещайте её или используйте + / − для масштаба.',failed:'Карта не открылась на этом устройстве.',unavailable:'Карта сейчас недоступна.'};
- return {pick:'Select a location on the map',view:'Venue locations',help:'Click the map to select a point. Drag or use + / − to zoom.',failed:'The map could not be opened on this device.',unavailable:'The map is unavailable right now.'};
+ if(lang==='tr')return {pick:'Haritadan konum seç',view:'İşletme konumları',help:'Haritaya dokunun, sürükleyin veya + / − ile yakınlaştırın.',failed:'Harita bu cihazda açılamadı.',unavailable:'Harita şu anda yüklenemedi.',credit:'Harita verileri'};
+ if(lang==='ru')return {pick:'Выберите место на карте',view:'Точки заведения',help:'Нажмите на карту, перемещайте её или используйте + / − для масштаба.',failed:'Карта не открылась на этом устройстве.',unavailable:'Карта сейчас недоступна.',credit:'Данные карты'};
+ return {pick:'Select a location on the map',view:'Venue locations',help:'Click the map to select a point. Drag or use + / − to zoom.',failed:'The map could not be opened on this device.',unavailable:'The map is unavailable right now.',credit:'Map data'};
 }
 
 export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,lang='tr',wheelZoom=false}:GeoMapProps){
@@ -57,6 +57,9 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
  const latest=useRef({points,onPick,onSelect,lang});
  const [created,setCreated]=useState(false);
  const [failed,setFailed]=useState(false);
+ // "© OpenStreetMap" is shown when the map opens and folds into an (i) button after five seconds
+ // or the first pan/zoom/click — the collapsing the OSMF attribution guideline allows.
+ const [creditOpen,setCreditOpen]=useState(true);
  const [mode,setMode]=useState<MapMode>('light');
  const [tiles,setTiles]=useState<MapManifest|null>(null);
  const editable=!!onPick;
@@ -105,7 +108,11 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
      }
      instance.touchZoomRotate.disableRotation();
      instance.keyboard.disableRotation();
+     const foldCredit=()=>setCreditOpen(false);
+     instance.on('dragstart',foldCredit);
+     instance.on('zoomstart',event=>{if(event.originalEvent)foldCredit()});
      instance.on('click',event=>{
+       foldCredit();
        const target=event.originalEvent.target as HTMLElement|null;
        if(target?.closest('.maplibregl-marker'))return;
        latest.current.onPick?.({lat:event.lngLat.lat,lng:event.lngLat.lng});
@@ -127,6 +134,12 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
  // The map is created once; later prop changes are applied by the effects below.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[]);
+
+ useEffect(()=>{
+   if(!created)return;
+   const timer=window.setTimeout(()=>setCreditOpen(false),5000);
+   return ()=>window.clearTimeout(timer);
+ },[created]);
 
  // Light/dark flavour and label language.
  useEffect(()=>{
@@ -196,10 +209,14 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
      {failed?<p className="venue-map-failed">{text.failed}</p>
        :created&&!tiles&&<p className="venue-map-failed">{text.unavailable}</p>}
      <div className="venue-map-zoom">
-       <button type="button" title="Zoom in" aria-label="Zoom in" onClick={()=>map.current?.zoomIn()}>+</button>
-       <button type="button" title="Zoom out" aria-label="Zoom out" onClick={()=>map.current?.zoomOut()}>−</button>
+       <button type="button" title="Zoom in" aria-label="Zoom in" onClick={()=>{setCreditOpen(false);map.current?.zoomIn()}}>+</button>
+       <button type="button" title="Zoom out" aria-label="Zoom out" onClick={()=>{setCreditOpen(false);map.current?.zoomOut()}}>−</button>
      </div>
-     <span className="venue-map-attribution"><a href="https://protomaps.com" target="_blank" rel="noreferrer">Protomaps</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></span>
+     <div className={'venue-map-attribution'+(creditOpen?' is-open':'')}>
+       {creditOpen&&<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a>}
+       <button type="button" className="venue-map-credit" title={text.credit} aria-label={text.credit}
+         aria-expanded={creditOpen} onClick={()=>setCreditOpen(open=>!open)}>i</button>
+     </div>
    </div>
    {editable&&<p className="venue-map-help">{text.help}</p>}
  </div>;
