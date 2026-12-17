@@ -2,8 +2,6 @@
 
 import React,{useEffect,useRef,useState} from 'react';
 import 'maplibre-gl/dist/maplibre-gl.css';
-// The worker is emitted as a same-origin asset, so the strict CSP (worker-src 'self') holds.
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type {Map as MapLibreMap,Marker} from 'maplibre-gl';
 import type {VenueLocation,Lang} from '@/lib/model';
 import {ISTANBUL_CENTER,MAP_LAND,MAP_MAX_BOUNDS,parseManifest,type MapManifest,type MapMode} from '@/lib/map-config';
@@ -23,10 +21,15 @@ type Runtime={ml:typeof import('maplibre-gl');mapStyle:typeof import('@/lib/map-
 let runtime:Promise<Runtime>|null=null;
 let manifest:Promise<MapManifest|null>|null=null;
 
-// MapLibre (~1 MB) loads only when a map is first shown.
+// MapLibre (~1 MB) loads in the browser only, when a map is first shown. The server build drops
+// these imports (import.meta.env.SSR), so the Worker bundle carries no MapLibre code and no
+// worker file. The worker is a same-origin asset, so the strict CSP (worker-src 'self') holds.
 function loadRuntime(){
- runtime??=Promise.all([import('maplibre-gl'),import('pmtiles'),import('@/lib/map-style')]).then(([ml,pmtiles,style])=>{
-   ml.setWorkerUrl(new URL(workerUrl,location.href).href);
+ runtime??=import.meta.env.SSR?Promise.reject(new Error('Maps run in the browser only')):Promise.all([
+   import('maplibre-gl'),import('pmtiles'),import('@/lib/map-style'),
+   import('maplibre-gl/dist/maplibre-gl-worker.mjs?url')
+ ]).then(([ml,pmtiles,style,worker])=>{
+   ml.setWorkerUrl(new URL(worker.default,location.href).href);
    ml.addProtocol('pmtiles',new pmtiles.Protocol().tile);
    return {ml,mapStyle:style.mapStyle};
  }).catch(error=>{runtime=null;throw error});
@@ -41,9 +44,9 @@ function currentMode():MapMode{
  return typeof document!=='undefined'&&document.documentElement.dataset.mode==='dark'?'dark':'light';
 }
 function words(lang:Lang){
- if(lang==='tr')return {pick:'Haritadan konum seç',view:'İşletme konumları',help:'Haritaya dokunun, sürükleyin veya + / − ile yakınlaştırın.',failed:'Harita bu cihazda açılamadı.'};
- if(lang==='ru')return {pick:'Выберите место на карте',view:'Точки заведения',help:'Нажмите на карту, перемещайте её или используйте + / − для масштаба.',failed:'Карта не открылась на этом устройстве.'};
- return {pick:'Select a location on the map',view:'Venue locations',help:'Click the map to select a point. Drag or use + / − to zoom.',failed:'The map could not be opened on this device.'};
+ if(lang==='tr')return {pick:'Haritadan konum seç',view:'İşletme konumları',help:'Haritaya dokunun, sürükleyin veya + / − ile yakınlaştırın.',failed:'Harita bu cihazda açılamadı.',unavailable:'Harita şu anda yüklenemedi.'};
+ if(lang==='ru')return {pick:'Выберите место на карте',view:'Точки заведения',help:'Нажмите на карту, перемещайте её или используйте + / − для масштаба.',failed:'Карта не открылась на этом устройстве.',unavailable:'Карта сейчас недоступна.'};
+ return {pick:'Select a location on the map',view:'Venue locations',help:'Click the map to select a point. Drag or use + / − to zoom.',failed:'The map could not be opened on this device.',unavailable:'The map is unavailable right now.'};
 }
 
 export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,lang='tr',wheelZoom=false}:GeoMapProps){
@@ -190,7 +193,8 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
      style={{height,background:MAP_LAND[mode]}} role="group"
      aria-label={editable?text.pick:text.view}>
      <div ref={ref} className="venue-map-gl"/>
-     {failed&&<p className="venue-map-failed">{text.failed}</p>}
+     {failed?<p className="venue-map-failed">{text.failed}</p>
+       :created&&!tiles&&<p className="venue-map-failed">{text.unavailable}</p>}
      <div className="venue-map-zoom">
        <button type="button" title="Zoom in" aria-label="Zoom in" onClick={()=>map.current?.zoomIn()}>+</button>
        <button type="button" title="Zoom out" aria-label="Zoom out" onClick={()=>map.current?.zoomOut()}>−</button>

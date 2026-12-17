@@ -28,6 +28,12 @@ jobs:
       - run: pnpm exec tsc --noEmit
       - run: pnpm run build
       - run: pnpm test:security
+      # Packs the Worker exactly as the deploy does (modules, source maps) without uploading,
+      # so a bundle that Cloudflare would reject fails here instead of on main.
+      - name: Dry-run the Worker deploy
+        run: pnpm exec wrangler deploy --config dist/server/wrangler.json --dry-run --outdir "$RUNNER_TEMP/worker-dry-run"
+        env:
+          WRANGLER_SEND_METRICS: 'false'
 
       - name: Smoke-test standalone Worker sign-in route
         shell: bash
