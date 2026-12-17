@@ -202,7 +202,7 @@
 .venue-map-canvas>.venue-map-gl{position:absolute;inset:0}
 .venue-map-canvas .maplibregl-canvas-container.maplibregl-interactive{cursor:grab}
 .venue-map-canvas.is-editable .maplibregl-canvas-container.maplibregl-interactive{cursor:crosshair}
-.venue-map-failed{position:absolute;inset:0;z-index:5;display:grid;place-items:center;margin:0;padding:16px;text-align:center;font-size:13px;color:#674057}
+.venue-map-failed{position:absolute;inset:0;z-index:5;pointer-events:none;display:grid;place-items:center;margin:0;padding:16px;text-align:center;font-size:13px;color:#674057}
 html[data-mode=dark] .venue-map-zoom button{background:#2b2b30;color:#f3e9ef}
 html[data-mode=dark] .venue-map-attribution{background:#1f1f1fd9;color:#e6e6e6}
 html[data-mode=dark] .venue-map-failed{color:#e6e6e6}
