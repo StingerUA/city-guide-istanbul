@@ -1,0 +1,47 @@
+name: Build own map tiles
+# Builds City Guide's own map from the free Protomaps OpenStreetMap build (scripts/map-tiles.sh):
+# all of Türkiye up to zoom 10 and İstanbul up to zoom 15, uploaded to the city-guide-media R2 bucket
+# under map/ and served by worker.ts. Runs by hand, on the 2nd of every month, and on pushes to
+# map/** branches that change the script. It never deploys the Worker or touches main.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only estimate the download, upload nothing'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '23 2 2 * *'
+  push:
+    branches: ['map/**']
+    paths: ['scripts/map-tiles.sh', '.github/workflows/map-tiles.yml']
+permissions:
+  contents: read
+concurrency:
+  group: map-tiles
+  cancel-in-progress: false
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install pmtiles CLI
+        run: |
+          curl -fsSL -o /tmp/pmtiles.tar.gz \
+            https://github.com/protomaps/go-pmtiles/releases/download/v1.28.0/go-pmtiles_1.28.0_Linux_x86_64.tar.gz
+          echo '35c33b3881fabf2669f85455bd38e8102d76acd58802d7f310164e2bab1a5e23  /tmp/pmtiles.tar.gz' | sha256sum -c -
+          sudo tar -xzf /tmp/pmtiles.tar.gz -C /usr/local/bin pmtiles
+          pmtiles version
+      - name: Build and upload the map
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Optional: only needed if an archive grows past wrangler's 300 MiB upload limit.
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: bash scripts/map-tiles.sh $DRY_RUN

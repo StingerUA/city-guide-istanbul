@@ -198,6 +198,14 @@
 .venue-map-zoom button{width:34px;height:34px;border-radius:8px;background:white;color:#674057;font-size:23px;box-shadow:0 1px 6px #0002}
 .venue-map-attribution{position:absolute;bottom:0;right:0;padding:2px 6px;color:#353535;background:#ffffffd9;font-size:9px;z-index:5}
 .venue-map-attribution a{text-decoration:underline}
+.venue-map-canvas{isolation:isolate}
+.venue-map-canvas>.venue-map-gl{position:absolute;inset:0}
+.venue-map-canvas .maplibregl-canvas-container.maplibregl-interactive{cursor:grab}
+.venue-map-canvas.is-editable .maplibregl-canvas-container.maplibregl-interactive{cursor:crosshair}
+.venue-map-failed{position:absolute;inset:0;z-index:5;display:grid;place-items:center;margin:0;padding:16px;text-align:center;font-size:13px;color:#674057}
+html[data-mode=dark] .venue-map-zoom button{background:#2b2b30;color:#f3e9ef}
+html[data-mode=dark] .venue-map-attribution{background:#1f1f1fd9;color:#e6e6e6}
+html[data-mode=dark] .venue-map-failed{color:#e6e6e6}
 .venue-cover-button{position:absolute;left:4px;top:4px;display:grid;place-items:center;background:#fffefa;border-radius:7px;padding:3px 6px;font-size:15px;color:#b52c6a}
 .venue-cover-button[aria-pressed=true]{background:#c03c77;color:#fff}
 .venue-gallery-view{width:100%}

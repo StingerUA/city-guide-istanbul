@@ -38,7 +38,7 @@ export const policy: Record<LegalLang, PolicyCopy> = {
         'Supabase — database, authentication and storage of uploaded photos.',
         'Cloudflare — hosting and delivery of the app.',
         'Google — only if you choose “Sign in with Google”.',
-        'OpenStreetMap — map tiles are loaded directly from OpenStreetMap servers when you open a map, so they receive your IP address and the map area you view.',
+        'Maps — City Guide draws its own map from OpenStreetMap data (© OpenStreetMap contributors, ODbL) and serves it from our Cloudflare hosting; no third-party map service receives your IP address or the map area you view.',
         'MET Norway (weather) and open.er-api.com (exchange rates) — requested by our server using approximate city coordinates or no user data at all; they do not receive your account data.',
       ] },
       { h: '6. Retention and deletion', p: [
@@ -82,7 +82,7 @@ export const policy: Record<LegalLang, PolicyCopy> = {
         'Supabase — база данных, аутентификация и хранение загруженных фотографий.',
         'Cloudflare — хостинг и доставка приложения.',
         'Google — только если вы выбираете «Войти через Google».',
-        'OpenStreetMap — при открытии карты фрагменты карты загружаются напрямую с серверов OpenStreetMap, поэтому они получают ваш IP-адрес и просматриваемую область карты.',
+        'Карты — City Guide показывает собственную карту на основе данных OpenStreetMap (© участники OpenStreetMap, ODbL) и отдаёт её со своего хостинга Cloudflare; сторонние картографические сервисы не получают ваш IP-адрес и просматриваемую область карты.',
         'MET Norway (погода) и open.er-api.com (курсы валют) — запросы делает наш сервер с приблизительными координатами города или без данных пользователя; данные вашего аккаунта они не получают.',
       ] },
       { h: '6. Хранение и удаление', p: [
@@ -126,7 +126,7 @@ export const policy: Record<LegalLang, PolicyCopy> = {
         'Supabase — veritabanı, kimlik doğrulama ve yüklenen fotoğrafların depolanması.',
         'Cloudflare — uygulamanın barındırılması ve sunumu.',
         'Google — yalnızca “Google ile giriş yap” seçeneğini kullanırsanız.',
-        'OpenStreetMap — harita açtığınızda harita parçaları doğrudan OpenStreetMap sunucularından yüklenir; bu nedenle IP adresinizi ve görüntülediğiniz harita alanını alırlar.',
+        'Haritalar — City Guide, OpenStreetMap verilerinden (© OpenStreetMap katkıcıları, ODbL) kendi haritasını oluşturur ve kendi Cloudflare barındırmasından sunar; üçüncü taraf harita hizmetleri IP adresinizi ve görüntülediğiniz harita alanını almaz.',
         'MET Norway (hava durumu) ve open.er-api.com (döviz kurları) — sunucumuz tarafından yaklaşık şehir koordinatlarıyla veya hiç kullanıcı verisi olmadan istenir; hesap verilerinizi almazlar.',
       ] },
       { h: '6. Saklama ve silme', p: [
