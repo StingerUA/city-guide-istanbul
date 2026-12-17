@@ -22,6 +22,9 @@ export default {
    if(decision)return withSecurity(new Response(null,{status:302,headers:{Location:decision.redirect}}),undefined,site);
    // Short Wikimedia Commons clips live in the city-guide-media R2 bucket (see scripts/wikimedia-gallery.py).
    if(url.pathname.startsWith('/media/'))return withSecurity(await serveMedia(request,url,env),undefined,site);
+   // Our own map tiles (Türkiye overview + detailed İstanbul) live in the same bucket under map/
+   // (see scripts/map-tiles.sh). Fonts and sprites under /map/ are static assets and never reach here.
+   if(url.pathname.startsWith('/map/'))return withSecurity(await serveMap(request,url,env),undefined,site);
    // Never trust user-supplied proxy identity or revalidation headers.
    if(url.pathname.startsWith('/api/')){
     const mutation=!['GET','HEAD','OPTIONS'].includes(request.method);
@@ -62,16 +65,36 @@ export default {
 const MEDIA_KEY=/^videos\/[a-z0-9-]{1,80}\.(mp4|webp)$/;
 
 async function serveMedia(request:Request,url:URL,env:CloudflareEnv):Promise<Response>{
- if(request.method!=='GET'&&request.method!=='HEAD')return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
  const key=url.pathname.slice('/media/'.length);
- if(!MEDIA_KEY.test(key)||!env.MEDIA)return new Response('Not found',{status:404});
+ if(!MEDIA_KEY.test(key))return methodGuard(request)||new Response('Not found',{status:404});
+ return serveObject(request,env,key,'public, max-age=31536000, immutable');
+}
+
+// Tile archives are dated and never change once uploaded; the manifest names the current pair.
+const MAP_TILES=/^map\/[a-z]{3,20}-\d{8}\.pmtiles$/;
+
+async function serveMap(request:Request,url:URL,env:CloudflareEnv):Promise<Response>{
+ const key=url.pathname.slice(1);
+ if(key==='map/manifest.json')return serveObject(request,env,key,'public, max-age=300');
+ if(MAP_TILES.test(key))return serveObject(request,env,key,'public, max-age=31536000, immutable');
+ return methodGuard(request)||new Response('Not found',{status:404});
+}
+
+function methodGuard(request:Request){
+ return request.method==='GET'||request.method==='HEAD'?null:new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
+}
+
+async function serveObject(request:Request,env:CloudflareEnv,key:string,cacheControl:string):Promise<Response>{
+ const refused=methodGuard(request);
+ if(refused)return refused;
+ if(!env.MEDIA)return new Response('Not found',{status:404});
  const object=await env.MEDIA.get(key,{range:request.headers,onlyIf:request.headers});
  if(!object)return new Response('Not found',{status:404});
  const headers=new Headers();
  object.writeHttpMetadata(headers);
  headers.set('ETag',object.httpEtag);
  headers.set('Accept-Ranges','bytes');
- headers.set('Cache-Control','public, max-age=31536000, immutable');
+ headers.set('Cache-Control',cacheControl);
  headers.set('Cross-Origin-Resource-Policy','same-origin');
  if(!('body' in object))return new Response(null,{status:304,headers});
  const range=object.range as {offset?:number;length?:number}|undefined;

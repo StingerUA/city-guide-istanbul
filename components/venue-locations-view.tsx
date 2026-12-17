@@ -35,8 +35,8 @@ export function VenueLocationsView({venue,lang}: {venue:Venue;lang:Lang}){
       target="_blank" rel="noreferrer">{labels.directions} ↗</a>
  </div>;
 }
-export function VenueCatalogMap({venues,selected,onPlace}:{
- venues:Venue[];selected:Venue;onPlace:(venue:Venue)=>void
+export function VenueCatalogMap({venues,selected,onPlace,lang}:{
+ venues:Venue[];selected:Venue;onPlace:(venue:Venue)=>void;lang?:Lang
 }){
  const pins=venues.flatMap(venue=>venueLocations(venue).map(point=>({
    ...point,id:venue.id+'::'+point.id,label:venue.name+' · '+point.label
@@ -47,5 +47,5 @@ export function VenueCatalogMap({venues,selected,onPlace}:{
    onSelect={id=>{
      const venue=venues.find(v=>id.startsWith(v.id+'::'));
      if(venue)onPlace(venue);
-   }} height={510}/>;
+   }} height={510} lang={lang} wheelZoom/>;
 }

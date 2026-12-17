@@ -111,6 +111,11 @@ try{
  for(const act of ['userRole','venueStatus','feedbackStatus'])await check('tourist cannot execute '+act,async()=>assert.equal((await action(act,{})).status,403));
  await check('tourist cannot cancel another booking',async()=>assert.equal((await action('bookingStatus',{id:bookingId,status:'cancelled'})).status,403));
  await check('profile cannot change email or role',async()=>{const r=await action('profile',{name:'New name',phone:'',language:'tr',homeAddress:'',role:'admin',email:'nncdecdgc@gmail.com'});assert.equal(r.status,200);const d=await r.json();assert.equal(d.state.user.role,'tourist');assert.equal(d.state.user.email,'tourist@example.invalid')});
+ await check('map route serves only the manifest and dated tile archives',async()=>{
+  for(const path of ['/map/','/map/secret.json','/map/manifest.json.bak','/map/../wrangler.json','/map/turkey.pmtiles','/map/videos/x.mp4'])
+   assert.equal((await request(path)).status,404,path);
+ });
+ await check('map route is read-only',()=>status('/map/manifest.json',undefined,{},405));
  await check('private media is denied',()=>status('/api/media/'+uploadId,'tourist',undefined,403));
  await check('invalid media UUID rejected',()=>status('/api/media/not-a-uuid','admin',undefined,404));
  await check('tourist upload denied',()=>status('/api/upload','tourist','',403,{headers:{'Content-Type':'multipart/form-data; boundary=x'}}));

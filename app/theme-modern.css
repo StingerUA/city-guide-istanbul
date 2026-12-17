@@ -139,7 +139,7 @@ html[data-mode=dark] .favorite,html[data-mode=dark] .image-badge{background:rgba
 html[data-mode=dark] .photo-fallback{background:var(--ui-soft);color:var(--ui-muted)}
 html[data-mode=dark] .avatar,html[data-mode=dark] .mini-avatar{background:var(--cg-tint);color:var(--cg-on-tint)}
 html[data-mode=dark] img.venue-map-pin,html[data-mode=dark] .venue-map-canvas img{filter:none}
-html[data-mode=dark] .venue-map-canvas,html[data-mode=dark] .map-frame iframe{filter:brightness(.82) contrast(1.05)}
+html[data-mode=dark] .map-frame iframe{filter:brightness(.82) contrast(1.05)}
 
 /* Partner application (signed-in visitor on the partner site) */
 .partner-apply{min-height:100svh;background:var(--ui-page,var(--ui-bg));color:var(--ui-ink)}
