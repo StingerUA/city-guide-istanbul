@@ -115,6 +115,12 @@ try{
   for(const path of ['/map/','/map/secret.json','/map/manifest.json.bak','/map/../wrangler.json','/map/turkey.pmtiles','/map/videos/x.mp4'])
    assert.equal((await request(path)).status,404,path);
  });
+ await check('map tile route accepts only dated archives and valid tile numbers',async()=>{
+  for(const path of ['/map/tiles/turkey/1/0/0.mvt','/map/tiles/istanbul-20261216/16/0/0.mvt','/map/tiles/istanbul-20261216/2/4/0.mvt',
+   '/map/tiles/istanbul-20261216/2/0/0.png','/map/tiles/../manifest.json','/map/tiles/istanbul-20261216/a/0/0.mvt'])
+   assert.equal((await request(path)).status,404,path);
+ });
+ await check('map tile route is read-only',()=>status('/map/tiles/istanbul-20261216/1/0/0.mvt',undefined,{},405));
  await check('map route is read-only',()=>status('/map/manifest.json',undefined,{},405));
  await check('private media is denied',()=>status('/api/media/'+uploadId,'tourist',undefined,403));
  await check('invalid media UUID rejected',()=>status('/api/media/not-a-uuid','admin',undefined,404));
