@@ -7,7 +7,7 @@ import type {Category,Venue} from './model';
  * makes favourites work and lets admins add photos, coordinates, phone and website later.
  * Rows are inserted with "ignore duplicates", so staff edits are never overwritten.
  */
-export const GUIDE_SEED_KEY='guide_seed_v2'; // v2: hippodrome and beaches (insert-ignore: older rows untouched)
+export const GUIDE_SEED_KEY='guide_seed_v3'; // v3: consulates, hamams, sauna (v2: hippodrome and beaches) (insert-ignore: older rows untouched)
 
 type Row={id:string;owner_id:string;status:'published';city:string;category:Category;is_demo:false;version:number;payload:Venue;updated_at:string};
 const stamp='2026-12-13T00:00:00.000Z';

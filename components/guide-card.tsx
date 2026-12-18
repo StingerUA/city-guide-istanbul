@@ -83,7 +83,7 @@ export function GuideSheet({v,lang,t,onClose,favorite}:{v:Venue;lang:Lang;t:Tran
       {chip&&<span className={'worship-chip '+(chip.cls==='free'?'status':'')}><DoorOpen size={14} aria-hidden="true"/>{chip.text}</span>}
       {info.phone&&<a className="worship-chip phone" href={'tel:'+info.phone}><Phone size={14} aria-hidden="true"/>{phoneLabel(info.phone)}</a>}
      </div>}
-     {v.category==='emergency'&&v.id!=='g-acil-112'&&v.subcategory!=='info'&&<div className="worship-warning emergency" role="note"><TriangleAlert size={18} aria-hidden="true"/><p>{wt('emergency_note',lang)}</p></div>}
+     {v.category==='emergency'&&v.id!=='g-acil-112'&&v.subcategory!=='info'&&v.subcategory!=='consulate'&&<div className="worship-warning emergency" role="note"><TriangleAlert size={18} aria-hidden="true"/><p>{wt('emergency_note',lang)}</p></div>}
      <div className="worship-tip"><Lightbulb size={18} aria-hidden="true"/><div><b>{wt('tip',lang)}</b><p>{info.tip}</p></div></div>
      {v.category!=='emergency'&&<p className="subtle-note">{wt('check_note',lang)}</p>}
     </TabsContent>

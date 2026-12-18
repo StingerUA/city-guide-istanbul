@@ -26,18 +26,24 @@ const entries:Partial<Record<Category,Entry[]>> = {
  restaurant:[['fish','Fish','Balık','Рыба'],['steak','Steak','Et','Стейки'],['sushi','Sushi','Suşi','Суши'],['vegan','Vegan','Vegan','Веган'],['sweet','Sweet','Tatlı','Десерты'],['order','Order','Sipariş','Заказать']],
  fun:[['atv','ATV Safari','ATV Safari','Квадроциклы',['atv safari']],['horse-riding','Horse Riding','At binme','Верховая езда',['horseback riding','horse riding','equestrian','binicilik','at binişi','at turu','konnye progulki','конные прогулки','конная прогулка']],['canoe','Canoeing','Kano turu','Походы на каноэ',['canoe','canoe trip','canoeing','kayaking','kano','kanoe','каноэ','сплав на каноэ','поход на каноэ']],['kart','Go Kart','Go Kart','Картинг',['go kart','karting']],['theme-park','Theme Park','Tema parkı','Парк аттракционов'],['polygon','Polygon','Atış poligonu','Тир'],['pool','Pool','Havuz','Бассейн'],['paragliding','Paragliding','Yamaç paraşütü','Параплан'],['skiing','Skiing','Kayak','Лыжи'],['hippodrome','Hippodrome','Hipodrom','Ипподром',['racecourse','race course','horse racing','at yarışı','скачки']]],
  nightlife:[['night-club','Night Club','Gece kulübü','Ночной клуб'],['arabic-dance','Arabic Dance','Oryantal','Восточные танцы'],['striptease','Striptease','Striptiz','Стриптиз'],['karaoke','Karaoke','Karaoke','Караоке'],['live-music','Live Music','Canlı müzik','Живая музыка'],['rock','Rock','Rock','Рок']],
- rent:[['car','Car','Araba','Авто',['automatic','manual','sedan']],['lux-car','Lux Car','Lüks araba','Люкс авто',['luxury car']],['yacht','Yacht','Yat','Яхта'],['helicopter','Helicopter','Helikopter','Вертолёт'],['jet','VIP Jet','VIP jet','VIP самолёт']],
- beauty:[['coiffeur','Coiffeur','Kuaför','Парикмахер',['couffer','hair salon']],['beauty-center','Beauty Center','Güzellik merkezi','Салон красоты'],['makeup','Make Up','Makyaj','Макияж',['make up']],['all-in-one','All in One','Hepsi bir arada','Всё в одном']],
+ rent:[['car','Car','Araba','Авто',['automatic','manual','sedan']],['lux-car','VIP Car','VIP araba','Авто VIP-класса',['luxury car','lux car','vip car','lüks araba']],['yacht','Yacht','Yat','Яхта'],['helicopter','Helicopter','Helikopter','Вертолёт'],['jet','VIP Jet','VIP jet','VIP самолёт']],
+ beauty:[['beauty-center','Beauty Salons','Güzellik salonları','Салоны красоты',['beauty salon','beauty center','salon','güzellik merkezi','салон красоты']],['coiffeur','Coiffeur','Kuaför','Парикмахер',['couffer','hair salon']],['makeup','Make Up','Makyaj','Макияж',['make up']],['hamam','Turkish Bath','Hamam','Турецкая баня',['hammam','turkish bath','hamam','баня','хамам']],['sauna','Sauna','Sauna','Сауна',['spa','steam room','buhar odası']],['all-in-one','All in One','Hepsi bir arada','Всё в одном']],
  history:[['historic','Historical Areas','Tarihi yerler','Исторические места',['historical area','history']]],
  nature:[['nature','Natural Areas','Doğal alanlar','Природа',['natural area']],['beach','Beaches','Plajlar','Пляжи',['beach','plaj','sahil','koy','пляж']]],
  museum:[['museum','All Museums','Müzeler','Музеи',['all museum']]],
  pray:[['mosque','Mosque','Cami','Мечеть'],['church','Church','Kilise','Церковь'],['synagogue','Synagogue','Sinagog','Синагога']],
  clinic:[['surgery','Surgery','Cerrahi','Хирургия'],['hair-transplant','Hair Transplant','Saç ekimi','Пересадка волос',['hair transport']],['tooth','Tooth','Diş','Стоматология',['dental','dentist']]],
- emergency:[['hospital','Hospital','Hastane','Больница'],['pharmacy','Pharmacy','Eczane','Аптека'],['police','Police','Polis','Полиция'],['info','Tourist info','Turizm danışma','Турист. справка',['tourist information','danisma']]],
+ emergency:[['hospital','Hospital','Hastane','Больница'],['pharmacy','Pharmacy','Eczane','Аптека'],['police','Police','Polis','Полиция'],['consulate','Consulates','Konsolosluklar','Консульства',['consulate','consulate general','embassy','başkonsolosluk','konsolosluk','посольство']],['info','Tourist info','Turizm danışma','Турист. справка',['tourist information','danisma']]],
 };
+/** Kept in the data (places and admin can still use them) but not offered to travellers for now. */
+export const hiddenSubcategories=new Set<string>(['arabic-dance','striptease']);
+/** Icons that are not drawn yet use a similar one until public/category-icons/<id>.webp exists. */
+export const subcategoryIconFallback:Record<string,string>={consulate:'info',hamam:'beauty-center',sauna:'pool'};
 export const subcategories = Object.fromEntries(Object.entries(entries).map(([key,rows])=>[key,rows.map(([id,en,tr,ru,aliases=[]])=>({id,en,tr,ru,aliases}))])) as Record<string,Subcategory[]>;
 export function matchesSubcategory(value:string,subcategory:Subcategory){
  const normalize=(s:string)=>searchText(s).replace(/[^a-zа-я0-9]/g,'');
  const needle=normalize(value);
  return [subcategory.id,subcategory.en,subcategory.tr,subcategory.ru,...subcategory.aliases].some(v=>normalize(v)===needle);
 }
+
+export const visibleSubcategories=(category:string)=>(subcategories[category]||[]).filter(c=>!hiddenSubcategories.has(c.id));
