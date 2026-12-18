@@ -1,4 +1,5 @@
 import app from 'vinext/server/app-router-entry';
+import {PMTiles,type RangeResponse,type Source} from 'pmtiles';
 import {AppError} from './lib/errors';
 import {enforceLimit,sameOrigin,securityHeaders} from './lib/http-security';
 import {canonicalRedirect,routeForSite,siteForOrigin,siteOrigins} from './lib/sites';
@@ -73,7 +74,56 @@ async function serveMedia(request:Request,url:URL,env:CloudflareEnv):Promise<Res
 // Tile archives are dated and never change once uploaded; the manifest names the current pair.
 const MAP_TILES=/^map\/[a-z]{3,20}-\d{8}\.pmtiles$/;
 
+// One map tile per request: /map/tiles/<archive>/<z>/<x>/<y>.mvt. The Worker reads the archive's
+// directories from R2 itself (cached per isolate), so the browser makes one request per tile instead
+// of fetching the header and directories first — far fewer round trips on slow connections.
+const MAP_TILE_URL=/^\/map\/tiles\/([a-z]{3,20}-\d{8})\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.mvt$/;
+
+class R2Archive implements Source{
+ constructor(private bucket:R2Bucket,private key:string){}
+ getKey(){return this.key}
+ async getBytes(offset:number,length:number):Promise<RangeResponse>{
+  const object=await this.bucket.get(this.key,{range:{offset,length}});
+  if(!object||!('body' in object))throw new MapArchiveMissing(this.key);
+  return {data:await object.arrayBuffer(),etag:object.etag};
+ }
+}
+class MapArchiveMissing extends Error{}
+const archives=new Map<string,PMTiles>();
+
+async function serveMapTile(request:Request,env:CloudflareEnv,match:RegExpMatchArray):Promise<Response>{
+ const refused=methodGuard(request);
+ if(refused)return refused;
+ const [,name,zText,xText,yText]=match;
+ const z=Number(zText),x=Number(xText),y=Number(yText);
+ if(!env.MEDIA||z>15||x>=2**z||y>=2**z)return new Response('Not found',{status:404});
+ const key='map/'+name+'.pmtiles';
+ let archive=archives.get(key);
+ if(!archive){
+  if(archives.size>=8)archives.clear();
+  archive=new PMTiles(new R2Archive(env.MEDIA,key));
+  archives.set(key,archive);
+ }
+ const cache='public, max-age=31536000, immutable';
+ let tile:RangeResponse|undefined;
+ try{
+  tile=await archive.getZxy(z,x,y);
+ }catch(error){
+  archives.delete(key);
+  if(error instanceof MapArchiveMissing)return new Response('Not found',{status:404});
+  throw error;
+ }
+ // An empty tile (open sea, outside the area): MapLibre draws nothing and does not retry.
+ if(!tile)return new Response(null,{status:204,headers:{'Cache-Control':cache}});
+ // getZxy returns the tile already unpacked; the runtime gzips it again on the way out.
+ const headers=new Headers({'Content-Type':'application/vnd.mapbox-vector-tile','Cache-Control':cache,
+  'Content-Encoding':'gzip','Cross-Origin-Resource-Policy':'same-origin'});
+ return new Response(request.method==='HEAD'?null:tile.data,{headers});
+}
+
 async function serveMap(request:Request,url:URL,env:CloudflareEnv):Promise<Response>{
+ const tileMatch=url.pathname.match(MAP_TILE_URL);
+ if(tileMatch)return serveMapTile(request,env,tileMatch);
  const key=url.pathname.slice(1);
  if(key==='map/manifest.json')return serveObject(request,env,key,'public, max-age=300');
  if(MAP_TILES.test(key))return serveObject(request,env,key,'public, max-age=31536000, immutable');

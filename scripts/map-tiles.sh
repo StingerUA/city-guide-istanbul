@@ -78,10 +78,10 @@ for file in "$OUT/$turkey" "$OUT/$istanbul"; do
 done
 
 jq -n --arg build "$build" --arg schema "$schema" --arg turkey "$turkey" --arg istanbul "$istanbul" \
-  --argjson minzoom "$DETAIL_MINZOOM" --argjson maxzoom "$DETAIL_MAXZOOM" \
+  --argjson minzoom "$DETAIL_MINZOOM" --argjson maxzoom "$DETAIL_MAXZOOM" --argjson tmaxzoom "$TURKEY_MAXZOOM" \
   --arg tbox "$TURKEY_BBOX" --arg ibox "$ISTANBUL_BBOX" '{
     version: 1, build: $build, schema: $schema,
-    turkey: {file: $turkey, bbox: ($tbox | split(",") | map(tonumber))},
+    turkey: {file: $turkey, minzoom: 0, maxzoom: $tmaxzoom, bbox: ($tbox | split(",") | map(tonumber))},
     istanbul: {file: $istanbul, minzoom: $minzoom, maxzoom: $maxzoom, bbox: ($ibox | split(",") | map(tonumber))},
     attribution: "© OpenStreetMap contributors (ODbL), Protomaps"
   }' > "$OUT/manifest.json"

@@ -26,15 +26,43 @@ let manifest:Promise<MapManifest|null>|null=null;
 // worker file. The worker is a same-origin asset, so the strict CSP (worker-src 'self') holds.
 function loadRuntime(){
  runtime??=import.meta.env.SSR?Promise.reject(new Error('Maps run in the browser only')):Promise.all([
-   import('maplibre-gl'),import('pmtiles'),import('@/lib/map-style'),
+   import('maplibre-gl'),import('@/lib/map-style'),
    import('maplibre-gl/dist/maplibre-gl-worker.mjs?url')
- ]).then(([ml,pmtiles,style,worker])=>{
+ ]).then(([ml,style,worker])=>{
    ml.setWorkerUrl(new URL(worker.default,location.href).href);
-   ml.addProtocol('pmtiles',new pmtiles.Protocol().tile);
+   ml.addProtocol(style.MAP_TILE_SCHEME,fetchTile);
    return {ml,mapStyle:style.mapStyle};
  }).catch(error=>{runtime=null;throw error});
  return runtime;
 }
+class TileError extends Error{
+ constructor(message:string,readonly status?:number){super(message)}
+}
+// Map tiles with a timeout and a few retries: on a weak mobile connection a tile request can hang,
+// and MapLibre would wait for it forever and leave the map grey.
+async function fetchTile(params:{url:string},abort:AbortController):Promise<{data:ArrayBuffer;cacheControl?:string|null}>{
+ const url=location.protocol+'//'+params.url.replace(/^[a-z]+:\/\//,'');
+ for(let attempt=0;;attempt++){
+   const attemptAbort=new AbortController();
+   const stop=()=>attemptAbort.abort();
+   abort.signal.addEventListener('abort',stop,{once:true});
+   const timer=window.setTimeout(stop,8000+attempt*4000);
+   try{
+     const response=await fetch(url,{signal:attemptAbort.signal});
+     if(response.status===204)return {data:new ArrayBuffer(0)};
+     if(!response.ok)throw new TileError('Tile HTTP '+response.status,response.status);
+     return {data:await response.arrayBuffer(),cacheControl:response.headers.get('Cache-Control')};
+   }catch(error){
+     const missing=error instanceof TileError&&error.status!==undefined&&error.status<500&&error.status!==429;
+     if(abort.signal.aborted||missing||attempt>=3)throw error;
+     await new Promise(resolve=>window.setTimeout(resolve,700*(attempt+1)));
+   }finally{
+     window.clearTimeout(timer);
+     abort.signal.removeEventListener('abort',stop);
+   }
+ }
+}
+
 function loadManifest(){
  manifest??=fetch('/map/manifest.json').then(r=>r.ok?r.json():null).then(parseManifest).catch(()=>null)
    .then(value=>{if(!value)manifest=null;return value});
@@ -44,9 +72,9 @@ function currentMode():MapMode{
  return typeof document!=='undefined'&&document.documentElement.dataset.mode==='dark'?'dark':'light';
 }
 function words(lang:Lang){
- if(lang==='tr')return {pick:'Haritadan konum seç',view:'İşletme konumları',help:'Haritaya dokunun, sürükleyin veya + / − ile yakınlaştırın.',failed:'Harita bu cihazda açılamadı.',unavailable:'Harita şu anda yüklenemedi.',credit:'Harita verileri'};
- if(lang==='ru')return {pick:'Выберите место на карте',view:'Точки заведения',help:'Нажмите на карту, перемещайте её или используйте + / − для масштаба.',failed:'Карта не открылась на этом устройстве.',unavailable:'Карта сейчас недоступна.',credit:'Данные карты'};
- return {pick:'Select a location on the map',view:'Venue locations',help:'Click the map to select a point. Drag or use + / − to zoom.',failed:'The map could not be opened on this device.',unavailable:'The map is unavailable right now.',credit:'Map data'};
+ if(lang==='tr')return {pick:'Haritadan konum seç',view:'İşletme konumları',help:'Haritaya dokunun, sürükleyin veya + / − ile yakınlaştırın.',failed:'Harita bu cihazda açılamadı.',unavailable:'Harita şu anda yüklenemedi.',credit:'Harita verileri',loading:'Harita yükleniyor…'};
+ if(lang==='ru')return {pick:'Выберите место на карте',view:'Точки заведения',help:'Нажмите на карту, перемещайте её или используйте + / − для масштаба.',failed:'Карта не открылась на этом устройстве.',unavailable:'Карта сейчас недоступна.',credit:'Данные карты',loading:'Карта загружается…'};
+ return {pick:'Select a location on the map',view:'Venue locations',help:'Click the map to select a point. Drag or use + / − to zoom.',failed:'The map could not be opened on this device.',unavailable:'The map is unavailable right now.',credit:'Map data',loading:'Loading map…'};
 }
 
 export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,lang='tr',wheelZoom=false}:GeoMapProps){
@@ -60,6 +88,8 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
  // "© OpenStreetMap" is shown when the map opens and folds into an (i) button after five seconds
  // or the first pan/zoom/click — the collapsing the OSMF attribution guideline allows.
  const [creditOpen,setCreditOpen]=useState(true);
+ // Shown only when tiles take longer than a moment, so a slow connection does not look like a broken map.
+ const [loading,setLoading]=useState(false);
  const [mode,setMode]=useState<MapMode>('light');
  const [tiles,setTiles]=useState<MapManifest|null>(null);
  const editable=!!onPick;
@@ -111,6 +141,13 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
      const foldCredit=()=>setCreditOpen(false);
      instance.on('dragstart',foldCredit);
      instance.on('zoomstart',event=>{if(event.originalEvent)foldCredit()});
+     // "Loading" hint when tiles take longer than a moment (fetchTile retries the slow ones).
+     let hint:number|undefined;
+     instance.on('dataloading',event=>{
+       if(event.dataType==='source'&&hint===undefined)hint=window.setTimeout(()=>setLoading(true),700);
+     });
+     instance.on('idle',()=>{window.clearTimeout(hint);hint=undefined;setLoading(false)});
+     instance.on('remove',()=>window.clearTimeout(hint));
      instance.on('click',event=>{
        foldCredit();
        const target=event.originalEvent.target as HTMLElement|null;
@@ -208,6 +245,7 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
      <div ref={ref} className="venue-map-gl"/>
      {failed?<p className="venue-map-failed">{text.failed}</p>
        :created&&!tiles&&<p className="venue-map-failed">{text.unavailable}</p>}
+     {loading&&!failed&&tiles&&<p className="venue-map-loading" role="status"><span aria-hidden="true"/>{text.loading}</p>}
      <div className="venue-map-zoom">
        <button type="button" title="Zoom in" aria-label="Zoom in" onClick={()=>{setCreditOpen(false);map.current?.zoomIn()}}>+</button>
        <button type="button" title="Zoom out" aria-label="Zoom out" onClick={()=>{setCreditOpen(false);map.current?.zoomOut()}}>−</button>

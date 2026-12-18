@@ -1,7 +1,7 @@
 import {layers,namedFlavor} from '@protomaps/basemaps';
-import type {LayerSpecification,StyleSpecification} from 'maplibre-gl';
+import type {LayerSpecification,StyleSpecification,VectorSourceSpecification} from 'maplibre-gl';
 import type {Lang} from './model';
-import type {MapManifest,MapMode} from './map-config';
+import type {MapArchive,MapManifest,MapMode} from './map-config';
 
 /**
  * City Guide's own map (no Google, no API keys): OpenStreetMap data cut from the free Protomaps
@@ -18,11 +18,23 @@ import type {MapManifest,MapMode} from './map-config';
 const LABEL_LANG:Record<Lang,string>={ru:'ru',tr:'tr',en:'en',de:'de',fr:'fr',es:'es',it:'it',pt:'pt',
   ar:'ar',zh:'zh-Hans',ja:'ja',ko:'ko'};
 
+/** Scheme the map component registers to fetch tiles with a timeout and retries (MAP_TILE_SCHEME). */
+export const MAP_TILE_SCHEME='citymap';
+
+/** Vector source for one archive; the Worker serves its tiles one request each. */
+export function mapSource(archive:MapArchive,origin:string):VectorSourceSpecification{
+  const host=origin.replace(/^https?:\/\//,'');
+  return {type:'vector',tiles:[MAP_TILE_SCHEME+'://'+host+'/map/tiles/'+archive.name+'/{z}/{x}/{y}.mvt'],
+    minzoom:archive.minzoom,maxzoom:archive.maxzoom,...(archive.bounds?{bounds:archive.bounds}:{})};
+}
+
 export function mapStyle(manifest:MapManifest|null,mode:MapMode,lang:Lang,origin:string):StyleSpecification{
   const flavor=namedFlavor(mode);
   const labelLang=LABEL_LANG[lang]||'tr';
   const coarse=layers('turkey',flavor,{lang:labelLang}) as LayerSpecification[];
-  const background=coarse.filter(layer=>layer.type==='background');
+  // Land colour instead of the flavour's grey, so a map still loading looks like a map, not an error.
+  const background=coarse.filter(layer=>layer.type==='background')
+    .map(layer=>({...layer,paint:{...('paint' in layer?layer.paint:{}),'background-color':flavor.earth}}) as LayerSpecification);
   const style:StyleSpecification={
     version:8,
     glyphs:origin+'/map/fonts/{fontstack}/{range}.pbf',
@@ -31,10 +43,7 @@ export function mapStyle(manifest:MapManifest|null,mode:MapMode,lang:Lang,origin
     layers:background
   };
   if(!manifest)return style;
-  style.sources={
-    turkey:{type:'vector',url:'pmtiles://'+origin+'/map/'+manifest.turkey.file},
-    istanbul:{type:'vector',url:'pmtiles://'+origin+'/map/'+manifest.istanbul.file}
-  };
+  style.sources={turkey:mapSource(manifest.turkey,origin),istanbul:mapSource(manifest.istanbul,origin)};
   const minzoom=manifest.istanbul.minzoom;
   const detailed=(layers('istanbul',flavor,{lang:labelLang}) as LayerSpecification[])
     .filter(layer=>layer.type!=='background')
