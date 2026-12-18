@@ -2121,6 +2121,151 @@
    "lat": 41.077799,
    "lng": 28.227812,
    "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+  },
+  "g-cemberlitas-hamami": {
+   "wikidata": "Q8077658",
+   "lat": 41.008526,
+   "lng": 28.971744,
+   "search": [
+    "Çemberlitaş Hamamı",
+    "Cemberlitas Hamami Istanbul"
+   ],
+   "near": [
+    41.0085,
+    28.9717
+   ],
+   "radiusKm": 1
+  },
+  "g-cagaloglu-hamami": {
+   "search": [
+    "Cağaloğlu Hamamı",
+    "Cagaloglu Hamami Istanbul"
+   ],
+   "near": [
+    41.0098,
+    28.977
+   ],
+   "radiusKm": 1
+  },
+  "g-suleymaniye-hamami": {
+   "wikidata": "Q749094",
+   "lat": 41.0159,
+   "lng": 28.9658,
+   "search": [
+    "Süleymaniye Hamamı",
+    "Suleymaniye Hamami Dökmeciler"
+   ],
+   "near": [
+    41.0159,
+    28.9658
+   ],
+   "radiusKm": 1
+  },
+  "g-kilic-ali-pasa-hamami": {
+   "lat": 41.026373,
+   "lng": 28.980928,
+   "search": [
+    "Kılıç Ali Paşa Hamamı",
+    "Kilic Ali Pasa Hamami Tophane"
+   ],
+   "near": [
+    41.0264,
+    28.9809
+   ],
+   "radiusKm": 1
+  },
+  "g-ayasofya-hurrem-sultan-hamami": {
+   "wikidata": "Q2712287",
+   "lat": 41.007147,
+   "lng": 28.979088,
+   "search": [
+    "Haseki Hürrem Sultan Hamamı",
+    "Hurrem Sultan Hamami Sultanahmet"
+   ],
+   "near": [
+    41.0071,
+    28.9791
+   ],
+   "radiusKm": 1
+  },
+  "g-galatasaray-hamami": {
+   "search": [
+    "Galatasaray Hamamı",
+    "Galatasaray Hamami Beyoglu"
+   ],
+   "near": [
+    41.0325,
+    28.9776
+   ],
+   "radiusKm": 1
+  },
+  "g-konsolosluk-abd": {
+   "search": [
+    "US Consulate General Istanbul",
+    "American Consulate Istanbul Istinye"
+   ],
+   "near": [
+    41.12,
+    29.05
+   ],
+   "radiusKm": 6
+  },
+  "g-konsolosluk-ingiltere": {
+   "wikidata": "Q142234477",
+   "lat": 41.034167,
+   "lng": 28.975833,
+   "search": [
+    "British Consulate General Istanbul",
+    "British Consulate Istanbul Tepebaşı"
+   ],
+   "near": [
+    41.0342,
+    28.9758
+   ],
+   "radiusKm": 1
+  },
+  "g-konsolosluk-almanya": {
+   "search": [
+    "German Consulate General Istanbul",
+    "Alman Başkonsolosluğu İstanbul Gümüşsuyu"
+   ],
+   "near": [
+    41.036,
+    28.99
+   ],
+   "radiusKm": 2
+  },
+  "g-konsolosluk-rusya": {
+   "search": [
+    "Russian Consulate General Istanbul",
+    "Palais de Russie Istanbul Beyoğlu"
+   ],
+   "near": [
+    41.032,
+    28.977
+   ],
+   "radiusKm": 1.5
+  },
+  "g-konsolosluk-ukrayna": {
+   "search": [
+    "Ukrainian Consulate General Istanbul"
+   ],
+   "near": [
+    40.98,
+    28.79
+   ],
+   "radiusKm": 5
+  },
+  "g-konsolosluk-yunanistan": {
+   "search": [
+    "Greek Consulate General Istanbul",
+    "Yunanistan Başkonsolosluğu Beyoğlu Ayios Dimitrios"
+   ],
+   "near": [
+    41.032,
+    28.976
+   ],
+   "radiusKm": 1.5
   }
  },
  "unsure": {
