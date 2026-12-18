@@ -8637,6 +8637,190 @@
    "category": null,
    "photos": [],
    "video": null
+  },
+  "g-cemberlitas-hamami": {
+   "wikidata": "Q8077658",
+   "category": "Çemberlitaş Hamamı",
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-cemberlitas-hamami/01.webp",
+     "file": "File:Istanbul Alley 01.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Istanbul_Alley_01.jpg",
+     "author": "Azerifactory",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-cemberlitas-hamami/02.webp",
+     "file": "File:Istanbul Alley 02.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Istanbul_Alley_02.jpg",
+     "author": "Azerifactory",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-cemberlitas-hamami/03.webp",
+     "file": "File:Çemberlitaş Hamamı, Sultanahmet, Estambul 6143951115.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%87emberlita%C5%9F_Hamam%C4%B1,_Sultanahmet,_Estambul_6143951115.jpg",
+     "author": "Enrique Freire",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+     "image": "/images/places/gallery/g-cemberlitas-hamami/05.webp",
+     "file": "File:2013-01-02 Çemberlitaş Hamamı Istanbul.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:2013-01-02_%C3%87emberlita%C5%9F_Hamam%C4%B1_Istanbul.jpg",
+     "author": "Maksym Kozlenko",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.00839167,
+      28.97177778
+     ]
+    }
+   ],
+   "video": null
+  },
+  "g-cagaloglu-hamami": {
+   "wikidata": null,
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-suleymaniye-hamami": {
+   "wikidata": "Q749094",
+   "category": "Süleymaniye Hammam",
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-suleymaniye-hamami/01.webp",
+     "file": "File:Süleymaniye Hammam from outside, 2024.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:S%C3%BCleymaniye_Hammam_from_outside,_2024.jpg",
+     "author": "Karakalem",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.016611,
+      28.965899
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-suleymaniye-hamami/02.webp",
+     "file": "File:Istanbul Suleymaniye Complex Hammam 2018 5428.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Istanbul_Suleymaniye_Complex_Hammam_2018_5428.jpg",
+     "author": "Dosseman",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-suleymaniye-hamami/03.webp",
+     "file": "File:Hamam Suleymaniye (6363366371).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hamam_Suleymaniye_(6363366371).jpg",
+     "author": "Roser Goula from Barcelona",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+     "image": "/images/places/gallery/g-suleymaniye-hamami/05.webp",
+     "file": "File:Suleymaniye Hamam DSCF5503.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Suleymaniye_Hamam_DSCF5503.jpg",
+     "author": "R Prazeres",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-suleymaniye-hamami/06.webp",
+     "file": "File:Turkish Bath Istanbul 37.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Turkish_Bath_Istanbul_37.jpg",
+     "author": "Freedom's Falcon",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/g-suleymaniye-hamami/07.webp",
+     "file": "File:Süleymaniye Hamamı, arka kısmı.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:S%C3%BCleymaniye_Hamam%C4%B1,_arka_k%C4%B1sm%C4%B1.jpg",
+     "author": "Giuseppe Pinto",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "geo": [
+      41.015956,
+      28.965006
+     ]
+    }
+   ],
+   "video": null
+  },
+  "g-kilic-ali-pasa-hamami": {
+   "wikidata": null,
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-ayasofya-hurrem-sultan-hamami": {
+   "wikidata": "Q2712287",
+   "category": "Haseki Hürrem Sultan Hamamı",
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-ayasofya-hurrem-sultan-hamami/11.webp",
+     "file": "File:Bath of Roxelana.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Bath_of_Roxelana.jpg",
+     "author": "Maurice Flesier",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+   ],
+   "video": {
+    "src": "/media/videos/g-ayasofya-hurrem-sultan-hamami.mp4",
+    "poster": "/media/videos/g-ayasofya-hurrem-sultan-hamami.webp",
+    "file": "File:İstanbul - Ayasofya Hürrem Sultan Hamamı - Şub 2013.webm",
+    "page": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_-_Ayasofya_H%C3%BCrrem_Sultan_Hamam%C4%B1_-_%C5%9Eub_2013.webm",
+    "author": "VikiPicture",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "bytes": 1483100
+   }
+  },
+  "g-galatasaray-hamami": {
+   "wikidata": null,
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-konsolosluk-abd": {
+   "wikidata": null,
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-konsolosluk-ingiltere": {
+   "wikidata": "Q142234477",
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-konsolosluk-almanya": {
+   "wikidata": null,
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-konsolosluk-rusya": {
+   "wikidata": null,
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-konsolosluk-ukrayna": {
+   "wikidata": null,
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-konsolosluk-yunanistan": {
+   "wikidata": null,
+   "category": null,
+   "photos": [],
+   "video": null
   }
  }
 }
