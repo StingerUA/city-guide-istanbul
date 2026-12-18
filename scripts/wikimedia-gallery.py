@@ -106,14 +106,40 @@ def category_files(cat: str) -> list:
     return list(dict.fromkeys(titles))
 
 
+def search_files(queries: list, video: bool = False) -> list:
+    """Commons full-text file search, for places without a Commons category of their own."""
+    titles = []
+    for q in queries:
+        time.sleep(1)
+        r = api({'action': 'query', 'list': 'search', 'srnamespace': '6', 'srlimit': '40',
+                 'srsearch': q + (' filetype:video' if video else ' filetype:bitmap')})
+        titles += [m['title'] for m in r.get('query', {}).get('search', [])]
+    return list(dict.fromkeys(titles))
+
+
+def near(i: dict, place: dict) -> bool:
+    """Drops geotagged files taken far from the place (e.g. a namesake beach elsewhere in Türkiye)."""
+    centre = place.get('near') or ([place['lat'], place['lng']] if place.get('lat') else None)
+    if not centre or 'geo' not in i:
+        return True
+    import math
+    (a, b), (c, d) = centre, i['geo']
+    km = 6371 * 2 * math.asin(math.sqrt(math.sin(math.radians(c - a) / 2) ** 2 + math.cos(math.radians(a))
+                                         * math.cos(math.radians(c)) * math.sin(math.radians(d - b) / 2) ** 2))
+    return km <= place.get('radiusKm', 3)
+
+
 def file_info(titles: list) -> dict:
     out = {}
     for i in range(0, len(titles), 40):
-        r = api({'action': 'query', 'titles': '|'.join(titles[i:i + 40]), 'prop': 'imageinfo',
-                 'iiprop': 'url|extmetadata|size|mime|mediatype', 'iiurlwidth': '960'})
+        r = api({'action': 'query', 'titles': '|'.join(titles[i:i + 40]), 'prop': 'imageinfo|coordinates',
+                 'iiprop': 'url|extmetadata|size|mime|mediatype', 'iiurlwidth': '960', 'colimit': 'max'})
         for p in r.get('query', {}).get('pages', []):
             if 'imageinfo' in p:
-                out[p['title']] = p['imageinfo'][0]
+                info = p['imageinfo'][0]
+                if p.get('coordinates'):
+                    info['geo'] = [p['coordinates'][0]['lat'], p['coordinates'][0]['lon']]
+                out[p['title']] = info
         time.sleep(1)
     return out
 
@@ -207,7 +233,7 @@ def make_video(pid: str, title: str, i: dict) -> dict | None:
 def fetch(with_videos: bool, limit: int) -> None:
     places = json.load(open(PLACES, encoding='utf-8'))['places']
     data = json.load(open(OUT, encoding='utf-8')) if os.path.exists(OUT) else {'places': {}}
-    qids = ' '.join('wd:' + p['wikidata'] for p in places.values())
+    qids = ' '.join('wd:' + p['wikidata'] for p in places.values() if p.get('wikidata'))
     rows = sparql('SELECT ?item ?cat ?video WHERE { VALUES ?item { %s } '
                   'OPTIONAL { ?item wdt:P373 ?cat } OPTIONAL { ?item wdt:P10 ?video } }' % qids)
     meta = {}
@@ -230,12 +256,19 @@ def fetch(with_videos: bool, limit: int) -> None:
         if limit and done >= limit:
             break
         done += 1
-        m = meta.get(p['wikidata'], {'cat': None, 'videos': []})
-        entry = entry or {'wikidata': p['wikidata'], 'category': m['cat'], 'photos': []}
+        m = meta.get(p.get('wikidata') or '', {'cat': None, 'videos': []})
+        if p.get('commonsCategory'):
+            m = {**m, 'cat': p['commonsCategory']}
+        entry = entry or {'wikidata': p.get('wikidata'), 'category': m['cat'], 'photos': []}
         print(f'== {pid} ({m["cat"]})', flush=True)
         try:
             titles = category_files(m['cat']) if m['cat'] else []
+            if p.get('search'):
+                titles += [t for t in search_files(p['search']) if t not in titles]
+                if need_video:
+                    titles += [t for t in search_files(p['search'], video=True) if t not in titles]
             infos = file_info(titles + [v for v in m['videos'] if v not in titles])
+            infos = {t: i for t, i in infos.items() if near(i, p)}
         except Exception as e:
             print('  skipped:', e, flush=True)
             continue
@@ -251,7 +284,8 @@ def fetch(with_videos: bool, limit: int) -> None:
                 e = i['extmetadata']
                 entry['photos'].append({'image': rel, 'file': t, 'page': i['descriptionurl'],
                                         'author': text(e.get('Artist', {}).get('value')), 'license': licence(e),
-                                        'licenseUrl': e.get('LicenseUrl', {}).get('value', '')})
+                                        'licenseUrl': e.get('LicenseUrl', {}).get('value', ''),
+                                        **({'geo': i['geo']} if 'geo' in i else {})})
                 time.sleep(1.5)
             print(f'  photos: {len(entry["photos"])}', flush=True)
         if need_video:
