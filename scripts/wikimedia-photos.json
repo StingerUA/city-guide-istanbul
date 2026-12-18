@@ -1933,6 +1933,194 @@
    "licenseCode": "cc-by-sa-4.0",
    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
    "artistHtml": "Satirdan kahraman"
+  },
+  "g-veliefendi-hipodromu": {
+   "wikidata": "Q2512389",
+   "lat": 40.986944,
+   "lng": 28.889167
+  },
+  "g-kilyos-plaji": {
+   "search": [
+    "Kilyos beach",
+    "Kilyos plajı",
+    "Kumköy Kilyos"
+   ],
+   "near": [
+    41.248,
+    29.033
+   ],
+   "radiusKm": 4,
+   "lat": 41.245795,
+   "lng": 29.019702,
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+  },
+  "g-riva-plaji": {
+   "search": [
+    "Riva beach",
+    "Riva plajı",
+    "Riva Beykoz"
+   ],
+   "near": [
+    41.224,
+    29.22
+   ],
+   "radiusKm": 3,
+   "lat": 41.22561,
+   "lng": 29.216005,
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+  },
+  "g-sile-ayazma-plaji": {
+   "search": [
+    "Ayazma beach Şile",
+    "Şile Ayazma plajı",
+    "Şile beach"
+   ],
+   "near": [
+    41.177,
+    29.61
+   ],
+   "radiusKm": 4,
+   "lat": 41.173905,
+   "lng": 29.601895,
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+  },
+  "g-sile-aglayankaya-plaji": {
+   "search": [
+    "Ağlayankaya",
+    "Şile beach",
+    "Şile plajı"
+   ],
+   "near": [
+    41.177,
+    29.61
+   ],
+   "radiusKm": 5,
+   "lat": 41.17576,
+   "lng": 29.62444,
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+  },
+  "g-agva-plaji": {
+   "search": [
+    "Ağva beach",
+    "Ağva plajı",
+    "Ağva"
+   ],
+   "near": [
+    41.137,
+    29.855
+   ],
+   "radiusKm": 4,
+   "lat": 41.139537,
+   "lng": 29.848486,
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+  },
+  "g-karaburun-plaji": {
+   "wikidata": "Q3610219",
+   "search": [
+    "Karaburun beach Arnavutköy",
+    "Karaburun plajı İstanbul",
+    "Karaburun Arnavutköy"
+   ],
+   "near": [
+    41.3458,
+    28.6819
+   ],
+   "radiusKm": 3,
+   "lat": 41.342543,
+   "lng": 28.68652,
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+  },
+  "g-yenikoy-halk-plaji": {
+   "search": [
+    "Yeniköy Arnavutköy beach",
+    "Yeniköy plajı Arnavutköy",
+    "Yeniköy Arnavutköy"
+   ],
+   "near": [
+    41.3,
+    28.72
+   ],
+   "radiusKm": 8,
+   "lat": 41.327423,
+   "lng": 28.725019,
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+  },
+  "g-cilingoz-tabiat-parki": {
+   "search": [
+    "Çilingoz",
+    "Çilingoz Tabiat Parkı",
+    "Cilingoz beach"
+   ],
+   "near": [
+    41.47,
+    28.15
+   ],
+   "radiusKm": 10,
+   "lat": 41.52419,
+   "lng": 28.221965,
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+  },
+  "g-florya-gunes-plaji": {
+   "wikidata": "Q107357505",
+   "lat": 40.971389,
+   "lng": 28.787778,
+   "search": [
+    "Florya Güneş Plajı",
+    "Florya beach",
+    "Florya plajı"
+   ],
+   "radiusKm": 2
+  },
+  "g-menekse-plaji": {
+   "wikidata": "Q107357274",
+   "lat": 40.978611,
+   "lng": 28.7725,
+   "search": [
+    "Menekşe plajı",
+    "Menekşe beach Florya"
+   ],
+   "radiusKm": 2
+  },
+  "g-caddebostan-plaji": {
+   "search": [
+    "Caddebostan beach",
+    "Caddebostan plajı",
+    "Caddebostan sahil"
+   ],
+   "near": [
+    40.965,
+    29.062
+   ],
+   "radiusKm": 2,
+   "lat": 40.963656,
+   "lng": 29.057299,
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+  },
+  "g-burgazada-madam-martha-koyu": {
+   "wikidata": "Q98091504",
+   "lat": 40.885513,
+   "lng": 29.056526,
+   "search": [
+    "Madam Martha Burgazada",
+    "Burgazada beach",
+    "Burgazada koy"
+   ],
+   "radiusKm": 2
+  },
+  "g-silivri-halk-plaji": {
+   "search": [
+    "Silivri beach",
+    "Silivri plajı",
+    "Silivri sahil"
+   ],
+   "near": [
+    41.073,
+    28.245
+   ],
+   "radiusKm": 6,
+   "lat": 41.077799,
+   "lng": 28.227812,
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
   }
  },
  "unsure": {

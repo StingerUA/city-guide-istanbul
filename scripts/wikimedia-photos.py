@@ -101,9 +101,11 @@ def main() -> None:
                 credits[pid] = {'image': image, 'author': author(p['artistHtml']), 'license': licence(p),
                                 'licenseUrl': p['licenseUrl'], 'file': p['file'], 'page': p['page'],
                                 'wikidata': 'https://www.wikidata.org/wiki/' + p['wikidata']}
-        patch = {'lat': p['lat'], 'lng': p['lng']}
+        patch = {'lat': p['lat'], 'lng': p['lng']} if p.get('lat') is not None else {}
         if image:
             patch.update(image=image, gallery=[image])
+        if not patch:
+            continue
         statements.append(
             'update cg_venues set version = version + 1, updated_at = now(), payload = payload || '
             + sql_str(json.dumps(patch, ensure_ascii=False)) + "::jsonb || jsonb_build_object('version', version + 1, 'updatedAt', to_char(now() at time zone 'utc', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'))"

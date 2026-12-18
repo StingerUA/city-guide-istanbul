@@ -8164,6 +8164,479 @@
     }
    ],
    "video": null
+  },
+  "g-veliefendi-hipodromu": {
+   "wikidata": "Q2512389",
+   "category": "Veliefendi Race Course",
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-veliefendi-hipodromu/01.webp",
+     "file": "File:Veliefendi Hipodromu 2026-10-01 21.17.51 1790878716.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Veliefendi_Hipodromu_2026-10-01_21.17.51_1790878716.jpg",
+     "author": "Cerseiii",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      40.98694444,
+      28.88916667
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-veliefendi-hipodromu/02.webp",
+     "file": "File:Veliefendi hipodromu 2024.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Veliefendi_hipodromu_2024.jpg",
+     "author": "Lucho3434",
+     "license": "CC0",
+     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    }
+   ],
+   "video": null
+  },
+  "g-kilyos-plaji": {
+   "wikidata": null,
+   "category": null,
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-kilyos-plaji/01.webp",
+     "file": "File:Milyon Beach Kilyos.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Milyon_Beach_Kilyos.jpg",
+     "author": "Louis Oelofse",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-kilyos-plaji/02.webp",
+     "file": "File:Tırmata Beach - panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:T%C4%B1rmata_Beach_-_panoramio.jpg",
+     "author": "Ersin Biçer",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "geo": [
+      41.2446794,
+      29.0158259
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-kilyos-plaji/05.webp",
+     "file": "File:TuerkeiKilyosSchwarzeMeer.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:TuerkeiKilyosSchwarzeMeer.jpg",
+     "author": "Udoweier",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-kilyos-plaji/06.webp",
+     "file": "File:Kylyos Beach on the Black Sea, Turkey - panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Kylyos_Beach_on_the_Black_Sea,_Turkey_-_panoramio.jpg",
+     "author": "eleesege",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+     "geo": [
+      41.246579,
+      29.033089
+     ]
+    }
+   ],
+   "video": null
+  },
+  "g-riva-plaji": {
+   "wikidata": null,
+   "category": null,
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-riva-plaji/01.webp",
+     "file": "File:Riva manzara 02.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Riva_manzara_02.jpg",
+     "author": "Prætor",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-riva-plaji/09.webp",
+     "file": "File:Riva Kalesi içi 06.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Riva_Kalesi_i%C3%A7i_06.jpg",
+     "author": "Justinianus",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+   ],
+   "video": null
+  },
+  "g-sile-ayazma-plaji": {
+   "wikidata": null,
+   "category": null,
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-sile-ayazma-plaji/01.webp",
+     "file": "File:Šile beach - panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%A0ile_beach_-_panoramio.jpg",
+     "author": "nikola_pu",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "geo": [
+      41.179817,
+      29.610826
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-sile-ayazma-plaji/02.webp",
+     "file": "File:Şile Kalesi from Şile Feneri, Şile, İstanbul Turkey 2025.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%9Eile_Kalesi_from_%C5%9Eile_Feneri,_%C5%9Eile,_%C4%B0stanbul_Turkey_2025.jpg",
+     "author": "Zach1055",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-ayazma-plaji/03.webp",
+     "file": "File:Beach in Şile.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Beach_in_%C5%9Eile.jpg",
+     "author": "Sakaerka",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.173333,
+      29.627222
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-sile-ayazma-plaji/04.webp",
+     "file": "File:Şile Coast to north of town in 2007 7082.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%9Eile_Coast_to_north_of_town_in_2007_7082.jpg",
+     "author": "Dosseman",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-ayazma-plaji/05.webp",
+     "file": "File:Şile Coast to north of town in 2007 7048.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%9Eile_Coast_to_north_of_town_in_2007_7048.jpg",
+     "author": "Dosseman",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+   ],
+   "video": null
+  },
+  "g-sile-aglayankaya-plaji": {
+   "wikidata": null,
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-agva-plaji": {
+   "wikidata": null,
+   "category": null,
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-agva-plaji/01.webp",
+     "file": "File:Agva Wineport Otel Iskeleden Göksu'ya Bakış.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Agva_Wineport_Otel_Iskeleden_G%C3%B6ksu%27ya_Bak%C4%B1%C5%9F.JPG",
+     "author": "Hakan Merzifonlu",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/g-agva-plaji/02.webp",
+     "file": "File:Kadırgalı Koyu, Ağva, Şile.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Kad%C4%B1rgal%C4%B1_Koyu,_A%C4%9Fva,_%C5%9Eile.jpg",
+     "author": "Karakartal34",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-agva-plaji/03.webp",
+     "file": "File:Ağva - Beach and the Black Sea coast.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:A%C4%9Fva_-_Beach_and_the_Black_Sea_coast.jpg",
+     "author": "Alena Belova for Exhibo",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.13805,
+      29.84779167
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-agva-plaji/04.webp",
+     "file": "File:Ağva - River mouth at sunset.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:A%C4%9Fva_-_River_mouth_at_sunset.jpg",
+     "author": "Alena Belova for Exhibo",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.13818056,
+      29.84749444
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-agva-plaji/05.webp",
+     "file": "File:Ağva - Beach below a headland.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:A%C4%9Fva_-_Beach_below_a_headland.jpg",
+     "author": "Alena Belova for Exhibo",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.14303333,
+      29.821925
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-agva-plaji/06.webp",
+     "file": "File:Wineport Lodge Agva Otel 05.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Wineport_Lodge_Agva_Otel_05.JPG",
+     "author": "Wineport",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/g-agva-plaji/07.webp",
+     "file": "File:Wineport Lodge Agva Otel 04.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Wineport_Lodge_Agva_Otel_04.jpg",
+     "author": "Wineport",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/g-agva-plaji/09.webp",
+     "file": "File:Ağva İstanbul Province.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:A%C4%9Fva_%C4%B0stanbul_Province.jpg",
+     "author": "Nedim Ardoğa",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/g-agva-plaji/11.webp",
+     "file": "File:Ağva Yeşilçay İstanbul Province.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:A%C4%9Fva_Ye%C5%9Fil%C3%A7ay_%C4%B0stanbul_Province.jpg",
+     "author": "Nedim Ardoğa",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/g-agva-plaji/13.webp",
+     "file": "File:Agva Goksu'da Kar.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Agva_Goksu%27da_Kar.jpg",
+     "author": "Hakan Merzifonlu",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+   ],
+   "video": {
+    "src": "/media/videos/g-agva-plaji.mp4",
+    "poster": "/media/videos/g-agva-plaji.webp",
+    "file": "File:Ağva - İstanbul - Turkey.webm",
+    "page": "https://commons.wikimedia.org/wiki/File:A%C4%9Fva_-_%C4%B0stanbul_-_Turkey.webm",
+    "author": "yasin ilcebay",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "bytes": 2335577
+   }
+  },
+  "g-karaburun-plaji": {
+   "wikidata": "Q3610219",
+   "category": "Karaburun, Arnavutköy",
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-karaburun-plaji/01.webp",
+     "file": "File:Karaburun halk plajı.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Karaburun_halk_plaj%C4%B1.jpg",
+     "author": "KabloGruplama",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-karaburun-plaji/02.webp",
+     "file": "File:Karaburun - panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Karaburun_-_panoramio.jpg",
+     "author": "Aziz Akbiyik",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "geo": [
+      41.339217,
+      28.69012
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-karaburun-plaji/03.webp",
+     "file": "File:Karaburun - panoramio (1).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Karaburun_-_panoramio_(1).jpg",
+     "author": "Aziz Akbiyik",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "geo": [
+      41.339169,
+      28.690174
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-karaburun-plaji/06.webp",
+     "file": "File:Karaburun Limanı - panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Karaburun_Liman%C4%B1_-_panoramio.jpg",
+     "author": "Necdet Tunçer",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "geo": [
+      41.34434,
+      28.682556
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-karaburun-plaji/08.webp",
+     "file": "File:Karaburun Limanı.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Karaburun_Liman%C4%B1.JPG",
+     "author": "Khutuckmsj",
+     "license": "Kamu malı (Public domain)",
+     "licenseUrl": ""
+    },
+    {
+     "image": "/images/places/gallery/g-karaburun-plaji/09.webp",
+     "file": "File:Karaburun - Black Sea - Turkey.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Karaburun_-_Black_Sea_-_Turkey.jpg",
+     "author": "Juliancoccia",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+     "geo": [
+      41.33758333,
+      28.69402778
+     ]
+    }
+   ],
+   "video": null
+  },
+  "g-yenikoy-halk-plaji": {
+   "wikidata": null,
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-cilingoz-tabiat-parki": {
+   "wikidata": null,
+   "category": null,
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-cilingoz-tabiat-parki/01.webp",
+     "file": "File:Cilingoz National Park Beach with waves.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Cilingoz_National_Park_Beach_with_waves.jpg",
+     "author": "Travelkolik",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-cilingoz-tabiat-parki/02.webp",
+     "file": "File:Cilingoz National Park Beach.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Cilingoz_National_Park_Beach.jpg",
+     "author": "Travelkolik",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-cilingoz-tabiat-parki/05.webp",
+     "file": "File:ÇilingozNaturePark (14).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%87ilingozNaturePark_(14).jpg",
+     "author": "CeeGee",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-cilingoz-tabiat-parki/07.webp",
+     "file": "File:Çilingoz... - panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%87ilingoz..._-_panoramio.jpg",
+     "author": "Sinan Şahin",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+     "geo": [
+      41.524564,
+      28.220224
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-cilingoz-tabiat-parki/08.webp",
+     "file": "File:Çilingoz Plajı... - panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%87ilingoz_Plaj%C4%B1..._-_panoramio.jpg",
+     "author": "Sinan Şahin",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+     "geo": [
+      41.523339,
+      28.22259
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-cilingoz-tabiat-parki/09.webp",
+     "file": "File:Doğanın Yansıması.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Do%C4%9Fan%C4%B1n_Yans%C4%B1mas%C4%B1.jpg",
+     "author": "Aysun Şahin",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-cilingoz-tabiat-parki/10.webp",
+     "file": "File:Çilingoz Denizi, Çatalca, İstanbul.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%87ilingoz_Denizi,_%C3%87atalca,_%C4%B0stanbul.jpg",
+     "author": "İremsu Duran",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-cilingoz-tabiat-parki/11.webp",
+     "file": "File:Çilingoz Sahili, İstanbul, Çatalca.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%87ilingoz_Sahili,_%C4%B0stanbul,_%C3%87atalca.jpg",
+     "author": "İremsu Duran",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-cilingoz-tabiat-parki/12.webp",
+     "file": "File:Çilingoz Nature Park.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%87ilingoz_Nature_Park.jpg",
+     "author": "Abdulahziad",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+   ],
+   "video": null
+  },
+  "g-florya-gunes-plaji": {
+   "wikidata": "Q107357505",
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-menekse-plaji": {
+   "wikidata": "Q107357274",
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-caddebostan-plaji": {
+   "wikidata": null,
+   "category": null,
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-caddebostan-plaji/03.webp",
+     "file": "File:Istanbul Caddebostan - panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Istanbul_Caddebostan_-_panoramio.jpg",
+     "author": "BoRa KiLiC",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+     "geo": [
+      40.968004,
+      29.066411
+     ]
+    }
+   ],
+   "video": null
+  },
+  "g-burgazada-madam-martha-koyu": {
+   "wikidata": "Q98091504",
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-silivri-halk-plaji": {
+   "wikidata": null,
+   "category": null,
+   "photos": [],
+   "video": null
   }
  }
 }
