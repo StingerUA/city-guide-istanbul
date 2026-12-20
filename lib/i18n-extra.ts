@@ -318,6 +318,7 @@ const rows: Record<string, Row> = {
   subcategory_makeup:["Make-up","Maquillage","Maquillaje","Trucco","Maquiagem","مكياج","化妆","メイク","메이크업"],
   'subcategory_all-in-one':["Komplettservice","Tout-en-un","Todo en uno","Tutto in uno","Tudo em um","خدمة متكاملة","一站式服务","オールインワン","올인원"],
   subcategory_historic:["Historische Orte","Sites historiques","Lugares históricos","Luoghi storici","Locais históricos","مواقع تاريخية","历史景点","史跡","역사 명소"],
+  'subcategory_national-palaces':["Nationale Paläste","Palais nationaux","Palacios nacionales","Palazzi nazionali","Palácios nacionais","القصور الوطنية","国家宫殿","国立宮殿","국립 궁전"],
   subcategory_nature:["Naturgebiete","Espaces naturels","Espacios naturales","Aree naturali","Áreas naturais","مناطق طبيعية","自然景区","自然エリア","자연 명소"],
   subcategory_museum:["Museen","Musées","Museos","Musei","Museus","متاحف","博物馆","博物館","박물관"],
   subcategory_mosque:["Moschee","Mosquée","Mezquita","Moschea","Mesquita","مسجد","清真寺","モスク","모스크"],
