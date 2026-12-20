@@ -39,6 +39,8 @@ const entries:Partial<Record<Category,Entry[]>> = {
 export const hiddenSubcategories=new Set<string>(['arabic-dance','striptease']);
 /** Icons that are not drawn yet use a similar one until public/category-icons/<id>.webp exists. */
 export const subcategoryIconFallback:Record<string,string>={consulate:'info',hamam:'beauty-center',sauna:'pool','national-palaces':'historic'};
+/** New icon assets are stored with a `p-` prefix and PNG extension. */
+export function subcategoryIconPath(id:string){return `/category-icons/p-${id}.png`;}
 export const subcategories = Object.fromEntries(Object.entries(entries).map(([key,rows])=>[key,rows.map(([id,en,tr,ru,aliases=[]])=>({id,en,tr,ru,aliases}))])) as Record<string,Subcategory[]>;
 export function matchesSubcategory(value:string,subcategory:Subcategory){
  const normalize=(s:string)=>searchText(s).replace(/[^a-zа-я0-9]/g,'');
