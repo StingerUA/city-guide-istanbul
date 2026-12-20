@@ -78,8 +78,8 @@ html[data-mode=dark] .reference-guide .category-photo-grid>button>svg,html[data-
 .reference-guide .reference-subcategories>button{flex:0 0 auto;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 6px;border:1px solid var(--ui-line);border-radius:22px;background:var(--ui-card);color:var(--ui-ink);font-size:14px;font-weight:600;cursor:pointer;scroll-snap-align:start;min-width:0;flex-direction:row;width:auto}
 .reference-guide .reference-subcategories>button.active{background:var(--ui-ink);border-color:var(--ui-ink);color:var(--ui-bg);font-weight:700}
 .reference-guide .reference-subcategories>button.active:after{content:none}
-.reference-guide .reference-icon-frame{width:32px;height:32px;flex:0 0 32px;border-radius:16px;background:var(--ui-soft);display:grid;place-items:center;border:0;box-shadow:none;margin:0}
-.reference-guide .reference-icon-frame img{width:34px;height:34px;max-width:none;margin:-1px;object-fit:contain}
+.reference-guide .reference-icon-frame{width:32px;height:32px;flex:0 0 32px;border-radius:50%;overflow:hidden;background:var(--ui-soft);display:grid;place-items:center;border:0;box-shadow:none;margin:0}
+.reference-guide .reference-icon-frame img{width:34px;height:34px;max-width:none;margin:-1px;object-fit:contain;border-radius:50%}
 html[data-mode=dark] .reference-guide .reference-icon-frame img{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--cg-text) 55%,transparent))}
 @media (prefers-reduced-motion:no-preference){.reference-guide .reference-icon-frame img{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.reference-guide .reference-subcategories>button.active .reference-icon-frame img{transform:scale(1.12)}}
 .reference-guide .reference-subcategories>button.active .reference-icon-frame{background:var(--ui-card)}
