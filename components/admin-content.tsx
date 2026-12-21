@@ -8,7 +8,7 @@ import {Textarea} from '@/components/ui/textarea';
 import {Switch} from '@/components/ui/switch';
 import VenueGeoMap from '@/components/venue-geo-map';
 import {categories as allCategories,categoryImages,istanbulDate,languageOptions,searchText,type AppState,type Lang,type Venue} from '@/lib/model';
-import {cityConfigs,categoryConfigs,subcategoryConfigs,categoryLabelOverride,provinceOf,regions,cityStatuses,type CityConfig,type CategoryConfig,type SubcategoryConfig,type CityStatus} from '@/lib/content-config';
+import {cityConfigs,categoryConfigs,subcategoryConfigs,provinceOf,regions,cityStatuses,type CityConfig,type CategoryConfig,type SubcategoryConfig,type CityStatus} from '@/lib/content-config';
 import {subcategories as baseSubcategories,subcategoryIconPath,subcategoryLabel,matchesSubcategory} from '@/lib/catalog-design';
 import {issuesOf,issueKinds,sourceOf,sourceKinds,checkedOn,type Issue,type DataSource} from '@/lib/data-quality';
 import {at} from '@/lib/admin-i18n';
@@ -233,7 +233,7 @@ function SubcategoryEditor({subcategory,lang,t,busy,mutate,onClose}:{subcategory
   <DialogHeader><DialogTitle>{at('edit_subcategory',lang)} · {def?subcategoryLabel(def,lang,c.labels):c.id}</DialogTitle><DialogDescription>{at('names_hint',lang)}</DialogDescription></DialogHeader>
   <form onSubmit={save}><div className="editor-scroll">
    <label className="switch-label"><Switch checked={c.enabled} onCheckedChange={enabled=>setC({...c,enabled})}/>{at(c.enabled?'enabled':'disabled',lang)}</label>
-   <section className="form-section"><h3>{at('names',lang)}</h3><LangTexts value={c.labels} onChange={labels=>setC({...c,labels})} lang={lang} max={60} rows={1} placeholder={l=>({name:def?subcategoryLabel(def,l):c.id})&&{name:def?subcategoryLabel(def,l):c.id}.name}/></section>
+   <section className="form-section"><h3>{at('names',lang)}</h3><LangTexts value={c.labels} onChange={labels=>setC({...c,labels})} lang={lang} max={60} rows={1} placeholder={l=>def?subcategoryLabel(def,l):c.id}/></section>
    <section className="form-section"><h3>{at('subcategory_icon',lang)}</h3><CoverPicker value={c.icon||''} onChange={icon=>setC({...c,icon})} lang={lang} t={t}/>{!c.icon&&def&&<p className="hint-line">{at('defaults',lang)}: <img className="inline-thumb" src={subcategoryIconPath(c.id)} alt=""/></p>}</section>
   </div>
   <div className="dialog-actions"><small className="muted">{c.version?at('updated',lang)+': '+shortDate(c.updatedAt,lang):at('defaults',lang)}</small><button type="button" className="button" onClick={onClose}>{at('cancel',lang)}</button><button className="button primary" disabled={busy}>{busy?<Loader2 size={16} className="spin"/>:<CheckCircle2 size={16}/>}{at('save',lang)}</button></div>
