@@ -51,20 +51,20 @@ export async function venue(id:string):Promise<Venue>{
 }
 export function canEdit(u:Profile,v:Venue){return u.role==='admin'||(u.role==='partner'&&v.ownerId===u.id)}
 export async function linkedMedia(url:string,ownerId?:string){
+ const rows=await list<{payload:Venue;status:string;owner_id:string}>('cg_venues',
+  {or:'(status.eq.published,owner_id.eq.'+(ownerId||'00000000-0000-0000-0000-000000000000')+')'},
+  'payload,status,owner_id');
+ if(rows.some(({payload:v})=>
+   v.image===url||v.gallery?.includes(url)||v.services?.some(s=>s.image===url)))return true;
  const optionalRows=<T,>(table:string)=>list<T>(table).catch(e=>{
   if(e instanceof DataError&&e.code==='missing_table')return [] as T[];
   throw e;
  });
- const [rows,categoryRows,subcategoryRows]=await Promise.all([
-  list<{payload:Venue;status:string;owner_id:string}>('cg_venues',
-   {or:'(status.eq.published,owner_id.eq.'+(ownerId||'00000000-0000-0000-0000-000000000000')+')'},
-   'payload,status,owner_id'),
+ const [categoryRows,subcategoryRows]=await Promise.all([
   optionalRows<{payload:{image?:string}}>('cg_categories'),
   optionalRows<{payload:{icon?:string}}>('cg_subcategories')
  ]);
- return rows.some(({payload:v})=>
-   v.image===url||v.gallery?.includes(url)||v.services?.some(s=>s.image===url))||
-  categoryRows.some(row=>row.payload?.image===url)||
+ return categoryRows.some(row=>row.payload?.image===url)||
   subcategoryRows.some(row=>row.payload?.icon===url);
 }
 export async function checkVenueMedia(u:Profile,v:{image:string;gallery:string[];services:{image:string}[]}){
