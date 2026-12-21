@@ -17,7 +17,7 @@ import {categories as allCategories,categoryImages,demoVenues,translated,currenc
 import {translate} from '@/lib/i18n';
 import {phases} from '@/lib/roadmap';
 import {venueLocations} from '@/lib/model';
-import {homeCategories,categoryLabel,subcategoryLabel,subcategories,visibleSubcategories,subcategoryIconFallback,subcategoryIconPath,matchesSubcategory} from '@/lib/catalog-design';
+import {homeCategories,categoryLabel,subcategoryLabel,subcategories,visibleSubcategories,hiddenSubcategories,subcategoryIconFallback,subcategoryIconPath,matchesSubcategory} from '@/lib/catalog-design';
 import {CategoryPhoto,NavigationArt} from '@/components/reference-art';
 import {WeatherScene} from '@/components/weather-scene';
 import {guestState} from '@/lib/guest-demo';
@@ -107,7 +107,7 @@ export default function CityGuide({surface='tourist',guest=false}:{surface?:Surf
   const base=worship?{...state,venues:mergeCurated(state.venues,worship.venues,{hidden:state.hiddenGuide,lang:worship.lang})}:state;
   if(surface!=='tourist')return base;
   const enabled=new Set<string>(enabledCategories(state.categoryConfig));
-  return {...base,venues:base.venues.filter(v=>enabled.has(v.category)&&cityOpen(v.city,state.cities))};
+  return {...base,venues:base.venues.filter(v=>enabled.has(v.category)&&cityOpen(v.city,state.cities)&&!hiddenSubcategories.has(v.subcategory))};
  },[state,worship,surface]);
  // Category list per surface: admins manage every category, everyone else sees the enabled ones in the admin's order.
  const categoryList=useMemo(()=>surface==='admin'?(state.categoryConfig?.length?state.categoryConfig.map(c=>c.key):[...allCategories]):enabledCategories(state.categoryConfig),[surface,state.categoryConfig]);
