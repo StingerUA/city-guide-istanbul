@@ -5,7 +5,7 @@ import {demoVenues,isLang,type Venue,type Profile,type AppState,type Surface,typ
 import {AppError} from './errors';
 import {guideAnchorRows,GUIDE_SEED_KEY} from './guide-anchors';
 import {notificationsFor,announcementList} from './notify';
-import {cityConfigs,categoryConfigs,enabledCategories,cityOpen,type CityRow,type CategoryRow} from './content-config';
+import {cityConfigs,categoryConfigs,subcategoryConfigs,enabledCategories,cityOpen,type CityRow,type CategoryRow,type SubcategoryRow} from './content-config';
 export {AppError} from './errors';
 export {boundedBody,sameOrigin} from './http-security';
 
@@ -80,8 +80,10 @@ export async function contentSettings(){
   if(e instanceof DataError&&e.code==='missing_table'){console.error(JSON.stringify({event:'settings_unavailable',table}));return [] as T[]}
   throw e;
  });
- const [cityRows,categoryRows]=await Promise.all([rows<CityRow>('cg_cities'),rows<CategoryRow>('cg_categories')]);
- return {cities:cityConfigs(cityRows),categories:categoryConfigs(categoryRows)};
+ const [cityRows,categoryRows,subcategoryRows]=await Promise.all([
+  rows<CityRow>('cg_cities'),rows<CategoryRow>('cg_categories'),rows<SubcategoryRow>('cg_subcategories')
+ ]);
+ return {cities:cityConfigs(cityRows),categories:categoryConfigs(categoryRows),subcategories:subcategoryConfigs(subcategoryRows)};
 }
 export async function state(surface?:Surface):Promise<AppState>{
  const u=await profile();await seed();
@@ -89,7 +91,8 @@ export async function state(surface?:Surface):Promise<AppState>{
  // A signed-in visitor on the partner site sees only their own partner application, nothing else.
  const settings=await contentSettings();
  const categoryConfig=settings.categories.map(({updatedBy,...c})=>u.role==='admin'?{...c,updatedBy}:{...c,updatedBy:''});
- if(surface==='partner'&&u.role==='tourist')return {user:u,venues:[],bookings:[],favorites:[],reviews:[],feedback:[],categoryConfig,
+ const subcategoryConfig=settings.subcategories.map(({updatedBy,...c})=>u.role==='admin'?{...c,updatedBy}:{...c,updatedBy:''});
+ if(surface==='partner'&&u.role==='tourist')return {user:u,venues:[],bookings:[],favorites:[],reviews:[],feedback:[],categoryConfig,subcategoryConfig,
    partnerRequest:await partnerRequestOf(u.id),mode:'live',revision:new Date().toISOString()};
  const tourist=surface==='tourist'||u.role==='tourist';
  const admin=u.role==='admin'&&!tourist&&surface!=='partner';
@@ -99,7 +102,8 @@ export async function state(surface?:Surface):Promise<AppState>{
    tourist?{or:'(status.eq.published,owner_id.eq.city-guide)'}:admin?{}:{or:'(status.eq.published,owner_id.eq.'+u.id+')'});
  const allVenues=vr.map(x=>({...x.payload,status:x.status||x.payload.status,version:x.version} as Venue));
  const enabled=new Set<string>(enabledCategories(settings.categories));
- const open=(v:Venue)=>v.status==='published'&&enabled.has(v.category)&&cityOpen(v.city,settings.cities);
+ const disabledSubcategories=new Set(settings.subcategories.filter(s=>!s.enabled).map(s=>`${s.category}:${s.id}`));
+ const open=(v:Venue)=>v.status==='published'&&enabled.has(v.category)&&cityOpen(v.city,settings.cities)&&!disabledSubcategories.has(`${v.category}:${v.subcategory}`);
  const hiddenGuide=tourist?allVenues.filter(v=>v.ownerId==='city-guide'&&v.status!=='published').map(v=>v.id):[];
  // Admins manage everything; partners see their own records and what travellers can see; travellers see open places.
  const visible=allVenues.filter(v=>admin||(partner&&v.ownerId===u.id)||open(v));
@@ -137,7 +141,7 @@ export async function state(surface?:Surface):Promise<AppState>{
    favorites:fr.map(x=>x.venue_id),reviews,feedback,
    ...(admin?{users:people.map(x=>({...x.payload,id:x.id,email:x.email,role:accountRole(x.email,x.role)}))}:{}),
    ...(partnerRequests?{partnerRequests}:{}),
-   cities,categoryConfig,...(tourist?{hiddenGuide,notifications}:{}),...(announcements?{announcements}:{}),
+   cities,categoryConfig,subcategoryConfig,...(tourist?{hiddenGuide,notifications}:{}),...(announcements?{announcements}:{}),
    mode:'live',revision:new Date().toISOString()};
 }
 type PartnerRequestRow={user_id:string;status:PartnerRequest['status'];version:number;payload:Partial<PartnerRequest>;created_at:string;updated_at:string};
