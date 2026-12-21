@@ -162,7 +162,7 @@ function ReferenceDiscover({favoritesOnly=false}:{favoritesOnly?:boolean}){
  const[map,setMap]=useState(false);const[mapPlace,setMapPlace]=useState<Venue|null>(null);const[sub,setSub]=useState('');
  useEffect(()=>{setSub('');setMapPlace(null)},[category]);
  const choices=visibleSubcategories(category,state.subcategoryConfig),selectedSub=choices.find(c=>c.id===sub);
- const selectedConfig=selectedSub&&state.subcategoryConfig?.find(item=>item.category===category&&item.id===selectedSub.id);
+ const selectedConfig=selectedSub?state.subcategoryConfig?.find(item=>item.category===category&&item.id===selectedSub.id):undefined;
  const subcategorySearch=selectedSub?subcategoryLabel(selectedSub,lang,selectedConfig?.labels):'';
  const list=state.venues.filter(v=>v.status==='published'&&(city==='all'||v.city===city)&&(category==='all'||v.category===category)&&(!favoritesOnly||isFavorite(v.id))&&(!selectedSub||matchesSubcategory(v.subcategory,selectedSub,selectedConfig?.labels))&&searchText(v.name+' '+v.district+' '+v.subcategory+' '+subcategorySearch+' '+translated(v.description,lang)).includes(searchText(q)));
  // With the visitor's location: nearest first (places without coordinates keep their order at the end).
