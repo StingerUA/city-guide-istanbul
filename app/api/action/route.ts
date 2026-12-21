@@ -39,6 +39,7 @@ export async function POST(req:Request){try{
   if(u.role!=='admin'){
    const settings=await contentSettings();
    if(!enabledCategories(settings.categories).includes(p.category))throw new AppError('unavailable');
+   if(settings.subcategories.find(s=>s.category===p.category&&s.id===p.subcategory)?.enabled===false)throw new AppError('unavailable');
    if(settings.cities.find(c=>c.slug===province.slug)?.status==='hidden')throw new AppError('unavailable');
   }
   await checkVenueMedia(u,p);
@@ -61,7 +62,8 @@ export async function POST(req:Request){try{
   const p=z.object({id:z.string().max(100),value:z.boolean()}).parse(input.data);
   if(p.value){
    const v=await venue(p.id);const settings=await contentSettings();
-   if(!enabledCategories(settings.categories).includes(v.category)||!cityOpen(v.city,settings.cities))throw new AppError('unavailable');
+   if(!enabledCategories(settings.categories).includes(v.category)||!cityOpen(v.city,settings.cities)||
+     settings.subcategories.find(s=>s.category===v.category&&s.id===v.subcategory)?.enabled===false)throw new AppError('unavailable');
    if(v.status!=='published'&&!canEdit(u,v))throw new AppError('forbidden',403);
    await insertIgnore('cg_favorites',[{user_id:u.id,venue_id:p.id}],'user_id,venue_id');
   }else await remove('cg_favorites',{user_id:'eq.'+u.id,venue_id:'eq.'+p.id});
@@ -78,6 +80,7 @@ export async function POST(req:Request){try{
   const v=await venue(p.venueId);
   const settings=await contentSettings();
   if(!enabledCategories(settings.categories).includes(v.category)||!cityOpen(v.city,settings.cities)||
+     settings.subcategories.find(s=>s.category===v.category&&s.id===v.subcategory)?.enabled===false||
      v.status!=='published'||v.bookingType==='none'||!v.open||!v.close)throw new AppError('unavailable');
   const start=new Date(p.date+'T00:00:00Z');
   if(isNaN(start.getTime())||start.toISOString().slice(0,10)!==p.date||
