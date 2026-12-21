@@ -36,7 +36,7 @@ const entries:Partial<Record<Category,Entry[]>> = {
  emergency:[['hospital','Hospital','Hastane','Больница'],['pharmacy','Pharmacy','Eczane','Аптека'],['police','Police','Polis','Полиция'],['consulate','Consulates','Konsolosluklar','Консульства',['consulate','consulate general','embassy','başkonsolosluk','konsolosluk','посольство']],['info','Tourist info','Turizm danışma','Турист. справка',['tourist information','danisma']]],
 };
 /** Kept in the data (places and admin can still use them) but not offered to travellers for now. */
-export const hiddenSubcategories=new Set<string>(['arabic-dance','striptease']);
+export const hiddenSubcategories=new Set<string>(['arabic-dance','striptease','info']);
 /** Icons that are not drawn yet use a similar one until public/category-icons/<id>.webp exists. */
 export const subcategoryIconFallback:Record<string,string>={consulate:'info',hamam:'beauty-center',sauna:'pool','national-palaces':'historic'};
 /** New icon assets are stored with a `p-` prefix and PNG extension. */
