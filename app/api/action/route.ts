@@ -5,7 +5,7 @@ import {AppError,profile,venue,canEdit,checkVenueMedia,boundedBody,seed,state,ha
 import {list,insert,insertIgnore,patch,remove,dataRequest,DataError} from '@/lib/supabase/data';
 import {venueInput,bookingInput,image} from '@/lib/validation';
 import {notify} from '@/lib/notify';
-import {provinceOf,provinceBySlug,enabledCategories,cityOpen} from '@/lib/content-config';
+import {provinceOf,provinceBySlug,enabledCategories,cityOpen,subcategoryEnabled} from '@/lib/content-config';
 import {subcategories as defaultSubcategories} from '@/lib/catalog-design';
 import {isAdminEmail} from '@/lib/access-policy';
 import {categories,languageOptions,istanbulDate,venueLocations,type Venue,type Booking,type Review,type Profile} from '@/lib/model';
@@ -39,7 +39,7 @@ export async function POST(req:Request){try{
   if(u.role!=='admin'){
    const settings=await contentSettings();
    if(!enabledCategories(settings.categories).includes(p.category))throw new AppError('unavailable');
-   if(settings.subcategories.find(s=>s.category===p.category&&s.id===p.subcategory)?.enabled===false)throw new AppError('unavailable');
+   if(!subcategoryEnabled(p.category,p.subcategory,settings.subcategories))throw new AppError('unavailable');
    if(settings.cities.find(c=>c.slug===province.slug)?.status==='hidden')throw new AppError('unavailable');
   }
   await checkVenueMedia(u,p);
@@ -63,7 +63,7 @@ export async function POST(req:Request){try{
   if(p.value){
    const v=await venue(p.id);const settings=await contentSettings();
    if(!enabledCategories(settings.categories).includes(v.category)||!cityOpen(v.city,settings.cities)||
-     settings.subcategories.find(s=>s.category===v.category&&s.id===v.subcategory)?.enabled===false)throw new AppError('unavailable');
+     !subcategoryEnabled(v.category,v.subcategory,settings.subcategories))throw new AppError('unavailable');
    if(v.status!=='published'&&!canEdit(u,v))throw new AppError('forbidden',403);
    await insertIgnore('cg_favorites',[{user_id:u.id,venue_id:p.id}],'user_id,venue_id');
   }else await remove('cg_favorites',{user_id:'eq.'+u.id,venue_id:'eq.'+p.id});
@@ -80,7 +80,7 @@ export async function POST(req:Request){try{
   const v=await venue(p.venueId);
   const settings=await contentSettings();
   if(!enabledCategories(settings.categories).includes(v.category)||!cityOpen(v.city,settings.cities)||
-     settings.subcategories.find(s=>s.category===v.category&&s.id===v.subcategory)?.enabled===false||
+     !subcategoryEnabled(v.category,v.subcategory,settings.subcategories)||
      v.status!=='published'||v.bookingType==='none'||!v.open||!v.close)throw new AppError('unavailable');
   const start=new Date(p.date+'T00:00:00Z');
   if(isNaN(start.getTime())||start.toISOString().slice(0,10)!==p.date||
