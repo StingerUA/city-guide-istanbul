@@ -75,7 +75,7 @@ export async function checkVenueMedia(u:Profile,v:{image:string;gallery:string[]
 }
 /** Cities (81 provinces) and categories as configured by admins; never-edited rows use the defaults. */
 export async function contentSettings(){
- // Until the settings tables exist (migration 20261213140000) the built-in defaults apply; the app keeps working.
+ // Until each settings table exists, the built-in defaults apply; the app keeps working.
  const rows=<T,>(table:string)=>list<T>(table).catch(e=>{
   if(e instanceof DataError&&e.code==='missing_table'){console.error(JSON.stringify({event:'settings_unavailable',table}));return [] as T[]}
   throw e;
