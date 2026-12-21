@@ -5,7 +5,7 @@ import {demoVenues,isLang,type Venue,type Profile,type AppState,type Surface,typ
 import {AppError} from './errors';
 import {guideAnchorRows,GUIDE_SEED_KEY} from './guide-anchors';
 import {notificationsFor,announcementList} from './notify';
-import {cityConfigs,categoryConfigs,subcategoryConfigs,enabledCategories,cityOpen,type CityRow,type CategoryRow,type SubcategoryRow} from './content-config';
+import {cityConfigs,categoryConfigs,subcategoryConfigs,subcategoryEnabled,enabledCategories,cityOpen,type CityRow,type CategoryRow,type SubcategoryRow} from './content-config';
 export {AppError} from './errors';
 export {boundedBody,sameOrigin} from './http-security';
 
@@ -112,8 +112,8 @@ export async function state(surface?:Surface):Promise<AppState>{
    tourist?{or:'(status.eq.published,owner_id.eq.city-guide)'}:admin?{}:{or:'(status.eq.published,owner_id.eq.'+u.id+')'});
  const allVenues=vr.map(x=>({...x.payload,status:x.status||x.payload.status,version:x.version} as Venue));
  const enabled=new Set<string>(enabledCategories(settings.categories));
- const disabledSubcategories=new Set(settings.subcategories.filter(s=>!s.enabled).map(s=>`${s.category}:${s.id}`));
- const open=(v:Venue)=>v.status==='published'&&enabled.has(v.category)&&cityOpen(v.city,settings.cities)&&!disabledSubcategories.has(`${v.category}:${v.subcategory}`);
+ const open=(v:Venue)=>v.status==='published'&&enabled.has(v.category)&&cityOpen(v.city,settings.cities)&&
+  subcategoryEnabled(v.category,v.subcategory,settings.subcategories);
  const hiddenGuide=tourist?allVenues.filter(v=>v.ownerId==='city-guide'&&v.status!=='published').map(v=>v.id):[];
  // Admins manage everything; partners see their own records and what travellers can see; travellers see open places.
  const visible=allVenues.filter(v=>admin||(partner&&v.ownerId===u.id)||open(v));
