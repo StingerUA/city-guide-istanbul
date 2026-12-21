@@ -36,7 +36,7 @@ import {GuidePlaceCard,GuideSheet} from '@/components/guide-card';
 import {PartnerApply,PartnerRequestsPanel,PartnerChecklist} from '@/components/partner';
 import {NotificationBell,NotificationSettings,AnnouncementsPage} from '@/components/notifications';
 import {CitiesPage,CategoriesPage,DataQualityPage,ContentControlPanel,SourceFields,StatusPill,sourceLabel} from '@/components/admin-content';
-import {cityConfigs,provinceOf,enabledCategories,cityOpen,categoryLabelOverride,citiesWith,type CityConfig} from '@/lib/content-config';
+import {cityConfigs,provinceOf,enabledCategories,cityOpen,subcategoryEnabled,categoryLabelOverride,citiesWith,type CityConfig} from '@/lib/content-config';
 import {sourceOf,checkedOn} from '@/lib/data-quality';
 import {adminWord,at} from '@/lib/admin-i18n';
 import {lt} from '@/lib/layout-i18n';
@@ -107,9 +107,8 @@ export default function CityGuide({surface='tourist',guest=false}:{surface?:Surf
   const base=worship?{...state,venues:mergeCurated(state.venues,worship.venues,{hidden:state.hiddenGuide,lang:worship.lang})}:state;
   if(surface!=='tourist')return base;
   const enabled=new Set<string>(enabledCategories(state.categoryConfig));
-  const disabledSubcategories=new Set((state.subcategoryConfig||[]).filter(item=>!item.enabled).map(item=>`${item.category}:${item.id}`));
   return {...base,venues:base.venues.filter(v=>enabled.has(v.category)&&cityOpen(v.city,state.cities)&&
-   (state.subcategoryConfig?.length?!disabledSubcategories.has(`${v.category}:${v.subcategory}`):!hiddenSubcategories.has(v.subcategory)))};
+   subcategoryEnabled(v.category,v.subcategory,state.subcategoryConfig||[]))};
  },[state,worship,surface]);
  // Category list per surface: admins manage every category, everyone else sees the enabled ones in the admin's order.
  const categoryList=useMemo(()=>surface==='admin'?(state.categoryConfig?.length?state.categoryConfig.map(c=>c.key):[...allCategories]):enabledCategories(state.categoryConfig),[surface,state.categoryConfig]);
