@@ -299,7 +299,7 @@ export async function POST(req:Request){try{
   if(u.role!=='admin')throw new AppError('forbidden',403);
   const labels=z.object(Object.fromEntries(languageOptions.map(o=>[o.value,z.string().trim().max(60).optional()])));
   const p=z.object({id:z.string().trim().min(1).max(60),category:z.enum(categories),enabled:z.boolean(),
-   version:z.number().int().min(0),labels,icon}).parse(input.data);
+   version:z.number().int().min(0),labels,icon:image}).parse(input.data);
   const items=defaultSubcategories[p.category]||[];
   const index=items.findIndex(item=>item.id===p.id);
   if(index<0)throw new AppError('invalid_input');
