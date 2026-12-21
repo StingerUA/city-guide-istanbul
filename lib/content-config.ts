@@ -1,6 +1,6 @@
 import provinceData from './provinces.json';
 import {categories,visibleCategories,searchText,type Category,type Lang} from './model';
-import {subcategories as defaultSubcategories,hiddenSubcategories} from './catalog-design';
+import {subcategories as defaultSubcategories,hiddenSubcategories,matchesSubcategory} from './catalog-design';
 
 /**
  * City Guide is organised by city: all 81 provinces of Türkiye are known to the app, and admins decide
@@ -68,6 +68,17 @@ export function subcategoryConfigs(rows:SubcategoryRow[]=[]):SubcategoryConfig[]
    position:r?r.position:index,labels:r?.payload?.labels||{},icon:r?.payload?.icon||'',
    version:r?.version||0,updatedAt:r?.updated_at||'',updatedBy:r?.updated_by||''};
  })).sort((a,b)=>categories.indexOf(a.category)-categories.indexOf(b.category)||a.position-b.position);
+}
+
+/** Resolve a stored venue subcategory whether it contains a stable id or a localized display label. */
+export function subcategoryEnabled(category:string,value:string,config:readonly SubcategoryConfig[]=[]):boolean{
+ const item=(defaultSubcategories[category]||[]).find(candidate=>{
+  const stored=config.find(row=>row.category===category&&row.id===candidate.id);
+  return matchesSubcategory(value,candidate,stored?.labels);
+ });
+ if(!item)return true;
+ const stored=config.find(row=>row.category===category&&row.id===item.id);
+ return stored?.enabled??!hiddenSubcategories.has(item.id);
 }
 
 export function enabledCategories(config:CategoryConfig[]|undefined):Category[]{
