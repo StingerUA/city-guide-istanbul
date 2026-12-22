@@ -13,7 +13,7 @@ interface CloudflareEnv {
   /** R2 bucket city-guide-media: short Wikimedia Commons clips served under /media/ */
   MEDIA?:R2Bucket;
   /** Password gate for the private investor relations page. */
-  INVESTOR_PAGE_PASSWORD?:string;
+  INVESTOR_PASSWORD_HASH?:string;
   /** Random HMAC key used to sign investor access cookies. */
   INVESTOR_SESSION_SECRET?:string;
   SUPABASE_URL?:string;
