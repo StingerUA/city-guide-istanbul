@@ -159,11 +159,18 @@ function ManagementDiscover({favoritesOnly=false}:{favoritesOnly?:boolean}){cons
 function ReferenceDiscover({favoritesOnly=false}:{favoritesOnly?:boolean}){
  const g=useGuide();const{surface,state,t,lang,city,detail,navigate,isFavorite,here,catalogQuery:q,setCatalogQuery:setQ,catalogCategory:category,setCatalogCategory:setCategory}=g;
  const[map,setMap]=useState(false);const[mapPlace,setMapPlace]=useState<Venue|null>(null);const[sub,setSub]=useState('');
- useEffect(()=>{setSub('');setMapPlace(null)},[category]);
+ const[barberFilter,setBarberFilter]=useState<'all'|'men'|'both'|'women'>('all');
+ const[alcoholFilter,setAlcoholFilter]=useState<'all'|'with'|'without'>('all');
+ useEffect(()=>{setSub('');setMapPlace(null);setBarberFilter('all');setAlcoholFilter('all')},[category]);
  const choices=visibleSubcategories(category,state.subcategoryConfig),selectedSub=choices.find(c=>c.id===sub);
  const selectedConfig=selectedSub?state.subcategoryConfig?.find(item=>item.category===category&&item.id===selectedSub.id):undefined;
  const subcategorySearch=selectedSub?subcategoryLabel(selectedSub,lang,selectedConfig?.labels):'';
- const list=state.venues.filter(v=>v.status==='published'&&(city==='all'||v.city===city)&&(category==='all'||v.category===category)&&(!favoritesOnly||isFavorite(v.id))&&(!selectedSub||matchesSubcategory(v.subcategory,selectedSub,selectedConfig?.labels))&&searchText(v.name+' '+v.district+' '+v.subcategory+' '+subcategorySearch+' '+translated(v.description,lang)).includes(searchText(q)));
+ const isCoiffeurSection=category==='beauty'&&selectedSub?.id==='coiffeur';
+ const list=state.venues.filter(v=>v.status==='published'&&(city==='all'||v.city===city)&&(category==='all'||v.category===category)&&(!favoritesOnly||isFavorite(v.id))&&
+  (!selectedSub||matchesSubcategory(v.subcategory,selectedSub,selectedConfig?.labels))&&
+  (!isCoiffeurSection||barberFilter==='all'||(v.barberAudience||'both')===barberFilter)&&
+  (category!=='restaurant'||alcoholFilter==='all'||(alcoholFilter==='with'?v.alcohol:!v.alcohol))&&
+  searchText(v.name+' '+v.district+' '+v.subcategory+' '+subcategorySearch+' '+translated(v.description,lang)).includes(searchText(q)));
  // With the visitor's location: nearest first (places without coordinates keep their order at the end).
  if(here)list.sort((a,b)=>(hasCoordinates(a)?distanceKm(here,{lat:a.lat,lng:a.lng}):1e9)-(hasCoordinates(b)?distanceKm(here,{lat:b.lat,lng:b.lng}):1e9));
  const mapList=list.filter(hasCoordinates);
@@ -172,6 +179,23 @@ function ReferenceDiscover({favoritesOnly=false}:{favoritesOnly?:boolean}){
   <div className="reference-category-heading"><h1>{title}</h1>{mapList.length>0&&<button className="reference-map-button" aria-pressed={map} onClick={()=>setMap(!map)}><svg viewBox="0 0 38 42" aria-hidden="true"><ellipse cx="19" cy="37" rx="11" ry="4" fill="#5ac4df"/><path d="M19 36S5 22 5 14a14 14 0 0 1 28 0c0 8-14 22-14 22Z" fill="#ef535c" stroke="#cb3543" strokeWidth="2"/><circle cx="19" cy="14" r="6" fill="white"/></svg><span>{t(map?'showList':'showMap')}</span></button>}</div>
   {category==='all'&&<><form className="tourist-search" onSubmit={e=>e.preventDefault()}><Input value={q} onChange={e=>setQ(e.target.value)} placeholder="Ask Me!" aria-label={t('search')}/><button type="button" className="tourist-search-ai" onClick={()=>navigate('assistant')} aria-label="AI assistant" title="AI assistant"><Sparkles size={20}/></button><Search size={23}/></form><div className="reference-category-picker">{g.categories.map(c=><button key={c} onClick={()=>{setCategory(c);setQ('')}}>{categoryLabel(c,lang,t,categoryLabelOverride(state.categoryConfig,c,lang))}</button>)}</div></>}
   {!!choices.length&&<div className="reference-subcategories" role="group" aria-label={t('subcategory')}>{choices.map(c=>{const config=state.subcategoryConfig?.find(item=>item.category===category&&item.id===c.id);return <button key={c.id} className={sub===c.id?'active':''} aria-pressed={sub===c.id} onClick={()=>setSub(sub===c.id?'':c.id)}><span className="reference-icon-frame"><img src={subcategoryIconPath(c.id,config?.icon)} alt="" width={34} height={34} decoding="async" onError={e=>{const img=e.currentTarget;if(!img.dataset.fb){img.dataset.fb="1";img.src=subcategoryIconPath(c.id)}}}/></span><span>{subcategoryLabel(c,lang,config?.labels)}</span></button>})}</div>}
+  {category==='restaurant'&&<div className="reference-filter-panel" role="group" aria-label={t('restaurantAlcoholFilter')}>
+   <span>{t('restaurantAlcoholFilter')}</span>
+   <div className="reference-filter-options">
+    <button type="button" className={alcoholFilter==='all'?'active':''} aria-pressed={alcoholFilter==='all'} onClick={()=>setAlcoholFilter('all')}>{t('all')}</button>
+    <button type="button" className={alcoholFilter==='with'?'active':''} aria-pressed={alcoholFilter==='with'} onClick={()=>setAlcoholFilter('with')}>{t('withAlcohol')}</button>
+    <button type="button" className={alcoholFilter==='without'?'active':''} aria-pressed={alcoholFilter==='without'} onClick={()=>setAlcoholFilter('without')}>{t('withoutAlcohol')}</button>
+   </div>
+  </div>}
+  {isCoiffeurSection&&<div className="reference-filter-panel" role="group" aria-label={t('barberAudience')}>
+   <span>{t('barberAudience')}</span>
+   <div className="reference-filter-options">
+    <button type="button" className={barberFilter==='all'?'active':''} aria-pressed={barberFilter==='all'} onClick={()=>setBarberFilter('all')}>{t('all')}</button>
+    <button type="button" className={barberFilter==='men'?'active':''} aria-pressed={barberFilter==='men'} onClick={()=>setBarberFilter('men')}>{t('barberMen')}</button>
+    <button type="button" className={barberFilter==='both'?'active':''} aria-pressed={barberFilter==='both'} onClick={()=>setBarberFilter('both')}>{t('barberBoth')}</button>
+    <button type="button" className={barberFilter==='women'?'active':''} aria-pressed={barberFilter==='women'} onClick={()=>setBarberFilter('women')}>{t('barberWomen')}</button>
+   </div>
+  </div>}
   {category==='pray'&&!q&&g.worship&&<WorshipRoutes routes={g.worship.routes} venues={state.venues} lang={lang} onOpen={detail}/>}
   {q&&category!=='all'&&<button className="text-button reference-clear" onClick={()=>setQ('')}>{q} · {t('clear')}</button>}
   {map&&mapList.length>0?<div className="map-layout"><div className="map-places">{mapList.map(v=><button key={v.id} className={'map-place '+((mapPlace?.id||mapList[0]?.id)===v.id?'active':'')} onClick={()=>setMapPlace(v)}><Photo v={v}/><span><b>{v.name}</b><small>{v.district}</small></span></button>)}</div><div className="map-frame"><VenueCatalogMap lang={lang} venues={mapList} selected={mapPlace&&mapList.some(v=>v.id===mapPlace.id)?mapPlace:mapList[0]} onPlace={setMapPlace}/><button className="button primary" onClick={()=>detail(mapPlace&&mapList.some(v=>v.id===mapPlace.id)?mapPlace:mapList[0])}>{t('details')}</button></div></div>:<div className={surface==='tourist'?'reference-place-list':'places-grid'}>{list.map(v=>surface==='tourist'?<MinimalPlaceCard key={v.id} v={v}/>:<PlaceCard key={v.id} v={v}/>)}</div>}
