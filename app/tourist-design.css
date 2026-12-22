@@ -204,3 +204,15 @@ html[data-mode=dark] .reference-guide .reference-icon-frame img{filter:drop-shad
 @media (prefers-reduced-motion:reduce){
  .reference-guide *{transition:none!important}
 }
+
+/* Restaurant and barber service filters */
+.reference-guide .reference-filter-panel{display:flex;flex-direction:column;gap:9px;padding:12px 14px;border:1px solid var(--ui-line);border-radius:18px;background:var(--ui-card)}
+.reference-guide .reference-filter-panel>span{font-size:13px;font-weight:700;color:var(--ui-muted)}
+.reference-guide .reference-filter-options{display:flex;flex-wrap:wrap;gap:8px}
+.reference-guide .reference-filter-options>button{flex:0 0 auto;min-height:38px;padding:0 15px;border:1px solid var(--ui-line);border-radius:20px;background:transparent;color:var(--ui-ink);font-size:13px;font-weight:600;cursor:pointer}
+.reference-guide .reference-filter-options>button.active{background:var(--ui-ink);border-color:var(--ui-ink);color:var(--ui-bg);font-weight:700}
+@media(max-width:560px){
+ .reference-guide .reference-filter-panel{padding:11px 12px;border-radius:15px}
+ .reference-guide .reference-filter-options{gap:6px}
+ .reference-guide .reference-filter-options>button{min-height:36px;padding:0 12px;font-size:12px}
+}
