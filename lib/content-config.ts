@@ -65,8 +65,10 @@ export function subcategoryConfigs(rows:SubcategoryRow[]=[]):SubcategoryConfig[]
  return Object.entries(defaultSubcategories).flatMap(([category,items])=>items.map((item,index)=>{
   const key=`${category}:${item.id}`;
   const current=stored.get(key);
-  // Preserve old labels and visibility, but create the new Museums row at version 0 on first edit.
-  const legacy=category==='museum'&&item.id==='national-palaces'?stored.get(`history:${item.id}`):undefined;
+  // Retain visibility, icon and translated labels when legacy subcategories move between categories.
+  const legacyCategory=category==='museum'&&item.id==='national-palaces'?'history':
+   category==='fun'&&(item.id==='hamam'||item.id==='sauna')?'beauty':undefined;
+  const legacy=legacyCategory?stored.get(`${legacyCategory}:${item.id}`):undefined;
   const source=current||legacy;
   return {id:item.id,category:category as Category,enabled:source?source.enabled:!hiddenSubcategories.has(item.id),
    position:source?source.position:index,labels:source?.payload?.labels||{},icon:source?.payload?.icon||'',
