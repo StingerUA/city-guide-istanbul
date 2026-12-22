@@ -378,3 +378,10 @@ button.notify-row:hover{background:var(--ui-soft)}
 @media (max-width:860px){.announce-grid{grid-template-columns:1fr}}
 @media (max-width:560px){.notify-panel{left:12px;right:12px!important;width:auto}}
 @media (prefers-reduced-motion:reduce){.notify-bell.has-unread svg,.notify-panel,.notify-badge{animation:none}}
+
+/* Barber audience selector in the venue editor */
+.barber-audience-editor{grid-column:1/-1;display:flex;flex-direction:column;gap:9px;min-width:0}
+.barber-audience-editor>span{font-size:12px;font-weight:700;color:var(--ui-muted)}
+.barber-audience-options{display:flex;flex-wrap:wrap;gap:8px}
+.barber-audience-options .button{min-height:38px}
+@media(max-width:560px){.barber-audience-options{gap:6px}.barber-audience-options .button{flex:1 1 auto;min-width:0}}
