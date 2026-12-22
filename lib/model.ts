@@ -30,7 +30,7 @@ export function venueLocations(v:Pick<Venue,'locations'|'address'|'lat'|'lng'|'n
  return v.locations?.length?v.locations:[{id:'main',label:v.name,address:v.address,lat:v.lat,lng:v.lng}];
 }
 export type Service={id:string;name:Localized;price:number;duration:number;image:string};
-export type Venue={id:string;name:string;category:Category;subcategory:string;city:string;district:string;address:string;lat:number;lng:number;description:Localized;image:string;gallery:string[];locations?:VenueLocation[];phone:string;website:string;open:string;close:string;price:number;currency:'TRY'|'USD'|'EUR';bookingType:'table'|'rental'|'appointment'|'ticket'|'stay'|'none';capacity:number;alcohol:boolean;status:'draft'|'pending'|'published'|'archived';isDemo:boolean;ownerId:string;updatedAt:string;version:number;discount:number;services:Service[];worship?:WorshipInfo;place?:GuideInfo;guide?:'worship'|'place';
+export type Venue={id:string;name:string;category:Category;subcategory:string;city:string;district:string;address:string;lat:number;lng:number;description:Localized;image:string;gallery:string[];locations?:VenueLocation[];phone:string;website:string;open:string;close:string;price:number;currency:'TRY'|'USD'|'EUR';bookingType:'table'|'rental'|'appointment'|'ticket'|'stay'|'none';capacity:number;alcohol:boolean;barberAudience?:'men'|'both'|'women';status:'draft'|'pending'|'published'|'archived';isDemo:boolean;ownerId:string;updatedAt:string;version:number;discount:number;services:Service[];worship?:WorshipInfo;place?:GuideInfo;guide?:'worship'|'place';
  /** Where the information comes from, when it was last confirmed (YYYY-MM-DD) and who saved it last. */
  source?:DataSource;checkedAt?:string;updatedBy?:string};
 export type Surface='admin'|'partner'|'tourist';
