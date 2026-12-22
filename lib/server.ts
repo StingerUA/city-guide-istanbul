@@ -5,7 +5,7 @@ import {demoVenues,isLang,type Venue,type Profile,type AppState,type Surface,typ
 import {AppError} from './errors';
 import {guideAnchorRows,GUIDE_SEED_KEY} from './guide-anchors';
 import {notificationsFor,announcementList} from './notify';
-import {cityConfigs,categoryConfigs,enabledCategories,cityOpen,type CityRow,type CategoryRow} from './content-config';
+import {cityConfigs,categoryConfigs,subcategoryConfigs,subcategoryEnabled,enabledCategories,cityOpen,type CityRow,type CategoryRow,type SubcategoryRow} from './content-config';
 export {AppError} from './errors';
 export {boundedBody,sameOrigin} from './http-security';
 
@@ -52,10 +52,20 @@ export async function venue(id:string):Promise<Venue>{
 export function canEdit(u:Profile,v:Venue){return u.role==='admin'||(u.role==='partner'&&v.ownerId===u.id)}
 export async function linkedMedia(url:string,ownerId?:string){
  const rows=await list<{payload:Venue;status:string;owner_id:string}>('cg_venues',
-   {or:'(status.eq.published,owner_id.eq.'+(ownerId||'00000000-0000-0000-0000-000000000000')+')'},
-   'payload,status,owner_id');
- return rows.some(({payload:v})=>
-   v.image===url||v.gallery?.includes(url)||v.services?.some(s=>s.image===url));
+  {or:'(status.eq.published,owner_id.eq.'+(ownerId||'00000000-0000-0000-0000-000000000000')+')'},
+  'payload,status,owner_id');
+ if(rows.some(({payload:v})=>
+   v.image===url||v.gallery?.includes(url)||v.services?.some(s=>s.image===url)))return true;
+ const optionalRows=<T,>(table:string)=>list<T>(table).catch(e=>{
+  if(e instanceof DataError&&e.code==='missing_table')return [] as T[];
+  throw e;
+ });
+ const [categoryRows,subcategoryRows]=await Promise.all([
+  optionalRows<{payload:{image?:string}}>('cg_categories'),
+  optionalRows<{payload:{icon?:string}}>('cg_subcategories')
+ ]);
+ return categoryRows.some(row=>row.payload?.image===url)||
+  subcategoryRows.some(row=>row.payload?.icon===url);
 }
 export async function checkVenueMedia(u:Profile,v:{image:string;gallery:string[];services:{image:string}[]}){
  const refs=[...new Set([v.image,...v.gallery,...v.services.map(s=>s.image)].filter(s=>s.startsWith('/api/media/')))];
@@ -75,13 +85,15 @@ export async function checkVenueMedia(u:Profile,v:{image:string;gallery:string[]
 }
 /** Cities (81 provinces) and categories as configured by admins; never-edited rows use the defaults. */
 export async function contentSettings(){
- // Until the settings tables exist (migration 20261213140000) the built-in defaults apply; the app keeps working.
+ // Until each settings table exists, the built-in defaults apply; the app keeps working.
  const rows=<T,>(table:string)=>list<T>(table).catch(e=>{
   if(e instanceof DataError&&e.code==='missing_table'){console.error(JSON.stringify({event:'settings_unavailable',table}));return [] as T[]}
   throw e;
  });
- const [cityRows,categoryRows]=await Promise.all([rows<CityRow>('cg_cities'),rows<CategoryRow>('cg_categories')]);
- return {cities:cityConfigs(cityRows),categories:categoryConfigs(categoryRows)};
+ const [cityRows,categoryRows,subcategoryRows]=await Promise.all([
+  rows<CityRow>('cg_cities'),rows<CategoryRow>('cg_categories'),rows<SubcategoryRow>('cg_subcategories')
+ ]);
+ return {cities:cityConfigs(cityRows),categories:categoryConfigs(categoryRows),subcategories:subcategoryConfigs(subcategoryRows)};
 }
 export async function state(surface?:Surface):Promise<AppState>{
  const u=await profile();await seed();
@@ -89,7 +101,8 @@ export async function state(surface?:Surface):Promise<AppState>{
  // A signed-in visitor on the partner site sees only their own partner application, nothing else.
  const settings=await contentSettings();
  const categoryConfig=settings.categories.map(({updatedBy,...c})=>u.role==='admin'?{...c,updatedBy}:{...c,updatedBy:''});
- if(surface==='partner'&&u.role==='tourist')return {user:u,venues:[],bookings:[],favorites:[],reviews:[],feedback:[],categoryConfig,
+ const subcategoryConfig=settings.subcategories.map(({updatedBy,...c})=>u.role==='admin'?{...c,updatedBy}:{...c,updatedBy:''});
+ if(surface==='partner'&&u.role==='tourist')return {user:u,venues:[],bookings:[],favorites:[],reviews:[],feedback:[],categoryConfig,subcategoryConfig,
    partnerRequest:await partnerRequestOf(u.id),mode:'live',revision:new Date().toISOString()};
  const tourist=surface==='tourist'||u.role==='tourist';
  const admin=u.role==='admin'&&!tourist&&surface!=='partner';
@@ -99,7 +112,8 @@ export async function state(surface?:Surface):Promise<AppState>{
    tourist?{or:'(status.eq.published,owner_id.eq.city-guide)'}:admin?{}:{or:'(status.eq.published,owner_id.eq.'+u.id+')'});
  const allVenues=vr.map(x=>({...x.payload,status:x.status||x.payload.status,version:x.version} as Venue));
  const enabled=new Set<string>(enabledCategories(settings.categories));
- const open=(v:Venue)=>v.status==='published'&&enabled.has(v.category)&&cityOpen(v.city,settings.cities);
+ const open=(v:Venue)=>v.status==='published'&&enabled.has(v.category)&&cityOpen(v.city,settings.cities)&&
+  subcategoryEnabled(v.category,v.subcategory,settings.subcategories);
  const hiddenGuide=tourist?allVenues.filter(v=>v.ownerId==='city-guide'&&v.status!=='published').map(v=>v.id):[];
  // Admins manage everything; partners see their own records and what travellers can see; travellers see open places.
  const visible=allVenues.filter(v=>admin||(partner&&v.ownerId===u.id)||open(v));
@@ -137,7 +151,7 @@ export async function state(surface?:Surface):Promise<AppState>{
    favorites:fr.map(x=>x.venue_id),reviews,feedback,
    ...(admin?{users:people.map(x=>({...x.payload,id:x.id,email:x.email,role:accountRole(x.email,x.role)}))}:{}),
    ...(partnerRequests?{partnerRequests}:{}),
-   cities,categoryConfig,...(tourist?{hiddenGuide,notifications}:{}),...(announcements?{announcements}:{}),
+   cities,categoryConfig,subcategoryConfig,...(tourist?{hiddenGuide,notifications}:{}),...(announcements?{announcements}:{}),
    mode:'live',revision:new Date().toISOString()};
 }
 type PartnerRequestRow={user_id:string;status:PartnerRequest['status'];version:number;payload:Partial<PartnerRequest>;created_at:string;updated_at:string};

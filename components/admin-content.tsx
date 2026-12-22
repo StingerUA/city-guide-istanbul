@@ -8,7 +8,8 @@ import {Textarea} from '@/components/ui/textarea';
 import {Switch} from '@/components/ui/switch';
 import VenueGeoMap from '@/components/venue-geo-map';
 import {categories as allCategories,categoryImages,istanbulDate,languageOptions,searchText,type AppState,type Lang,type Venue} from '@/lib/model';
-import {cityConfigs,categoryConfigs,provinceOf,regions,cityStatuses,type CityConfig,type CategoryConfig,type CityStatus} from '@/lib/content-config';
+import {cityConfigs,categoryConfigs,subcategoryConfigs,provinceOf,regions,cityStatuses,type CityConfig,type CategoryConfig,type SubcategoryConfig,type CityStatus} from '@/lib/content-config';
+import {subcategories as baseSubcategories,subcategoryIconPath,subcategoryLabel,matchesSubcategory} from '@/lib/catalog-design';
 import {issuesOf,issueKinds,sourceOf,sourceKinds,checkedOn,type Issue,type DataSource} from '@/lib/data-quality';
 import {at} from '@/lib/admin-i18n';
 import {translate} from '@/lib/i18n';
@@ -134,6 +135,7 @@ function CityEditor({city,lang,t,busy,mutate,onClose}:{city:CityConfig;lang:Lang
 function categoryCover(c:CategoryConfig){return c.image||categoryImages[c.key]||''}
 export function CategoriesPage({state,lang,t,mutate,busy}:Base){
  const list=state.categoryConfig?.length?state.categoryConfig:categoryConfigs();
+ const [view,setView]=useState<'categories'|'subcategories'>('categories');
  const [editing,setEditing]=useState<CategoryConfig|null>(null);
  const counts=useMemo(()=>{const m=new Map<string,number>();for(const v of state.venues)m.set(v.category,(m.get(v.category)||0)+1);return m},[state.venues]);
  function move(index:number,step:number){
@@ -143,15 +145,21 @@ export function CategoriesPage({state,lang,t,mutate,busy}:Base){
  }
  return <>
   <Title title={at('categories',lang)} text={at('categories_text',lang)}/>
-  <p className="hint-line">{at('category_off_note',lang)}</p>
-  <div className="panel category-admin-list">{list.map((c,i)=><article className={'category-admin-row'+(c.enabled?'':' off')} key={c.key}>
-   <div className="category-admin-order"><button className="icon-button" disabled={busy||i===0} onClick={()=>move(i,-1)} aria-label={at('move_up',lang)}><ArrowUp size={16}/></button><button className="icon-button" disabled={busy||i===list.length-1} onClick={()=>move(i,1)} aria-label={at('move_down',lang)}><ArrowDown size={16}/></button></div>
-   <div className="category-admin-thumb">{categoryCover(c)?<img src={categoryCover(c)} alt="" loading="lazy"/>:<LayoutGrid size={22}/>}</div>
-   <div className="category-admin-copy"><h3>{c.labels[lang]?.trim()||t(c.key)}</h3><p><code>{c.key}</code> · {at('places_n',lang,{n:counts.get(c.key)||0})}</p></div>
-   <label className="switch-label"><Switch checked={c.enabled} disabled={busy} onCheckedChange={enabled=>void mutate('saveCategory',{key:c.key,enabled,version:c.version,labels:c.labels,image:c.image},true)}/>{at(c.enabled?'enabled':'disabled',lang)}</label>
-   <button className="button small" onClick={()=>setEditing(c)}><Pencil size={15}/>{t('edit')}</button>
-  </article>)}</div>
-  {editing&&<CategoryEditor category={editing} lang={lang} t={t} busy={busy} mutate={mutate} onClose={()=>setEditing(null)}/>}
+  <div className="category-admin-switcher" role="tablist" aria-label={at('categories',lang)}>
+   <button type="button" role="tab" aria-selected={view==='categories'} className={'button'+(view==='categories'?' active':'')} onClick={()=>setView('categories')}>{at('categories',lang)}</button>
+   <button type="button" role="tab" aria-selected={view==='subcategories'} className={'button'+(view==='subcategories'?' active':'')} onClick={()=>setView('subcategories')}>{at('subcategories',lang)}</button>
+  </div>
+  {view==='categories'?<>
+   <p className="hint-line">{at('category_off_note',lang)}</p>
+   <div className="panel category-admin-list">{list.map((c,i)=><article className={'category-admin-row'+(c.enabled?'':' off')} key={c.key}>
+    <div className="category-admin-order"><button className="icon-button" disabled={busy||i===0} onClick={()=>move(i,-1)} aria-label={at('move_up',lang)}><ArrowUp size={16}/></button><button className="icon-button" disabled={busy||i===list.length-1} onClick={()=>move(i,1)} aria-label={at('move_down',lang)}><ArrowDown size={16}/></button></div>
+    <div className="category-admin-thumb">{categoryCover(c)?<img src={categoryCover(c)} alt="" loading="lazy"/>:<LayoutGrid size={22}/>}</div>
+    <div className="category-admin-copy"><h3>{c.labels[lang]?.trim()||t(c.key)}</h3><p><code>{c.key}</code> · {at('places_n',lang,{n:counts.get(c.key)||0})}</p></div>
+    <label className="switch-label"><Switch checked={c.enabled} disabled={busy} onCheckedChange={enabled=>void mutate('saveCategory',{key:c.key,enabled,version:c.version,labels:c.labels,image:c.image},true)}/>{at(c.enabled?'enabled':'disabled',lang)}</label>
+    <button className="button small" onClick={()=>setEditing(c)}><Pencil size={15}/>{t('edit')}</button>
+   </article>)}</div>
+   {editing&&<CategoryEditor category={editing} lang={lang} t={t} busy={busy} mutate={mutate} onClose={()=>setEditing(null)}/>}
+  </>:<SubcategoriesAdmin state={state} lang={lang} t={t} mutate={mutate} busy={busy}/>}
  </>;
 }
 function CategoryEditor({category,lang,t,busy,mutate,onClose}:{category:CategoryConfig;lang:Lang;t:Translate;busy:boolean;mutate:Mutate;onClose:()=>void}){
@@ -168,6 +176,65 @@ function CategoryEditor({category,lang,t,busy,mutate,onClose}:{category:Category
    <label className="switch-label"><Switch checked={c.enabled} onCheckedChange={enabled=>setC({...c,enabled})}/>{at(c.enabled?'enabled':'disabled',lang)}</label>
    <section className="form-section"><h3>{at('names',lang)}</h3><LangTexts value={c.labels} onChange={labels=>setC({...c,labels})} lang={lang} max={60} rows={1} placeholder={l=>at('default_name',lang,{name:translate(c.key,l)})}/></section>
    <section className="form-section"><h3>{at('cover',lang)}</h3><CoverPicker value={c.image||''} onChange={image=>setC({...c,image})} lang={lang} t={t}/>{!c.image&&categoryImages[c.key]&&<p className="hint-line">{at('defaults',lang)}: <img className="inline-thumb" src={categoryImages[c.key]} alt=""/></p>}</section>
+  </div>
+  <div className="dialog-actions"><small className="muted">{c.version?at('updated',lang)+': '+shortDate(c.updatedAt,lang):at('defaults',lang)}</small><button type="button" className="button" onClick={onClose}>{at('cancel',lang)}</button><button className="button primary" disabled={busy}>{busy?<Loader2 size={16} className="spin"/>:<CheckCircle2 size={16}/>}{at('save',lang)}</button></div>
+  </form>
+ </DialogContent></Dialog>;
+}
+function SubcategoriesAdmin({state,lang,t,mutate,busy}:Base){
+ const list=state.subcategoryConfig?.length?state.subcategoryConfig:subcategoryConfigs();
+ const groups=(state.categoryConfig?.length?state.categoryConfig:categoryConfigs())
+  .map(category=>({...category,items:list.filter(item=>item.category===category.key)}))
+  .filter(group=>group.items.length);
+ const [editing,setEditing]=useState<SubcategoryConfig|null>(null);
+ const counts=useMemo(()=>{
+  const out=new Map<string,number>();
+  for(const item of list){
+   const def=(baseSubcategories[item.category]||[]).find(x=>x.id===item.id);
+   out.set(`${item.category}:${item.id}`,def?state.venues.filter(v=>v.category===item.category&&matchesSubcategory(v.subcategory,def,item.labels)).length:0);
+  }
+  return out;
+ },[list,state.venues]);
+ function move(category:string,items:SubcategoryConfig[],index:number,step:number){
+  const target=index+step;if(target<0||target>=items.length)return;
+  const keys=items.map(item=>item.id);[keys[index],keys[target]]=[keys[target],keys[index]];
+  void mutate('subcategoryOrder',{category,keys},true);
+ }
+ return <>
+  <p className="hint-line">{at('subcategory_off_note',lang)}</p>
+  <div className="subcategory-admin-groups">{groups.map(group=><section className="panel subcategory-admin-group" key={group.key}>
+   <header><div><h2>{group.labels[lang]?.trim()||t(group.key)}</h2><small><code>{group.key}</code> · {at('places_n',lang,{n:group.items.reduce((sum,item)=>sum+(counts.get(`${item.category}:${item.id}`)||0),0)})}</small></div></header>
+   <div className="category-admin-list">{group.items.map((item,index)=>{
+    const def=(baseSubcategories[item.category]||[]).find(x=>x.id===item.id);
+    const icon=item.icon||subcategoryIconPath(item.id);
+    const label=def?subcategoryLabel(def,lang,item.labels):item.labels[lang]||item.id;
+    return <article className={'category-admin-row subcategory-admin-row'+(item.enabled?'':' off')} key={item.id}>
+     <div className="category-admin-order"><button className="icon-button" disabled={busy||index===0} onClick={()=>move(group.key,group.items,index,-1)} aria-label={at('move_up',lang)}><ArrowUp size={16}/></button><button className="icon-button" disabled={busy||index===group.items.length-1} onClick={()=>move(group.key,group.items,index,1)} aria-label={at('move_down',lang)}><ArrowDown size={16}/></button></div>
+     <div className="category-admin-thumb subcategory-admin-thumb">{icon?<img src={icon} alt="" loading="lazy"/>:<LayoutGrid size={22}/>}</div>
+     <div className="category-admin-copy"><h3>{label}</h3><p><code>{item.id}</code> · {at('places_n',lang,{n:counts.get(`${item.category}:${item.id}`)||0})}</p></div>
+     <label className="switch-label"><Switch checked={item.enabled} disabled={busy} onCheckedChange={enabled=>void mutate('saveSubcategory',{id:item.id,category:item.category,enabled,version:item.version,labels:item.labels,icon:item.icon},true)}/>{at(item.enabled?'enabled':'disabled',lang)}</label>
+     <button className="button small" onClick={()=>setEditing(item)}><Pencil size={15}/>{t('edit')}</button>
+    </article>;
+   })}</div>
+  </section>)}</div>
+  {editing&&<SubcategoryEditor subcategory={editing} lang={lang} t={t} busy={busy} mutate={mutate} onClose={()=>setEditing(null)}/>}
+ </>;
+}
+function SubcategoryEditor({subcategory,lang,t,busy,mutate,onClose}:{subcategory:SubcategoryConfig;lang:Lang;t:Translate;busy:boolean;mutate:Mutate;onClose:()=>void}){
+ const [c,setC]=useState(subcategory);
+ const def=(baseSubcategories[c.category]||[]).find(item=>item.id===c.id);
+ async function save(e:React.FormEvent){
+  e.preventDefault();
+  const labels=Object.fromEntries(Object.entries(c.labels).map(([k,v])=>[k,(v||'').trim()]).filter(([,v])=>v));
+  const r=await mutate('saveSubcategory',{id:c.id,category:c.category,enabled:c.enabled,version:c.version,labels,icon:c.icon});
+  if(r)onClose();
+ }
+ return <Dialog open onOpenChange={o=>!o&&onClose()}><DialogContent className="editor-dialog">
+  <DialogHeader><DialogTitle>{at('edit_subcategory',lang)} · {def?subcategoryLabel(def,lang,c.labels):c.id}</DialogTitle><DialogDescription>{at('names_hint',lang)}</DialogDescription></DialogHeader>
+  <form onSubmit={save}><div className="editor-scroll">
+   <label className="switch-label"><Switch checked={c.enabled} onCheckedChange={enabled=>setC({...c,enabled})}/>{at(c.enabled?'enabled':'disabled',lang)}</label>
+   <section className="form-section"><h3>{at('names',lang)}</h3><LangTexts value={c.labels} onChange={labels=>setC({...c,labels})} lang={lang} max={60} rows={1} placeholder={l=>def?subcategoryLabel(def,l):c.id}/></section>
+   <section className="form-section"><h3>{at('subcategory_icon',lang)}</h3><CoverPicker value={c.icon||''} onChange={icon=>setC({...c,icon})} lang={lang} t={t}/>{!c.icon&&def&&<p className="hint-line">{at('defaults',lang)}: <img className="inline-thumb" src={subcategoryIconPath(c.id)} alt=""/></p>}</section>
   </div>
   <div className="dialog-actions"><small className="muted">{c.version?at('updated',lang)+': '+shortDate(c.updatedAt,lang):at('defaults',lang)}</small><button type="button" className="button" onClick={onClose}>{at('cancel',lang)}</button><button className="button primary" disabled={busy}>{busy?<Loader2 size={16} className="spin"/>:<CheckCircle2 size={16}/>}{at('save',lang)}</button></div>
   </form>

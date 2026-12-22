@@ -1,5 +1,6 @@
 import provinceData from './provinces.json';
 import {categories,visibleCategories,searchText,type Category,type Lang} from './model';
+import {subcategories as defaultSubcategories,hiddenSubcategories,matchesSubcategory} from './catalog-design';
 
 /**
  * City Guide is organised by city: all 81 provinces of Türkiye are known to the app, and admins decide
@@ -17,10 +18,12 @@ export const cityStatuses:CityStatus[]=['active','soon','hidden'];
 export type Texts=Partial<Record<Lang,string>>;
 export type CityConfig={slug:string;name:string;code:number;region:Region;status:CityStatus;lat:number;lng:number;image:string;description:Texts;note:string;version:number;updatedAt:string;updatedBy:string};
 export type CategoryConfig={key:Category;enabled:boolean;position:number;labels:Texts;image:string;version:number;updatedAt:string;updatedBy:string};
+export type SubcategoryConfig={id:string;category:Category;enabled:boolean;position:number;labels:Texts;icon:string;version:number;updatedAt:string;updatedBy:string};
 
-/** Database rows (cg_cities / cg_categories). */
+/** Database rows (cg_cities / cg_categories / cg_subcategories). */
 export type CityRow={slug:string;status:CityStatus;version:number;payload:{lat?:number;lng?:number;image?:string;description?:Texts;note?:string};updated_at:string;updated_by:string|null};
 export type CategoryRow={key:string;enabled:boolean;position:number;version:number;payload:{labels?:Texts;image?:string};updated_at:string;updated_by:string|null};
+export type SubcategoryRow={id:string;category:string;enabled:boolean;position:number;version:number;payload:{labels?:Texts;icon?:string};updated_at:string;updated_by:string|null};
 
 const launched=new Set(['istanbul']);
 const bySlug=new Map(provinces.map(p=>[p.slug,p]));
@@ -57,6 +60,27 @@ export function categoryConfigs(rows:CategoryRow[]=[]):CategoryConfig[]{
 }
 
 /** Enabled categories in the admin's order. */
+export function subcategoryConfigs(rows:SubcategoryRow[]=[]):SubcategoryConfig[]{
+ const stored=new Map(rows.map(r=>[`${r.category}:${r.id}`,r]));
+ return Object.entries(defaultSubcategories).flatMap(([category,items])=>items.map((item,index)=>{
+  const key=`${category}:${item.id}`;const r=stored.get(key);
+  return {id:item.id,category:category as Category,enabled:r?r.enabled:!hiddenSubcategories.has(item.id),
+   position:r?r.position:index,labels:r?.payload?.labels||{},icon:r?.payload?.icon||'',
+   version:r?.version||0,updatedAt:r?.updated_at||'',updatedBy:r?.updated_by||''};
+ })).sort((a,b)=>categories.indexOf(a.category)-categories.indexOf(b.category)||a.position-b.position);
+}
+
+/** Resolve a stored venue subcategory whether it contains a stable id or a localized display label. */
+export function subcategoryEnabled(category:string,value:string,config:readonly SubcategoryConfig[]=[]):boolean{
+ const item=(defaultSubcategories[category]||[]).find(candidate=>{
+  const stored=config.find(row=>row.category===category&&row.id===candidate.id);
+  return matchesSubcategory(value,candidate,stored?.labels);
+ });
+ if(!item)return true;
+ const stored=config.find(row=>row.category===category&&row.id===item.id);
+ return stored?.enabled??!hiddenSubcategories.has(item.id);
+}
+
 export function enabledCategories(config:CategoryConfig[]|undefined):Category[]{
  return config?.length?config.filter(c=>c.enabled).map(c=>c.key):[...visibleCategories];
 }

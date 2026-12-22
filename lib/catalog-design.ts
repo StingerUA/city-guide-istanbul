@@ -12,7 +12,9 @@ export const homePhotoFrames: Record<string, [number,number,number,number]> = {
 const homeEnglish: Record<string,string> = {shopping:'Shopping',restaurant:'Restaurant',fun:'Fun’s',nightlife:'Night Life',rent:'For Rent',beauty:'Hair Style',history:'History',nature:'Nature',museum:'Museum',pray:'Pray',clinic:'Clinic',emergency:'Emergency'};
 /** `custom` is a name an admin set for this language (it wins over the design's names). */
 export function categoryLabel(category:string,lang:Lang,t:(key:string)=>string,custom=''){if(custom)return custom;return lang==='en' ? homeEnglish[category]||t(category) : t(category)}
-export function subcategoryLabel(item:Subcategory,lang:Lang){
+export function subcategoryLabel(item:Subcategory,lang:Lang,labels?:Partial<Record<Lang,string>>){
+ const custom=labels?.[lang]?.trim();
+ if(custom)return custom;
  const extra=extraTranslation('subcategory_'+item.id,lang);
  if(extra)return extra;
  const key=lang as keyof Pick<Subcategory,'ru'|'tr'|'en'>;
@@ -40,12 +42,18 @@ export const hiddenSubcategories=new Set<string>(['arabic-dance','striptease','i
 /** Icons that are not drawn yet use a similar one until public/category-icons/<id>.webp exists. */
 export const subcategoryIconFallback:Record<string,string>={consulate:'info',hamam:'beauty-center',sauna:'pool','national-palaces':'historic'};
 /** New icon assets are stored with a `p-` prefix and PNG extension. */
-export function subcategoryIconPath(id:string){return `/category-icons/p-${id}.png`;}
+export function subcategoryIconPath(id:string,custom=''){return custom||`/category-icons/p-${subcategoryIconFallback[id]||id}.png`;}
 export const subcategories = Object.fromEntries(Object.entries(entries).map(([key,rows])=>[key,rows.map(([id,en,tr,ru,aliases=[]])=>({id,en,tr,ru,aliases}))])) as Record<string,Subcategory[]>;
-export function matchesSubcategory(value:string,subcategory:Subcategory){
+export function matchesSubcategory(value:string,subcategory:Subcategory,labels?:Partial<Record<Lang,string>>){
  const normalize=(s:string)=>searchText(s).replace(/[^a-zа-я0-9]/g,'');
  const needle=normalize(value);
- return [subcategory.id,subcategory.en,subcategory.tr,subcategory.ru,...subcategory.aliases].some(v=>normalize(v)===needle);
+ return [subcategory.id,subcategory.en,subcategory.tr,subcategory.ru,...subcategory.aliases,...Object.values(labels||{})].some(v=>normalize(String(v||''))===needle);
 }
-
-export const visibleSubcategories=(category:string)=>(subcategories[category]||[]).filter(c=>!hiddenSubcategories.has(c.id));
+export type SubcategoryVisibility={id:string;category:string;enabled:boolean;position:number};
+export const visibleSubcategories=(category:string,config?:readonly SubcategoryVisibility[])=>{
+ const rows=subcategories[category]||[];
+ if(!config?.length)return rows.filter(c=>!hiddenSubcategories.has(c.id));
+ const byId=new Map(config.filter(c=>c.category===category).map(c=>[c.id,c]));
+ return rows.filter(c=>byId.has(c.id)?byId.get(c.id)!.enabled:!hiddenSubcategories.has(c.id))
+  .sort((a,b)=>(byId.get(a.id)?.position??rows.indexOf(a))-(byId.get(b.id)?.position??rows.indexOf(b)));
+};

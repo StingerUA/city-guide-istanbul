@@ -5,6 +5,11 @@ type Row=[string,string,string];
 const rows:Record<string,Row>={
  cities:['Şehirler','Города','Cities'],
  categories:['Kategoriler','Категории','Categories'],
+ subcategories:['Alt kategoriler','Подкатегории','Subcategories'],
+ subcategories_text:['Alt kategorileri yönetin: adlarını, simgelerini, sıralarını ve gezginlere görünürlüklerini düzenleyin.','Управляйте подкатегориями: меняйте названия, иконки, порядок и видимость для туристов.','Manage subcategories: edit their names, icons, order and visibility to travellers.'],
+ subcategory_off_note:['Kapalı alt kategoriler gezginlere gösterilmez; mekan kayıtları silinmez.','Выключенные подкатегории скрыты от туристов; карточки мест не удаляются.','Disabled subcategories are hidden from travellers; place records are kept.'],
+ edit_subcategory:['Alt kategoriyi düzenle','Изменить подкатегорию','Edit subcategory'],
+ subcategory_icon:['Alt kategori simgesi','Иконка подкатегории','Subcategory icon'],
  quality:['Veri kalitesi','Качество данных','Data quality'],
  cities_text:['Türkiye’nin 81 ilinden hangilerinin gezginlere açık olduğunu, harita merkezini, kapak fotoğrafını ve açıklamasını yönetin.','Управляйте 81 провинцией Турции: какие открыты туристам, центр карты, обложка и описание.','Manage all 81 provinces of Türkiye: which are open to travellers, map centre, cover photo and description.'],
  categories_text:['Kategorileri açıp kapatın, sıralayın; her dildeki adlarını ve kapak görsellerini değiştirin.','Включайте и выключайте категории, меняйте порядок, названия на каждом языке и обложки.','Switch categories on or off, reorder them and change their names and cover photos in every language.'],

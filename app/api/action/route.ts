@@ -5,7 +5,8 @@ import {AppError,profile,venue,canEdit,checkVenueMedia,boundedBody,seed,state,ha
 import {list,insert,insertIgnore,patch,remove,dataRequest,DataError} from '@/lib/supabase/data';
 import {venueInput,bookingInput,image} from '@/lib/validation';
 import {notify} from '@/lib/notify';
-import {provinceOf,provinceBySlug,enabledCategories,cityOpen} from '@/lib/content-config';
+import {provinceOf,provinceBySlug,enabledCategories,cityOpen,subcategoryEnabled} from '@/lib/content-config';
+import {subcategories as defaultSubcategories} from '@/lib/catalog-design';
 import {isAdminEmail} from '@/lib/access-policy';
 import {categories,languageOptions,istanbulDate,venueLocations,type Venue,type Booking,type Review,type Profile} from '@/lib/model';
 export const dynamic='force-dynamic';
@@ -20,7 +21,7 @@ export async function POST(req:Request){try{
  const u=await profile();
  await enforceLimit(env.USER_WRITE_RATE_LIMITER,u.id);
  const input=z.object({
-  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder','notificationsSeen','notificationPrefs','announce','deleteAnnouncement']),
+  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','notificationsSeen','notificationPrefs','announce','deleteAnnouncement']),
   surface:z.enum(['admin','partner','tourist']).optional(),data:z.unknown()
  }).parse(await jsonBody(req,200000));
  await seed();const now=new Date().toISOString();let result:unknown=null;
@@ -38,6 +39,7 @@ export async function POST(req:Request){try{
   if(u.role!=='admin'){
    const settings=await contentSettings();
    if(!enabledCategories(settings.categories).includes(p.category))throw new AppError('unavailable');
+   if(!subcategoryEnabled(p.category,p.subcategory,settings.subcategories))throw new AppError('unavailable');
    if(settings.cities.find(c=>c.slug===province.slug)?.status==='hidden')throw new AppError('unavailable');
   }
   await checkVenueMedia(u,p);
@@ -60,7 +62,8 @@ export async function POST(req:Request){try{
   const p=z.object({id:z.string().max(100),value:z.boolean()}).parse(input.data);
   if(p.value){
    const v=await venue(p.id);const settings=await contentSettings();
-   if(!enabledCategories(settings.categories).includes(v.category)||!cityOpen(v.city,settings.cities))throw new AppError('unavailable');
+   if(!enabledCategories(settings.categories).includes(v.category)||!cityOpen(v.city,settings.cities)||
+     !subcategoryEnabled(v.category,v.subcategory,settings.subcategories))throw new AppError('unavailable');
    if(v.status!=='published'&&!canEdit(u,v))throw new AppError('forbidden',403);
    await insertIgnore('cg_favorites',[{user_id:u.id,venue_id:p.id}],'user_id,venue_id');
   }else await remove('cg_favorites',{user_id:'eq.'+u.id,venue_id:'eq.'+p.id});
@@ -77,6 +80,7 @@ export async function POST(req:Request){try{
   const v=await venue(p.venueId);
   const settings=await contentSettings();
   if(!enabledCategories(settings.categories).includes(v.category)||!cityOpen(v.city,settings.cities)||
+     !subcategoryEnabled(v.category,v.subcategory,settings.subcategories)||
      v.status!=='published'||v.bookingType==='none'||!v.open||!v.close)throw new AppError('unavailable');
   const start=new Date(p.date+'T00:00:00Z');
   if(isNaN(start.getTime())||start.toISOString().slice(0,10)!==p.date||
@@ -291,6 +295,45 @@ export async function POST(req:Request){try{
    await insert('cg_categories',[{key:p.key,position:categories.indexOf(p.key),...row}]);
   }
 
+ }else if(input.action==='saveSubcategory'){
+  if(u.role!=='admin')throw new AppError('forbidden',403);
+  const labels=z.object(Object.fromEntries(languageOptions.map(o=>[o.value,z.string().trim().max(60).optional()])));
+  const p=z.object({id:z.string().trim().min(1).max(60),category:z.enum(categories),enabled:z.boolean(),
+   version:z.number().int().min(0),labels,icon:image}).parse(input.data);
+  const items=defaultSubcategories[p.category]||[];
+  const index=items.findIndex(item=>item.id===p.id);
+  if(index<0)throw new AppError('invalid_input');
+  const rows=await list<{version:number}>('cg_subcategories',{id:'eq.'+p.id,category:'eq.'+p.category},'version');
+  const row={enabled:p.enabled,version:p.version+1,payload:{labels:p.labels,icon:p.icon},updated_at:now,updated_by:u.id};
+  if(rows.length){
+   if(rows[0].version!==p.version)throw new AppError('conflict',409);
+   failConflict(await patch('cg_subcategories',{id:'eq.'+p.id,category:'eq.'+p.category,version:'eq.'+p.version},row));
+  }else{
+   if(p.version!==0)throw new AppError('conflict',409);
+   await insert('cg_subcategories',[{id:p.id,category:p.category,position:index,...row}]);
+  }
+
+ }else if(input.action==='subcategoryOrder'){
+  if(u.role!=='admin')throw new AppError('forbidden',403);
+  const p=z.object({category:z.enum(categories),keys:z.array(z.string().trim().min(1).max(60))}).parse(input.data);
+  const items=defaultSubcategories[p.category]||[];
+  const expected=items.map(item=>item.id);
+  if(p.keys.length!==expected.length||new Set(p.keys).size!==expected.length||
+    expected.some(id=>!p.keys.includes(id)))throw new AppError('invalid_input');
+  const rows=await list<{id:string;position:number;version:number;enabled:boolean;payload:{labels?:Record<string,string>;icon?:string}}>(
+   'cg_subcategories',{category:'eq.'+p.category},'id,position,version,enabled,payload');
+  const stored=new Set(rows.map(r=>r.id));
+  const defaults=(await contentSettings()).subcategories;
+  const missing=p.keys.filter(id=>!stored.has(id)).map(id=>{
+   const d=defaults.find(item=>item.category===p.category&&item.id===id)!;
+   return {id,category:p.category,enabled:d.enabled,position:p.keys.indexOf(id),version:1,
+    payload:{labels:d.labels,icon:d.icon},updated_at:now,updated_by:u.id};
+  });
+  if(missing.length)await insertIgnore('cg_subcategories',missing,'category,id');
+  for(const id of p.keys.filter(id=>stored.has(id)))
+   await patch('cg_subcategories',{id:'eq.'+id,category:'eq.'+p.category},
+    {position:p.keys.indexOf(id),updated_at:now,updated_by:u.id});
+
  }else if(input.action==='categoryOrder'){
   // The complete category list in its new order (positions only; names and switches are untouched).
   if(u.role!=='admin')throw new AppError('forbidden',403);
@@ -306,7 +349,7 @@ export async function POST(req:Request){try{
    await patch('cg_categories',{key:'eq.'+key},{position:p.keys.indexOf(key),updated_at:now,updated_by:u.id});
 
  }else throw new AppError('invalid_action');
- if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue','partnerDecision','saveCity','saveCategory','categoryOrder','announce','deleteAnnouncement'].includes(input.action))
+ if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','announce','deleteAnnouncement'].includes(input.action))
    console.info(JSON.stringify({event:'security_action',action:input.action,actorId:u.id}));
  return Response.json({state:await state(input.surface),result},{headers:{'Cache-Control':'no-store'}});
 }catch(e){if(e instanceof z.ZodError||e instanceof SyntaxError||e instanceof RangeError)
