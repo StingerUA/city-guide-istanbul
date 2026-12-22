@@ -396,10 +396,23 @@ async function handleInvestorRequest(request:Request,env:CloudflareEnv,nonce:str
  if(!password||!env.INVESTOR_SESSION_SECRET)return investorLoginPage('Защищённая страница временно недоступна.',503);
  if(!await hasInvestorSession(request,env,password))return investorLoginPage('',200);
  if(!env.ASSETS)return investorLoginPage('Файл инвестиционной страницы временно недоступен.',503);
- const assetUrl=new URL('/investors/index.html.gz',url.origin);
- const stored=await env.ASSETS.fetch(new Request(assetUrl,{method:'GET'}));
- if(!stored.ok||!stored.body)return investorLoginPage('Файл инвестиционной страницы временно недоступен.',503);
- const decoded=new Response(stored.body.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}});
+ const parts: string[]=[];
+ for(let i=0;i<7;i++){
+  const assetUrl=new URL('/investors/payload/part-'+i+'.txt',url.origin);
+  const stored=await env.ASSETS.fetch(new Request(assetUrl,{method:'GET'}));
+  if(!stored.ok)return investorLoginPage('Файл инвестиционной страницы временно недоступен.',503);
+  parts.push(await stored.text());
+ }
+ const encoded=parts.join('');
+ if(encoded.length!==32740)return investorLoginPage('Файл инвестиционной страницы повреждён.',503);
+ const binary=atob(encoded),compressed=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)compressed[i]=binary.charCodeAt(i);
+ const digest=await crypto.subtle.digest('SHA-256',compressed);
+ const digestHex=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+ if(digestHex!=='eea99acc5ce520e88607c008ffb6bbdf1bce4f3a18ae0268eaa2dfc7188446bc')
+  return investorLoginPage('Файл инвестиционной страницы повреждён.',503);
+ const compressedResponse=new Response(compressed);
+ const decoded=new Response(compressedResponse.body!.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}});
  const page=new HTMLRewriter().on('script',{element(element){element.setAttribute('nonce',nonce)}}).transform(decoded);
  if(request.method==='HEAD')return new Response(null,{status:200,headers:page.headers});
  return page;
