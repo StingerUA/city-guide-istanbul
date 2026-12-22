@@ -64,11 +64,13 @@ export function subcategoryConfigs(rows:SubcategoryRow[]=[]):SubcategoryConfig[]
  const stored=new Map(rows.map(r=>[`${r.category}:${r.id}`,r]));
  return Object.entries(defaultSubcategories).flatMap(([category,items])=>items.map((item,index)=>{
   const key=`${category}:${item.id}`;
-  // Preserve an admin's existing National Palaces settings after its move from History to Museums.
-  const r=stored.get(key)||(category==='museum'&&item.id==='national-palaces'?stored.get(`history:${item.id}`):undefined);
-  return {id:item.id,category:category as Category,enabled:r?r.enabled:!hiddenSubcategories.has(item.id),
-   position:r?r.position:index,labels:r?.payload?.labels||{},icon:r?.payload?.icon||'',
-   version:r?.version||0,updatedAt:r?.updated_at||'',updatedBy:r?.updated_by||''};
+  const current=stored.get(key);
+  // Preserve old labels and visibility, but create the new Museums row at version 0 on first edit.
+  const legacy=category==='museum'&&item.id==='national-palaces'?stored.get(`history:${item.id}`):undefined;
+  const source=current||legacy;
+  return {id:item.id,category:category as Category,enabled:source?source.enabled:!hiddenSubcategories.has(item.id),
+   position:source?source.position:index,labels:source?.payload?.labels||{},icon:source?.payload?.icon||'',
+   version:current?.version||0,updatedAt:source?.updated_at||'',updatedBy:source?.updated_by||''};
  })).sort((a,b)=>categories.indexOf(a.category)-categories.indexOf(b.category)||a.position-b.position);
 }
 
