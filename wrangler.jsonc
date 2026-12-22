@@ -13,7 +13,8 @@
     }
   ],
   "assets": {
-    "not_found_handling": "none"
+    "not_found_handling": "none",
+    "run_worker_first": ["/investors", "/investors/*"]
   },
   "observability": {
     "enabled": true,
