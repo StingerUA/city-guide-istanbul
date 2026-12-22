@@ -68,7 +68,7 @@ export function GuideSheet({v,lang,t,onClose,favorite}:{v:Venue;lang:Lang;t:Tran
   <div className="detail-body">
    <div className="worship-gallery"><VenueGallery venue={v}/><GuideTypeBadge v={v} lang={lang} t={t} className="on-photo"/></div>
    <VenueVideo v={v}/>
-   <div className="detail-heading"><div><h2>{v.name}</h2><p><MapPin size={14}/>{v.district}{located?' · '+v.city:''}</p></div><FavoriteButton favorite={favorite} lang={lang} name={v.name}/></div>
+   <div className="detail-heading"><div><h2>{v.name}</h2><p><MapPin size={14}/>{info.address||v.district+(located?' · '+v.city:'')}</p></div><FavoriteButton favorite={favorite} lang={lang} name={v.name}/></div>
    {note&&<p className="worship-lang-note"><Info size={15} aria-hidden="true"/>{note}</p>}
    <Tabs defaultValue="overview" key={v.id}>
     <TabsList className="detail-tabs worship-tabs">
