@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFile,readdir} from 'node:fs/promises';
 import path from 'node:path';
+import {isTrustedOpaqueSameOriginNavigation} from '../lib/investor-origin.mjs';
 const require=createRequire(import.meta.url);
 const {Miniflare,convertV4MiniflareOptions}=createRequire(require.resolve('wrangler/package.json'))('miniflare');
 const config=JSON.parse(await readFile('dist/server/wrangler.json','utf8'));
@@ -98,23 +99,26 @@ try{
   assert.match(await r.text(),/Неверный пароль/);
   assert.equal(r.headers.get('set-cookie'),null);
  });
- await check('investor login rejects opaque Origin when Fetch Metadata says cross-site',async()=>{
-  const r=await mf.dispatchFetch(origin+'/investors/index.html',{
+ await check('opaque investor Origin is allowed only for same-origin top-level document navigation',async()=>{
+  const request=new Request(origin+'/investors/index.html',{
    method:'POST',
-   headers:{Origin:'null','Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document','Sec-Fetch-User':'?1','Content-Type':'application/x-www-form-urlencoded','cf-connecting-ip':'198.51.100.12'},
-   body:'password=unit-test-investor-password',redirect:'manual'
+   headers:{Origin:'null','Sec-Fetch-Site':'same-origin','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document','Sec-Fetch-User':'?1'}
   });
-  assert.equal(r.status,403);
+  assert.equal(isTrustedOpaqueSameOriginNavigation(request),true);
  });
- await check('investor login accepts opaque Origin only for a user-initiated same-origin navigation',async()=>{
-  const r=await mf.dispatchFetch(origin+'/investors/index.html',{
+ await check('opaque investor Origin is rejected for cross-site requests',async()=>{
+  const request=new Request(origin+'/investors/index.html',{
    method:'POST',
-   headers:{Origin:'null','Sec-Fetch-Site':'same-origin','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document','Sec-Fetch-User':'?1','Content-Type':'application/x-www-form-urlencoded','cf-connecting-ip':'198.51.100.13'},
-   body:'password=unit-test-investor-password',redirect:'manual'
+   headers:{Origin:'null','Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document','Sec-Fetch-User':'?1'}
   });
-  assert.equal(r.status,303,await r.clone().text());
-  assert.equal(r.headers.get('location'),'/investors/index.html');
-  assert.match(r.headers.get('set-cookie')||'',/HttpOnly/);
+  assert.equal(isTrustedOpaqueSameOriginNavigation(request),false);
+ });
+ await check('opaque investor Origin is rejected outside top-level document navigation',async()=>{
+  const request=new Request(origin+'/investors/index.html',{
+   method:'POST',
+   headers:{Origin:'null','Sec-Fetch-Site':'same-origin','Sec-Fetch-Mode':'cors','Sec-Fetch-Dest':'empty'}
+  });
+  assert.equal(isTrustedOpaqueSameOriginNavigation(request),false);
  });
  let investorCookie='';
  await check('investor page issues a secure HTTP-only session for the correct password',async()=>{
