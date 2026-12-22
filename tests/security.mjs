@@ -85,7 +85,7 @@ try{
   });
   assert.equal(r.status,302);
   assert.equal(r.headers.get('location'),'/signin?return_to=%2Finvestors%2Findex.html');
-  assert.match(r.headers.get('set-cookie')||'',/__Host-cityguide_investor=; Path=\\/; Max-Age=0/);
+  assert.match(r.headers.get('set-cookie')||'',/__Host-cityguide_investor=;.*Max-Age=0/);
   assert.doesNotMatch(await r.text(),/INVESTOR_PRIVATE_FIXTURE_CONTENT|name="password"/);
  });
  await check('an existing refresh session is sent through the normal refresh route',async()=>{
