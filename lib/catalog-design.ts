@@ -30,9 +30,9 @@ const entries:Partial<Record<Category,Entry[]>> = {
  nightlife:[['night-club','Night Club','Gece kulübü','Ночной клуб'],['arabic-dance','Arabic Dance','Oryantal','Восточные танцы'],['striptease','Striptease','Striptiz','Стриптиз'],['karaoke','Karaoke','Karaoke','Караоке'],['live-music','Live Music','Canlı müzik','Живая музыка'],['rock','Rock','Rock','Рок']],
  rent:[['car','Car','Araba','Авто',['automatic','manual','sedan']],['lux-car','VIP Car','VIP araba','Авто VIP-класса',['luxury car','lux car','vip car','lüks araba']],['yacht','Yacht','Yat','Яхта'],['helicopter','Helicopter','Helikopter','Вертолёт'],['jet','VIP Jet','VIP jet','VIP самолёт']],
  beauty:[['beauty-center','Beauty Salons','Güzellik salonları','Салоны красоты',['beauty salon','beauty center','salon','güzellik merkezi','салон красоты']],['coiffeur','Coiffeur','Kuaför','Парикмахер',['couffer','hair salon']],['makeup','Make Up','Makyaj','Макияж',['make up']],['hamam','Turkish Bath','Hamam','Турецкая баня',['hammam','turkish bath','hamam','баня','хамам']],['sauna','Sauna','Sauna','Сауна',['spa','steam room','buhar odası']],['all-in-one','All in One','Hepsi bir arada','Всё в одном']],
- history:[['national-palaces','National Palaces','Millî Saraylar','Национальные дворцы',['national palace','national palaces','milli saraylar','millî saraylar']],['historic','Historical Areas','Tarihi yerler','Исторические места',['historical area','history']]],
+ history:[['historic','Historical Areas','Tarihi yerler','Исторические места',['historical area','history']]],
  nature:[['nature','Natural Areas','Doğal alanlar','Природа',['natural area']],['beach','Beaches','Plajlar','Пляжи',['beach','plaj','sahil','koy','пляж']]],
- museum:[['museum','All Museums','Müzeler','Музеи',['all museum']]],
+ museum:[['national-palaces','Palaces & Pavilions','Saraylar ve Köşkler','Дворцы и павильоны',['national palace','national palaces','milli saraylar','millî saraylar','palace','palaces','pavilion','pavilions','saray','saraylar','köşk','köşkler','kasır','kasırlar']],['museum','All Museums','Müzeler','Музеи',['all museum']]],
  pray:[['mosque','Mosque','Cami','Мечеть'],['church','Church','Kilise','Церковь'],['synagogue','Synagogue','Sinagog','Синагога']],
  clinic:[['surgery','Surgery','Cerrahi','Хирургия'],['hair-transplant','Hair Transplant','Saç ekimi','Пересадка волос',['hair transport']],['tooth','Tooth','Diş','Стоматология',['dental','dentist']]],
  emergency:[['hospital','Hospital','Hastane','Больница'],['pharmacy','Pharmacy','Eczane','Аптека'],['police','Police','Polis','Полиция'],['consulate','Consulates','Konsolosluklar','Консульства',['consulate','consulate general','embassy','başkonsolosluk','konsolosluk','посольство']],['info','Tourist info','Turizm danışma','Турист. справка',['tourist information','danisma']]],
@@ -40,7 +40,7 @@ const entries:Partial<Record<Category,Entry[]>> = {
 /** Kept in the data (places and admin can still use them) but not offered to travellers for now. */
 export const hiddenSubcategories=new Set<string>(['arabic-dance','striptease','info']);
 /** Icons that are not drawn yet use a similar one until public/category-icons/<id>.webp exists. */
-export const subcategoryIconFallback:Record<string,string>={consulate:'info',hamam:'beauty-center',sauna:'pool','national-palaces':'historic'};
+export const subcategoryIconFallback:Record<string,string>={consulate:'info',hamam:'beauty-center',sauna:'pool','national-palaces':'museum'};
 /** New icon assets are stored with a `p-` prefix and PNG extension. */
 export function subcategoryIconPath(id:string,custom=''){return custom||`/category-icons/p-${subcategoryIconFallback[id]||id}.png`;}
 export const subcategories = Object.fromEntries(Object.entries(entries).map(([key,rows])=>[key,rows.map(([id,en,tr,ru,aliases=[]])=>({id,en,tr,ru,aliases}))])) as Record<string,Subcategory[]>;
