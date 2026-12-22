@@ -17,7 +17,14 @@ const venue={id:'public-venue',ownerId:uid.partner,name:'Test venue',category:'r
 // Use a real model category to preserve compatibility with the application's catalog.
 const model=await readFile('lib/model.ts','utf8');
 venue.category=model.match(/export const categories\s*=\s*\[\s*['"]([^'"]+)/)?.[1]||'restaurants';
-const tables={cg_notifications:[],cg_cities:[],cg_categories:[],cg_partner_requests:[],cg_users:profiles,cg_meta:[{key:'seed_v1'}],cg_venues:[{id:venue.id,owner_id:uid.partner,status:'published',version:1,payload:venue},{id:'private-venue',owner_id:uid.other,status:'draft',version:1,payload:{...venue,id:'private-venue',ownerId:uid.other,status:'draft'}}],cg_bookings:[{id:bookingId,user_id:uid.other,venue_id:venue.id,status:'confirmed',payload:{id:bookingId,userId:uid.other,venueId:venue.id,status:'confirmed'}}],cg_favorites:[],cg_reviews:[{id:reviewId,user_id:uid.other,venue_id:venue.id,status:'published',version:1,payload:{id:reviewId,userId:uid.other,bookingId,venueId:venue.id,author:'Guest',text:'Test',rating:5}}],cg_feedback:[],cg_uploads:[{id:uploadId,user_id:uid.other,key:'photos/'+uploadId,content_type:'image/png'}],cg_ai_conversations:[]};
+const tables={cg_notifications:[],cg_cities:[],cg_categories:[],cg_partner_requests:[],cg_users:profiles,cg_meta:[{key:'seed_v1'}],cg_venues:[{id:venue.id,owner_id:uid.partner,status:'published',version:1,payload:venue},{id:'private-venue',owner_id:uid.other,status:'draft',version:1,payload:{...venue,id:'private-venue',ownerId:uid.other,status:'draft'}}],cg_bookings:[{id:bookingId,user_id:uid.other,venue_id:venue.id,status:'confirmed',payload:{id:bookingId,userId:uid.other,venueId:venue.id,status:'confirmed'}}],cg_favorites:[],cg_reviews:[{id:reviewId,user_id:uid.other,venue_id:venue.id,status:'published',version:1,payload:{id:reviewId,userId:uid.other,bookingId,venueId:venue.id,author:'Guest',text:'Test',rating:5}}],cg_feedback:[],cg_uploads:[{id:uploadId,user_id:uid.other,key:'photos/'+uploadId,content_type:'image/png'}],cg_ai_conversations:[],cg_private_investor_assets:[{
+ id:'investor_page',
+ content_gzip_base64:'H4sIAAAAAAAC/7NRTMlPLqksSFXIKMnNsbOBkqmJKXY2uakliQp5ibmptkpF+Un5JcVKCsn5eSWpeSW2Snn5mXkpqRVKdjb6EMVJ+SmVdp5+Ya7BIf5B8QFBnmGOIa7xbp4RIaFBrvHO/n4hrn4hNvpgZUA9IGsAgjj1GXwAAAA=',
+ password_salt:'11223344556677889900aabbccddeeff',
+ password_hash:'ab37e2f9a21344ee8ac5cd05fe2ef2cc8db98bf88ae4a88be5d82fa5a401998a',
+ password_iterations:600000,
+ session_hmac_key:'aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899'
+}]};
 let providerCalls=0,revoked=false,failContext=false,denyLogin=false,failUnenroll=false,ip=0;
 const factors={tourist:null,other:null,partner:null,admin:null};
 const account=token=>token.replace(/-weak$/,'');
@@ -71,6 +78,51 @@ async function check(name,fn){await fn();checks++;console.log('PASS '+name)}
 async function status(url,who,body,expected,extra){const r=await request(url,who,body,extra);assert.equal(r.status,expected,await r.clone().text());return r}
 const action=(action,data,who='tourist')=>request('/api/action',who,{action,data});
 try{
+ await check('investor page is password-gated and excluded from indexing',async()=>{
+  const r=await mf.dispatchFetch(origin+'/investors/index.html');
+  const html=await r.text();
+  assert.equal(r.status,200);
+  assert.match(html,/Investor Relations/);
+  assert.match(html,/name="password"/);
+  assert.doesNotMatch(html,/INVESTOR_PRIVATE_FIXTURE_CONTENT/);
+  assert.match(r.headers.get('cache-control')||'',/no-store/);
+  assert.match(r.headers.get('x-robots-tag')||'',/noindex/);
+  assert.equal(r.headers.get('x-frame-options'),'SAMEORIGIN');
+ });
+ await check('investor page rejects an incorrect password without issuing a session',async()=>{
+  const r=await mf.dispatchFetch(origin+'/investors/index.html',{
+   method:'POST',headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded','cf-connecting-ip':'198.51.100.10'},
+   body:'password=wrong-password'
+  });
+  assert.equal(r.status,401);
+  assert.match(await r.text(),/Неверный пароль/);
+  assert.equal(r.headers.get('set-cookie'),null);
+ });
+ let investorCookie='';
+ await check('investor page issues a secure HTTP-only session for the correct password',async()=>{
+  const r=await mf.dispatchFetch(origin+'/investors/index.html',{
+   method:'POST',headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded','cf-connecting-ip':'198.51.100.11'},
+   body:'password=unit-test-investor-password',redirect:'manual'
+  });
+  assert.equal(r.status,303);
+  assert.equal(r.headers.get('location'),'/investors/index.html');
+  const value=r.headers.get('set-cookie')||'';
+  assert.match(value,/HttpOnly/);assert.match(value,/Secure/);assert.match(value,/SameSite=Strict/);assert.match(value,/Path=\//);
+  investorCookie=value.split(';')[0];
+ });
+ await check('investor content is returned only with a valid signed session cookie',async()=>{
+  const locked=await mf.dispatchFetch(origin+'/investors/index.html');
+  assert.doesNotMatch(await locked.text(),/INVESTOR_PRIVATE_FIXTURE_CONTENT/);
+  const open=await mf.dispatchFetch(origin+'/investors/index.html',{headers:{Cookie:investorCookie}});
+  assert.equal(open.status,200);
+  assert.match(await open.text(),/INVESTOR_PRIVATE_FIXTURE_CONTENT/);
+ });
+ await check('tampering with an investor session cookie closes access',async()=>{
+  const parts=investorCookie.split('=');
+  const altered=parts[1].slice(0,-1)+(parts[1].endsWith('A')?'B':'A');
+  const r=await mf.dispatchFetch(origin+'/investors/index.html',{headers:{Cookie:parts[0]+'='+altered}});
+  assert.doesNotMatch(await r.text(),/INVESTOR_PRIVATE_FIXTURE_CONTENT/);
+ });
  await check('sign-in renders with fresh CSP nonce',async()=>{const a=await request('/signin'),b=await request('/signin');assert.equal(a.status,200);const csp=a.headers.get('content-security-policy');assert.match(csp,/nonce-/);assert.doesNotMatch(csp,/script-src[^;]*unsafe-inline/);assert.notEqual(csp,b.headers.get('content-security-policy'));const nonce=csp.match(/nonce-([^']+)/)[1],html=await a.text();for(const tag of html.matchAll(/<script\b[^>]*>/g))assert.ok(tag[0].includes(nonce));});
  for(const [name,value]of Object.entries({'x-frame-options':'DENY','x-content-type-options':'nosniff','referrer-policy':'strict-origin-when-cross-origin','cross-origin-resource-policy':'same-origin'}))await check('header '+name,async()=>assert.equal((await request('/signin')).headers.get(name),value));
  await check('visitors without an account get the tourist preview page',async()=>{const r=await request('/tourist');assert.equal(r.status,200);assert.match(r.headers.get('cache-control')||'',/no-store|private/)});
