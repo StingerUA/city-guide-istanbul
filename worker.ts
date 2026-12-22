@@ -202,8 +202,7 @@ function sameOriginInvestorLogin(request:Request){
  const trustedOpaqueNavigation=origin==='null'&&
   request.headers.get('sec-fetch-site')==='same-origin'&&
   request.headers.get('sec-fetch-mode')==='navigate'&&
-  request.headers.get('sec-fetch-dest')==='document'&&
-  request.headers.get('sec-fetch-user')==='?1';
+  request.headers.get('sec-fetch-dest')==='document';
  if(!trustedOpaqueNavigation)throw new AppError('forbidden',403);
 }
 async function investorPage(request:Request,env:CloudflareEnv,nonce:string):Promise<Response>{
