@@ -1,6 +1,7 @@
 import app from 'vinext/server/app-router-entry';
 import {PMTiles,type RangeResponse,type Source} from 'pmtiles';
 import {AppError} from './lib/errors';
+import {prepareInvestorHtml} from './lib/investor-html.mjs';
 import {boundedBody,enforceLimit,sameOrigin,securityHeaders} from './lib/http-security';
 import {canonicalRedirect,routeForSite,siteForOrigin,siteOrigins} from './lib/sites';
 
@@ -196,10 +197,10 @@ async function investorPage(request:Request,env:CloudflareEnv,nonce:string):Prom
   const binary=Uint8Array.from(atob(record.content_gzip_base64),c=>c.charCodeAt(0));
   const stream=new Blob([binary]).stream().pipeThrough(new DecompressionStream('gzip'));
   let html=await new Response(stream).text();
-  // The source is trusted project-owned HTML. A per-response nonce allows the
-  // inline application script while the same-origin frame policy permits its
-  // own iframe embed snippet, without making the page public.
-  html=html.replace(/<script\\b(?![^>]*\\bsrc\\s*=)([^>]*)>/gi,'<script nonce="'+nonce+'"$1>');
+  // Apply the page's Turkish-first language defaults and the CSP nonce.
+  // The nonce is essential: without it, the browser blocks the page's language
+  // switcher and interactive financial model before any click handler runs.
+  html=prepareInvestorHtml(html,nonce);
   return new Response(request.method==='HEAD'?null:html,{status:200,headers});
  }catch{
   return new Response('Investor page unavailable',{status:503,headers});
