@@ -8,9 +8,9 @@ import {loadWorship,worshipTextLang,type WorshipRoute,type WorshipTextLang} from
  * add photos, coordinates, phone or website. The client merges both.
  */
 export type GuideEntry='free'|'ticket';
-type GuideStructure={id:string;category:Category;subcategory:string;district:string;nameTr:string;entry?:GuideEntry;phone?:string;website?:string;lat?:number;lng?:number;gallery?:string[]};
+type GuideStructure={id:string;category:Category;subcategory:string;district:string;nameTr:string;entry?:GuideEntry;phone?:string;website?:string;lat?:number;lng?:number;gallery?:string[];locatedInsideId?:string;relatedPlaceIds?:string[]};
 type GuideText={name:string;about:string;tip:string};
-export type GuideInfo={nameTr:string;districtTr:string;textLang:WorshipTextLang;about:string;tip:string;entry?:GuideEntry;phone?:string;website?:string;stored?:boolean};
+export type GuideInfo={nameTr:string;districtTr:string;textLang:WorshipTextLang;about:string;tip:string;entry?:GuideEntry;phone?:string;website?:string;locatedInsideId?:string;relatedPlaceIds?:string[];stored?:boolean};
 export type CuratedCatalog={lang:Lang;venues:Venue[];routes:WorshipRoute[]};
 
 const texts:Record<WorshipTextLang,()=>Promise<{default:unknown}>>={
@@ -30,7 +30,7 @@ export async function loadGuidePlaces(lang:Lang):Promise<Venue[]>{
   const t=text[place.id];
   if(!t)return [];
   const summary=[place.nameTr,t.name,t.about].join(' · ');
-  const info:GuideInfo={nameTr:place.nameTr,districtTr:place.district,textLang,about:t.about,tip:t.tip,entry:place.entry,phone:place.phone,website:place.website};
+  const info:GuideInfo={nameTr:place.nameTr,districtTr:place.district,textLang,about:t.about,tip:t.tip,entry:place.entry,phone:place.phone,website:place.website,locatedInsideId:place.locatedInsideId,relatedPlaceIds:place.relatedPlaceIds};
   const venue:Venue={
    id:place.id,name:t.name,category:place.category,subcategory:place.subcategory,city:'İstanbul',district:place.district,
    address:place.district+', İstanbul',lat:place.lat||0,lng:place.lng||0,description:{tr:summary,ru:summary,en:summary,[lang]:summary},
