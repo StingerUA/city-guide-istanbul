@@ -65,13 +65,22 @@ export function subcategoryConfigs(rows:SubcategoryRow[]=[]):SubcategoryConfig[]
  return Object.entries(defaultSubcategories).flatMap(([category,items])=>items.map((item,index)=>{
   const key=`${category}:${item.id}`;
   const current=stored.get(key);
-  // Retain visibility, icon and translated labels when legacy subcategories move between categories.
-  const legacyCategory=category==='museum'&&item.id==='national-palaces'?'history':
-   category==='fun'&&(item.id==='hamam'||item.id==='sauna')?'beauty':undefined;
-  const legacy=legacyCategory?stored.get(`${legacyCategory}:${item.id}`):undefined;
-  const source=current||legacy;
+  // Preserve old admin visibility when one legacy group is split into several focused groups.
+  const legacySources:{key:string;copyDisplay:boolean}[]=
+   category==='museum'&&item.id==='palaces-pavilions'
+    ?[{key:'museum:national-palaces',copyDisplay:true},{key:'history:national-palaces',copyDisplay:true}]
+    :category==='history'&&(item.id==='historical-areas'||item.id==='monuments-fortresses')
+     ?[{key:'history:historic',copyDisplay:false}]
+     :category==='museum'&&['history-archaeology','art-modern','science-themed'].includes(item.id)
+      ?[{key:'museum:museum',copyDisplay:false}]
+      :category==='fun'&&(item.id==='hamam'||item.id==='sauna')
+       ?[{key:`beauty:${item.id}`,copyDisplay:true}]:[];
+  const legacy=legacySources.map(source=>({row:stored.get(source.key),copyDisplay:source.copyDisplay})).find(source=>source.row);
+  const source=current||legacy?.row;
   return {id:item.id,category:category as Category,enabled:source?source.enabled:!hiddenSubcategories.has(item.id),
-   position:source?source.position:index,labels:source?.payload?.labels||{},icon:source?.payload?.icon||'',
+   position:source?source.position:index,
+   labels:current?.payload?.labels||(legacy?.copyDisplay?legacy.row?.payload?.labels:{} )||{},
+   icon:current?.payload?.icon||(legacy?.copyDisplay?legacy.row?.payload?.icon:'')||'',
    version:current?.version||0,updatedAt:source?.updated_at||'',updatedBy:source?.updated_by||''};
  })).sort((a,b)=>categories.indexOf(a.category)-categories.indexOf(b.category)||a.position-b.position);
 }
