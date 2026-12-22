@@ -207,6 +207,8 @@ html[data-mode=dark] .reference-guide .reference-icon-frame img{filter:drop-shad
 
 /* Restaurant and barber service filters */
 .reference-guide .reference-filter-panel{display:flex;flex-direction:column;gap:9px;padding:12px 14px;border:1px solid var(--ui-line);border-radius:18px;background:var(--ui-card)}
+.reference-guide .reference-alcohol-panel{flex-direction:row;align-items:center;padding:10px 14px}
+.reference-guide .reference-alcohol-toggle{display:flex;align-items:center;gap:10px;min-height:32px;color:var(--ui-ink);font-size:13px;font-weight:650;cursor:pointer}
 .reference-guide .reference-filter-panel>span{font-size:13px;font-weight:700;color:var(--ui-muted)}
 .reference-guide .reference-filter-options{display:flex;flex-wrap:wrap;gap:8px}
 .reference-guide .reference-filter-options>button{flex:0 0 auto;min-height:38px;padding:0 15px;border:1px solid var(--ui-line);border-radius:20px;background:transparent;color:var(--ui-ink);font-size:13px;font-weight:600;cursor:pointer}
