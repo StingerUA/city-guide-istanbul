@@ -9,9 +9,71 @@ import {cityConfigs,categoryConfigs,subcategoryConfigs,subcategoryEnabled,enable
 export {AppError} from './errors';
 export {boundedBody,sameOrigin} from './http-security';
 
-/** Normalize category moves for existing records without changing their IDs or associated data. */
+/** Normalize legacy guide rows to the focused history and museum taxonomy without changing IDs or user data. */
+const curatedSubcategoryById:Record<string,{category:Venue['category'];subcategory:string}>={
+ 'g-sultanahmet-meydani':{category:'history',subcategory:'historical-areas'},
+ 'g-fener-balat':{category:'history',subcategory:'historical-areas'},
+ 'g-yerebatan-sarnici':{category:'history',subcategory:'monuments-fortresses'},
+ 'g-galata-kulesi':{category:'history',subcategory:'monuments-fortresses'},
+ 'g-rumeli-hisari':{category:'history',subcategory:'monuments-fortresses'},
+ 'g-kiz-kulesi':{category:'history',subcategory:'monuments-fortresses'},
+ 'g-theodosius-surlari':{category:'history',subcategory:'monuments-fortresses'},
+ 'g-bozdogan-kemeri':{category:'history',subcategory:'monuments-fortresses'},
+ 'g-aya-irini':{category:'history',subcategory:'monuments-fortresses'},
+ 'g-cemberlitas':{category:'history',subcategory:'monuments-fortresses'},
+ 'g-sirkeci-gari':{category:'history',subcategory:'monuments-fortresses'},
+ 'g-topkapi-sarayi':{category:'museum',subcategory:'palaces-pavilions'},
+ 'g-dolmabahce-sarayi':{category:'museum',subcategory:'palaces-pavilions'},
+ 'g-beylerbeyi-sarayi':{category:'museum',subcategory:'palaces-pavilions'},
+ 'yildiz-palace':{category:'museum',subcategory:'palaces-pavilions'},
+ 'ihlamur-pavilions':{category:'museum',subcategory:'palaces-pavilions'},
+ 'beykoz-mecidiye-pavilion':{category:'museum',subcategory:'palaces-pavilions'},
+ 'tekfur-palace-museum':{category:'museum',subcategory:'palaces-pavilions'},
+ 'g-arkeoloji-muzeleri':{category:'museum',subcategory:'history-archaeology'},
+ 'g-turk-islam-eserleri':{category:'museum',subcategory:'history-archaeology'},
+ 'g-mozaik-muzesi':{category:'museum',subcategory:'history-archaeology'},
+ 'g-panorama-1453':{category:'museum',subcategory:'history-archaeology'},
+ 'sadberk-hanim-museum':{category:'museum',subcategory:'history-archaeology'},
+ 'galata-mevlevi-house-museum':{category:'museum',subcategory:'history-archaeology'},
+ 'ottoman-bank-museum-salt-galata':{category:'museum',subcategory:'history-archaeology'},
+ 'g-pera-muzesi':{category:'museum',subcategory:'art-modern'},
+ 'g-istanbul-modern':{category:'museum',subcategory:'art-modern'},
+ 'g-sakip-sabanci-muzesi':{category:'museum',subcategory:'art-modern'},
+ 'g-arter':{category:'museum',subcategory:'art-modern'},
+ 'national-palaces-painting-museum':{category:'museum',subcategory:'art-modern'},
+ 'is-bankasi-resim-heykel-muzesi':{category:'museum',subcategory:'art-modern'},
+ 'g-rahmi-koc-muzesi':{category:'museum',subcategory:'science-themed'},
+ 'g-islam-bilim-muzesi':{category:'museum',subcategory:'science-themed'},
+ 'g-deniz-muzesi':{category:'museum',subcategory:'science-themed'},
+ 'g-askeri-muze':{category:'museum',subcategory:'science-themed'},
+ 'g-masumiyet-muzesi':{category:'museum',subcategory:'science-themed'},
+ 'g-miniaturk':{category:'museum',subcategory:'science-themed'},
+ 'beykoz-glass-and-crystal-museum':{category:'museum',subcategory:'science-themed'},
+ 'g-cemberlitas-hamami':{category:'fun',subcategory:'hamam'},
+ 'g-cagaloglu-hamami':{category:'fun',subcategory:'hamam'},
+ 'g-suleymaniye-hamami':{category:'fun',subcategory:'hamam'},
+ 'g-kilic-ali-pasa-hamami':{category:'fun',subcategory:'hamam'},
+ 'g-ayasofya-hurrem-sultan-hamami':{category:'fun',subcategory:'hamam'},
+ 'g-galatasaray-hamami':{category:'fun',subcategory:'hamam'},
+ 'g-sanitas-spa-ciragan':{category:'fun',subcategory:'sauna'}
+};
+const historyAreaIds=new Set(['g-sultanahmet-meydani','g-fener-balat']);
+const museumSubcategories:Record<string,string>={
+ 'g-arkeoloji-muzeleri':'history-archaeology','g-turk-islam-eserleri':'history-archaeology',
+ 'g-mozaik-muzesi':'history-archaeology','g-panorama-1453':'history-archaeology',
+ 'g-pera-muzesi':'art-modern','g-istanbul-modern':'art-modern',
+ 'g-sakip-sabanci-muzesi':'art-modern','g-arter':'art-modern',
+ 'g-rahmi-koc-muzesi':'science-themed','g-islam-bilim-muzesi':'science-themed',
+ 'g-deniz-muzesi':'science-themed','g-askeri-muze':'science-themed',
+ 'g-masumiyet-muzesi':'science-themed','g-miniaturk':'science-themed'
+};
 function normalizeLegacyVenue(v:Venue):Venue{
- if(v.category==='history'&&v.subcategory==='national-palaces')return {...v,category:'museum'};
+ const target=curatedSubcategoryById[v.id];
+ if(target)return {...v,...target};
+ if(v.category==='history'&&v.subcategory==='national-palaces')return {...v,category:'museum',subcategory:'palaces-pavilions'};
+ if(v.category==='museum'&&v.subcategory==='national-palaces')return {...v,subcategory:'palaces-pavilions'};
+ if(v.category==='history'&&v.subcategory==='historic')return {...v,subcategory:historyAreaIds.has(v.id)?'historical-areas':'monuments-fortresses'};
+ if(v.category==='museum'&&v.subcategory==='museum')return {...v,subcategory:museumSubcategories[v.id]||'history-archaeology'};
  if(v.category==='beauty'&&(v.subcategory==='hamam'||v.subcategory==='sauna'))return {...v,category:'fun'};
  return v;
 }
