@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFile,readdir} from 'node:fs/promises';
 import path from 'node:path';
+import {isTrustedOpaqueSameOriginNavigation} from '../lib/investor-origin.mjs';
 const require=createRequire(import.meta.url);
 const {Miniflare,convertV4MiniflareOptions}=createRequire(require.resolve('wrangler/package.json'))('miniflare');
 const config=JSON.parse(await readFile('dist/server/wrangler.json','utf8'));
@@ -98,6 +99,27 @@ try{
   assert.match(await r.text(),/Неверный пароль/);
   assert.equal(r.headers.get('set-cookie'),null);
  });
+ await check('opaque investor Origin is allowed only for same-origin top-level document navigation',async()=>{
+  const request=new Request(origin+'/investors/index.html',{
+   method:'POST',
+   headers:{Origin:'null','Sec-Fetch-Site':'same-origin','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document','Sec-Fetch-User':'?1'}
+  });
+  assert.equal(isTrustedOpaqueSameOriginNavigation(request),true);
+ });
+ await check('opaque investor Origin is rejected for cross-site requests',async()=>{
+  const request=new Request(origin+'/investors/index.html',{
+   method:'POST',
+   headers:{Origin:'null','Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document','Sec-Fetch-User':'?1'}
+  });
+  assert.equal(isTrustedOpaqueSameOriginNavigation(request),false);
+ });
+ await check('opaque investor Origin is rejected outside top-level document navigation',async()=>{
+  const request=new Request(origin+'/investors/index.html',{
+   method:'POST',
+   headers:{Origin:'null','Sec-Fetch-Site':'same-origin','Sec-Fetch-Mode':'cors','Sec-Fetch-Dest':'empty'}
+  });
+  assert.equal(isTrustedOpaqueSameOriginNavigation(request),false);
+ });
  let investorCookie='';
  await check('investor page issues a secure HTTP-only session for the correct password',async()=>{
   const r=await mf.dispatchFetch(origin+'/investors/index.html',{
@@ -117,10 +139,16 @@ try{
   assert.equal(open.status,200);
   assert.match(await open.text(),/INVESTOR_PRIVATE_FIXTURE_CONTENT/);
  });
- await check('tampering with an investor session cookie closes access',async()=>{
-  const parts=investorCookie.split('=');
-  const altered=parts[1].slice(0,-1)+(parts[1].endsWith('A')?'B':'A');
-  const r=await mf.dispatchFetch(origin+'/investors/index.html',{headers:{Cookie:parts[0]+'='+altered}});
+ await check('tampering with the investor HMAC signature closes access',async()=>{
+  const [name,token]=investorCookie.split('=');
+  const segments=token.split('.');
+  assert.equal(segments.length,3);
+  const signature=segments[2];
+  segments[2]=(signature[0]==='0'?'1':'0')+signature.slice(1);
+  const altered=name+'='+segments.join('.');
+  const requestHeaders=new Headers({Cookie:altered});
+  assert.equal(requestHeaders.get('cookie'),altered);
+  const r=await mf.dispatchFetch(origin+'/investors/index.html',{headers:requestHeaders});
   assert.doesNotMatch(await r.text(),/INVESTOR_PRIVATE_FIXTURE_CONTENT/);
  });
  await check('sign-in renders with fresh CSP nonce',async()=>{const a=await request('/signin'),b=await request('/signin');assert.equal(a.status,200);const csp=a.headers.get('content-security-policy');assert.match(csp,/nonce-/);assert.doesNotMatch(csp,/script-src[^;]*unsafe-inline/);assert.notEqual(csp,b.headers.get('content-security-policy'));const nonce=csp.match(/nonce-([^']+)/)[1],html=await a.text();for(const tag of html.matchAll(/<script\b[^>]*>/g))assert.ok(tag[0].includes(nonce));});

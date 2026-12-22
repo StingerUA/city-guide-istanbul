@@ -1,6 +1,7 @@
 import app from 'vinext/server/app-router-entry';
 import {PMTiles,type RangeResponse,type Source} from 'pmtiles';
 import {AppError} from './lib/errors';
+import {isTrustedOpaqueSameOriginNavigation} from './lib/investor-origin.mjs';
 import {boundedBody,enforceLimit,sameOrigin,securityHeaders} from './lib/http-security';
 import {canonicalRedirect,routeForSite,siteForOrigin,siteOrigins} from './lib/sites';
 
@@ -192,6 +193,15 @@ function investorLoginHtml(error:boolean){
  message+
  '<form method="post" action="/investors/index.html"><label for="investor-password">Пароль доступа</label><input id="investor-password" name="password" type="password" required minlength="1" maxlength="128" autocomplete="current-password" autofocus><button type="submit">Открыть страницу</button></form><p class="foot">Confidential · City Guide · Istanbul, Türkiye</p></main></body></html>';
 }
+function sameOriginInvestorLogin(request:Request){
+ const requestOrigin=new URL(request.url).origin;
+ const origin=request.headers.get('origin');
+ if(origin===requestOrigin)return;
+ // Some sandboxed, same-origin browser contexts serialize Origin as "null".
+ // Accept only a user-initiated top-level navigation that Fetch Metadata
+ // independently confirms was initiated from this exact origin.
+ if(!isTrustedOpaqueSameOriginNavigation(request))throw new AppError('forbidden',403);
+}
 async function investorPage(request:Request,env:CloudflareEnv,nonce:string):Promise<Response>{
  const headers=investorHeaders(nonce);
  if(request.method!=='GET'&&request.method!=='HEAD'&&request.method!=='POST')
@@ -202,7 +212,7 @@ async function investorPage(request:Request,env:CloudflareEnv,nonce:string):Prom
  }
  if(request.method==='POST'){
   try{
-   sameOrigin(request);
+   sameOriginInvestorLogin(request);
    const type=request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
    if(type!=='application/x-www-form-urlencoded')
     return new Response(investorLoginHtml(false),{status:415,headers});
