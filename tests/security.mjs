@@ -94,21 +94,22 @@ function setLang(l) {
   lang = l;
   document.documentElement.lang = l;
 }
- // INIT
+// INIT
 setLang('ru');
     </script>
     <script src="/assets/external.js"></script>
   </body></html>`;
   const prepared=prepareInvestorHtml(source,'testNonce123');
-  assert.match(prepared,/<html lang="tr">/);
-  assert.match(prepared,/<script nonce="testNonce123">/);
-  assert.match(prepared,/<script src="\/assets\/external\\.js"><\\/script>/);
-  assert.match(prepared,/let lang = 'tr';/);
-  assert.match(prepared,/localStorage\\.setItem\\('city-guide-investor-language', l\\)/);
-  assert.match(prepared,/let initialLanguage = "tr";/);
+  assert.ok(prepared.includes('<html lang="tr">'));
+  assert.ok(prepared.includes('<script nonce="testNonce123">'));
+  assert.ok(prepared.includes('<script src="/assets/external.js"></script>'));
+  assert.ok(prepared.includes("let lang = 'tr';"));
+  assert.ok(prepared.includes('localStorage.setItem("city-guide-investor-language", l)'));
+  assert.ok(prepared.includes('let initialLanguage = "tr";'));
+  assert.ok(prepared.includes('setLang(initialLanguage);'));
   assert.ok(prepared.indexOf('data-lang="tr"')<prepared.indexOf('data-lang="en"'));
   assert.ok(prepared.indexOf('data-lang="en"')<prepared.indexOf('data-lang="ru"'));
-  assert.match(prepared,/data-lang="tr" onclick="setLang\\('tr'\\)">TR/);
+  assert.ok(prepared.includes('data-lang="tr" onclick="setLang(\'tr\')">TR'));
  });
  await check('anonymous investor requests are redirected to sign-in and legacy password cookies are cleared',async()=>{
   const r=await mf.dispatchFetch(origin+'/investors/index.html',{
