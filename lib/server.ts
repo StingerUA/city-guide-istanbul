@@ -9,9 +9,11 @@ import {cityConfigs,categoryConfigs,subcategoryConfigs,subcategoryEnabled,enable
 export {AppError} from './errors';
 export {boundedBody,sameOrigin} from './http-security';
 
-/** Move legacy National Palaces records from History to Museums without changing their IDs. */
-function normalizeLegacyPalace(v:Venue):Venue{
- return v.category==='history'&&v.subcategory==='national-palaces'?{...v,category:'museum'}:v;
+/** Normalize category moves for existing records without changing their IDs or associated data. */
+function normalizeLegacyVenue(v:Venue):Venue{
+ if(v.category==='history'&&v.subcategory==='national-palaces')return {...v,category:'museum'};
+ if(v.category==='beauty'&&(v.subcategory==='hamam'||v.subcategory==='sauna'))return {...v,category:'fun'};
+ return v;
 }
 
 type JsonRow={payload:unknown;version?:number;status?:string;id?:string;user_id?:string;venue_id?:string;created_at?:string;kind?:string};
@@ -52,7 +54,7 @@ export async function seed(){
 export async function venue(id:string):Promise<Venue>{
  const rows=await list<{payload:Venue;version:number}>('cg_venues',{id:'eq.'+id});
  if(!rows.length)throw new AppError('not_found',404);
- return normalizeLegacyPalace({...rows[0].payload,version:rows[0].version});
+ return normalizeLegacyVenue({...rows[0].payload,version:rows[0].version});
 }
 export function canEdit(u:Profile,v:Venue){return u.role==='admin'||(u.role==='partner'&&v.ownerId===u.id)}
 export async function linkedMedia(url:string,ownerId?:string){
@@ -115,7 +117,7 @@ export async function state(surface?:Surface):Promise<AppState>{
  // Travellers also receive the ids of curated guide places an admin has taken offline, so the app can hide them.
  const vr=await list<{payload:Venue;version:number;status:Venue['status']}>('cg_venues',
    tourist?{or:'(status.eq.published,owner_id.eq.city-guide)'}:admin?{}:{or:'(status.eq.published,owner_id.eq.'+u.id+')'});
- const allVenues=vr.map(x=>normalizeLegacyPalace({...x.payload,status:x.status||x.payload.status,version:x.version} as Venue));
+ const allVenues=vr.map(x=>normalizeLegacyVenue({...x.payload,status:x.status||x.payload.status,version:x.version} as Venue));
  const enabled=new Set<string>(enabledCategories(settings.categories));
  const open=(v:Venue)=>v.status==='published'&&enabled.has(v.category)&&cityOpen(v.city,settings.cities)&&
   subcategoryEnabled(v.category,v.subcategory,settings.subcategories);
