@@ -102,7 +102,7 @@ try{
  await check('investor page issues a secure HTTP-only session for the correct password',async()=>{
   const r=await mf.dispatchFetch(origin+'/investors/index.html',{
    method:'POST',headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded','cf-connecting-ip':'198.51.100.11'},
-   body:'password=unit-test-investor-password'
+   body:'password=unit-test-investor-password',redirect:'manual'
   });
   assert.equal(r.status,303);
   assert.equal(r.headers.get('location'),'/investors/index.html');
