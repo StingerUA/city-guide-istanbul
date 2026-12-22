@@ -6,7 +6,7 @@ export const homeCategories: Category[] = ['shopping','restaurant','fun','nightl
 export const homePhotoFrames: Record<string, [number,number,number,number]> = {
  shopping:[31,526,151,83], restaurant:[211,526,151,83], fun:[391,526,151,83],
  nightlife:[31,679,151,83], rent:[211,679,151,83], beauty:[391,679,151,83],
- history:[31,832,151,83], nature:[211,832,151,83], museum:[391,832,151,83],
+ history:[['historical-areas','Historical Areas & Squares','Tarihi Semtler ve Meydanlar','Исторические районы и площади',['historic','historical areas','historical districts','historical squares','sultanahmet','fener balat']],['monuments-fortresses','Monuments, Fortresses & Cisterns','Anıtlar, Kaleler ve Sarnıçlar','Памятники, крепости и цистерны',['monuments','fortresses','towers','walls','cisterns','aqueducts']]],
  pray:[31,986,151,83], clinic:[211,986,151,83], emergency:[391,986,151,83],
 };
 const homeEnglish: Record<string,string> = {shopping:'Shopping',restaurant:'Restaurant',fun:'Fun’s',nightlife:'Night Life',rent:'For Rent',beauty:'Hair Style',history:'History',nature:'Nature',museum:'Museum',pray:'Pray',clinic:'Clinic',emergency:'Emergency'};
@@ -32,7 +32,7 @@ const entries:Partial<Record<Category,Entry[]>> = {
  beauty:[['beauty-center','Beauty Salons','Güzellik salonları','Салоны красоты',['beauty salon','beauty center','salon','güzellik merkezi','салон красоты']],['coiffeur','Coiffeur','Kuaför','Парикмахер',['couffer','hair salon']],['makeup','Make Up','Makyaj','Макияж',['make up']],['all-in-one','All in One','Hepsi bir arada','Всё в одном']],
  history:[['historic','Historical Areas','Tarihi yerler','Исторические места',['historical area','history']]],
  nature:[['nature','Natural Areas','Doğal alanlar','Природа',['natural area']],['beach','Beaches','Plajlar','Пляжи',['beach','plaj','sahil','koy','пляж']]],
- museum:[['national-palaces','Palaces & Pavilions','Saraylar ve Köşkler','Дворцы и павильоны',['national palace','national palaces','milli saraylar','millî saraylar','palace','palaces','pavilion','pavilions','saray','saraylar','köşk','köşkler','kasır','kasırlar']],['museum','All Museums','Müzeler','Музеи',['all museum']]],
+ museum:[['palaces-pavilions','Palaces & Pavilions','Saraylar ve Köşkler','Дворцы и павильоны',['national-palaces','national palace','national palaces','milli saraylar','millî saraylar','palace','palaces','pavilion','pavilions','saray','saraylar','köşk','köşkler','kasır','kasırlar']],['history-archaeology','History, Archaeology & Islamic Art','Tarih, Arkeoloji ve İslam Sanatı','История, археология и исламское искусство',['museum','history museum','archaeology','islamic art','arkeoloji','tarih']],['art-modern','Art & Modern Museums','Sanat ve Modern Müzeler','Искусство и современные музеи',['art museum','modern art','painting','heykel']],['science-themed','Science, Technology & Themed Museums','Bilim, Teknoloji ve Tematik Müzeler','Наука, техника и тематические музеи',['science museum','technology museum','themed museum','bilim','teknoloji']]],
  pray:[['mosque','Mosque','Cami','Мечеть'],['church','Church','Kilise','Церковь'],['synagogue','Synagogue','Sinagog','Синагога']],
  clinic:[['surgery','Surgery','Cerrahi','Хирургия'],['hair-transplant','Hair Transplant','Saç ekimi','Пересадка волос',['hair transport']],['tooth','Tooth','Diş','Стоматология',['dental','dentist']]],
  emergency:[['hospital','Hospital','Hastane','Больница'],['pharmacy','Pharmacy','Eczane','Аптека'],['police','Police','Polis','Полиция'],['consulate','Consulates','Konsolosluklar','Консульства',['consulate','consulate general','embassy','başkonsolosluk','konsolosluk','посольство']],['info','Tourist info','Turizm danışma','Турист. справка',['tourist information','danisma']]],
@@ -40,7 +40,7 @@ const entries:Partial<Record<Category,Entry[]>> = {
 /** Kept in the data (places and admin can still use them) but not offered to travellers for now. */
 export const hiddenSubcategories=new Set<string>(['arabic-dance','striptease','info']);
 /** Icons that are not drawn yet use a similar one until public/category-icons/<id>.webp exists. */
-export const subcategoryIconFallback:Record<string,string>={consulate:'info','national-palaces':'museum'};
+export const subcategoryIconFallback:Record<string,string>={consulate:'info','national-palaces':'museum','historical-areas':'historic','monuments-fortresses':'historic','palaces-pavilions':'museum','history-archaeology':'museum','art-modern':'museum','science-themed':'museum'};
 /** New icon assets are stored with a `p-` prefix and PNG extension. */
 export function subcategoryIconPath(id:string,custom=''){return custom||`/category-icons/p-${subcategoryIconFallback[id]||id}.png`;}
 export const subcategories = Object.fromEntries(Object.entries(entries).map(([key,rows])=>[key,rows.map(([id,en,tr,ru,aliases=[]])=>({id,en,tr,ru,aliases}))])) as Record<string,Subcategory[]>;
