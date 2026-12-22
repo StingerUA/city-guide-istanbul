@@ -100,9 +100,9 @@ function investorForbiddenHtml(){
 async function investorAuthorized(request:Request,env:CloudflareEnv,headers:Headers):Promise<'allowed'|'denied'|Response>{
  const accessToken=requestCookie(request,INVESTOR_ACCESS_COOKIE);
  if(!accessToken)return investorSignInRedirect(request,headers);
- const base=(env.SUPABASE_URL||'').replace(/\\/$/,'');
+ const base=(env.SUPABASE_URL||'').replace(/\/$/,'');
  const apiKey=env.SUPABASE_PUBLISHABLE_KEY||env.SUPABASE_SECRET_KEY||'';
- if(!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(base)||!apiKey)
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(base)||!apiKey)
   return new Response('Authentication service unavailable',{status:503,headers});
  const authHeaders={apikey:apiKey,Authorization:'Bearer '+accessToken};
  try{
@@ -135,9 +135,9 @@ async function investorAuthorized(request:Request,env:CloudflareEnv,headers:Head
  }
 }
 async function investorRecord(env:CloudflareEnv):Promise<InvestorRecord>{
- const base=(env.SUPABASE_URL||'').replace(/\\/$/,'');
+ const base=(env.SUPABASE_URL||'').replace(/\/$/,'');
  const key=env.SUPABASE_SECRET_KEY||'';
- if(!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(base)||!key.startsWith('sb_secret_'))
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(base)||!key.startsWith('sb_secret_'))
   throw new Error('investor_storage_unavailable');
  const endpoint=new URL(base+'/rest/v1/cg_private_investor_assets');
  endpoint.searchParams.set('id','eq.investor_page');
