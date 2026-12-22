@@ -139,10 +139,16 @@ try{
   assert.equal(open.status,200);
   assert.match(await open.text(),/INVESTOR_PRIVATE_FIXTURE_CONTENT/);
  });
- await check('tampering with an investor session cookie closes access',async()=>{
-  const parts=investorCookie.split('=');
-  const altered=parts[1].slice(0,-1)+(parts[1].endsWith('A')?'B':'A');
-  const r=await mf.dispatchFetch(origin+'/investors/index.html',{headers:{Cookie:parts[0]+'='+altered}});
+ await check('tampering with the investor HMAC signature closes access',async()=>{
+  const [name,token]=investorCookie.split('=');
+  const segments=token.split('.');
+  assert.equal(segments.length,3);
+  const signature=segments[2];
+  segments[2]=(signature[0]==='0'?'1':'0')+signature.slice(1);
+  const altered=name+'='+segments.join('.');
+  const requestHeaders=new Headers({Cookie:altered});
+  assert.equal(requestHeaders.get('cookie'),altered);
+  const r=await mf.dispatchFetch(origin+'/investors/index.html',{headers:requestHeaders});
   assert.doesNotMatch(await r.text(),/INVESTOR_PRIVATE_FIXTURE_CONTENT/);
  });
  await check('sign-in renders with fresh CSP nonce',async()=>{const a=await request('/signin'),b=await request('/signin');assert.equal(a.status,200);const csp=a.headers.get('content-security-policy');assert.match(csp,/nonce-/);assert.doesNotMatch(csp,/script-src[^;]*unsafe-inline/);assert.notEqual(csp,b.headers.get('content-security-policy'));const nonce=csp.match(/nonce-([^']+)/)[1],html=await a.text();for(const tag of html.matchAll(/<script\b[^>]*>/g))assert.ok(tag[0].includes(nonce));});
