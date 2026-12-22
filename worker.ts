@@ -1,6 +1,7 @@
 import app from 'vinext/server/app-router-entry';
 import {PMTiles,type RangeResponse,type Source} from 'pmtiles';
 import {AppError} from './lib/errors';
+import {isTrustedOpaqueSameOriginNavigation} from './lib/investor-origin.mjs';
 import {boundedBody,enforceLimit,sameOrigin,securityHeaders} from './lib/http-security';
 import {canonicalRedirect,routeForSite,siteForOrigin,siteOrigins} from './lib/sites';
 
@@ -199,11 +200,7 @@ function sameOriginInvestorLogin(request:Request){
  // Some sandboxed, same-origin browser contexts serialize Origin as "null".
  // Accept only a user-initiated top-level navigation that Fetch Metadata
  // independently confirms was initiated from this exact origin.
- const trustedOpaqueNavigation=origin==='null'&&
-  request.headers.get('sec-fetch-site')==='same-origin'&&
-  request.headers.get('sec-fetch-mode')==='navigate'&&
-  request.headers.get('sec-fetch-dest')==='document';
- if(!trustedOpaqueNavigation)throw new AppError('forbidden',403);
+ if(!isTrustedOpaqueSameOriginNavigation(request))throw new AppError('forbidden',403);
 }
 async function investorPage(request:Request,env:CloudflareEnv,nonce:string):Promise<Response>{
  const headers=investorHeaders(nonce);
