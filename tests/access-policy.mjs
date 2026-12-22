@@ -17,11 +17,13 @@ try{
  const owner=await request('/api/state?surface=admin');
  check(owner.status===200&&owner.user.role==='admin','primary email has administrator access');
  const coadmin=await request('/api/state?surface=admin','coadmin');
- check(coadmin.status===200&&coadmin.user.role==='admin','second administrator email is matched case-insensitively');
- check(coadmin.users.filter(u=>u.role==='admin').length===2,'both administrators appear correctly in the user directory');
+ check(coadmin.status===200&&coadmin.user.role==='admin','second existing administrator email is matched case-insensitively');
+ const thirdAdmin=await request('/api/state?surface=admin','thirdadmin');
+ check(thirdAdmin.status===200&&thirdAdmin.user.role==='admin','Muzaffer’s confirmed partner account receives administrator access');
+ check(thirdAdmin.users.filter(u=>u.role==='admin').length===3,'exactly the three designated administrators appear in the user directory');
  check((await action('userRole',{id:'coadmin',role:'tourist',expectedRole:'tourist'})).status===409,'one administrator cannot demote the other through partner-role controls');
  check((await action('userRole',{id:'outsider',role:'admin',expectedRole:'tourist'})).status===400,'user-role API cannot add another administrator');
- const edited=await action('profile',{name:'Untrusted visitor',phone:'',language:'ru',homeAddress:'',email:'sayitatas@hotmail.com',role:'admin'},'outsider');
+ const edited=await action('profile',{name:'Untrusted visitor',phone:'',language:'ru',homeAddress:'',email:'muzafferenesipci@gmail.com',role:'admin'},'outsider');
  check(edited.state.user.role==='tourist'&&edited.state.user.email==='outsider@example.test','profile fields cannot impersonate an administrator email');
  await action('userRole',{id:'outsider',role:'partner',expectedRole:'tourist'});
  check((await request('/api/state?surface=partner','outsider')).status===200,'explicit business assignment still enables the separate partner workspace');

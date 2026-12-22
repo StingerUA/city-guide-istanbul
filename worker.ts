@@ -1,7 +1,6 @@
 import app from 'vinext/server/app-router-entry';
 import {PMTiles,type RangeResponse,type Source} from 'pmtiles';
 import {AppError} from './lib/errors';
-import {isTrustedOpaqueSameOriginNavigation} from './lib/investor-origin.mjs';
 import {boundedBody,enforceLimit,sameOrigin,securityHeaders} from './lib/http-security';
 import {canonicalRedirect,routeForSite,siteForOrigin,siteOrigins} from './lib/sites';
 
@@ -67,32 +66,73 @@ export default {
 };
 
 
-const INVESTOR_COOKIE='__Host-cityguide_investor';
-const INVESTOR_SESSION_SECONDS=12*60*60;
-const INVESTOR_MAX_BODY=2048;
-type InvestorRecord={
- content_gzip_base64:string;
- password_salt:string;
- password_hash:string;
- password_iterations:number;
- session_hmac_key:string;
-};
+const INVESTOR_ACCESS_COOKIE='__Host-cg_access_token';
+const INVESTOR_REFRESH_COOKIE='__Host-cg_refresh_token';
+const LEGACY_INVESTOR_COOKIE='__Host-cityguide_investor';
+type InvestorRecord={content_gzip_base64:string};
+type InvestorSessionContext={active?:boolean;aal?:string;requires_mfa?:boolean};
 
-function bytesFromHex(value:string):Uint8Array{
- if(!/^(?:[0-9a-f]{2})+$/i.test(value))throw new Error('invalid_hex');
- return Uint8Array.from(value.match(/.{2}/g)!,part=>parseInt(part,16));
+function requestCookie(request:Request,name:string):string{
+ for(const item of (request.headers.get('cookie')||'').split(';')){
+  const part=item.trim(),separator=part.indexOf('=');
+  if(separator>0&&part.slice(0,separator)===name)return part.slice(separator+1);
+ }
+ return '';
 }
-function arrayBufferFromBytes(value:Uint8Array):ArrayBuffer{
- const copy=new ArrayBuffer(value.byteLength);
- new Uint8Array(copy).set(value);
- return copy;
+function clearLegacyInvestorCookie(headers:Headers){
+ headers.append('Set-Cookie',LEGACY_INVESTOR_COOKIE+'=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict');
 }
-function hexFromBytes(value:Uint8Array):string{
- return Array.from(value,b=>b.toString(16).padStart(2,'0')).join('');
+function investorRedirect(location:string,headers:Headers):Response{
+ const result=new Headers(headers);
+ result.set('Location',location);
+ return new Response(null,{status:302,headers:result});
 }
-function base64Url(value:Uint8Array):string{
- let binary='';for(const byte of value)binary+=String.fromCharCode(byte);
- return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function investorSignInRedirect(request:Request,headers:Headers):Response{
+ const returnTo='/investors/index.html';
+ const refresh=requestCookie(request,INVESTOR_REFRESH_COOKIE);
+ return investorRedirect(refresh
+  ?'/api/auth/refresh?return_to='+encodeURIComponent(returnTo)
+  :'/signin?return_to='+encodeURIComponent(returnTo),headers);
+}
+function investorForbiddenHtml(){
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet"><title>Access restricted · City Guide</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1224;color:#e5edf9;font:16px/1.5 system-ui;padding:24px"><main style="max-width:520px;padding:32px;border:1px solid #263650;border-radius:20px;background:#111c32"><p style="color:#5eead4;font-weight:800;letter-spacing:.16em">CITY GUIDE</p><h1>Administrator access only</h1><p>This private page is available only to the three designated City Guide administrators.</p><a href="/tourist" style="color:#5eead4">Return to City Guide</a></main></body></html>';
+}
+async function investorAuthorized(request:Request,env:CloudflareEnv,headers:Headers):Promise<'allowed'|'denied'|Response>{
+ const accessToken=requestCookie(request,INVESTOR_ACCESS_COOKIE);
+ if(!accessToken)return investorSignInRedirect(request,headers);
+ const base=(env.SUPABASE_URL||'').replace(/\/$/,'');
+ const apiKey=env.SUPABASE_PUBLISHABLE_KEY||env.SUPABASE_SECRET_KEY||'';
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(base)||!apiKey)
+  return new Response('Authentication service unavailable',{status:503,headers});
+ const authHeaders={apikey:apiKey,Authorization:'Bearer '+accessToken};
+ try{
+  const userResponse=await fetch(base+'/auth/v1/user',{
+   headers:authHeaders,cache:'no-store',signal:AbortSignal.timeout(8000)
+  });
+  if(!userResponse.ok)return investorSignInRedirect(request,headers);
+  const user=await userResponse.json() as {id?:string;email?:string;email_confirmed_at?:string|null};
+  if(!user.id||!user.email||!user.email_confirmed_at)return investorSignInRedirect(request,headers);
+  const rpcHeaders={...authHeaders,'Content-Type':'application/json'};
+  const sessionResponse=await fetch(base+'/rest/v1/rpc/cg_session_context',{
+   method:'POST',headers:rpcHeaders,body:'{}',cache:'no-store',signal:AbortSignal.timeout(8000)
+  });
+  if(!sessionResponse.ok){
+   if(sessionResponse.status===401||sessionResponse.status===403)return investorSignInRedirect(request,headers);
+   return new Response('Authentication service unavailable',{status:503,headers});
+  }
+  const session=await sessionResponse.json() as InvestorSessionContext;
+  if(session.active!==true)return investorSignInRedirect(request,headers);
+  if(session.requires_mfa===true&&session.aal!=='aal2'){
+   return investorRedirect('/security?return_to='+encodeURIComponent('/investors/index.html'),headers);
+  }
+  const permissionResponse=await fetch(base+'/rest/v1/rpc/cg_can_access_investor_page',{
+   method:'POST',headers:rpcHeaders,body:'{}',cache:'no-store',signal:AbortSignal.timeout(8000)
+  });
+  if(!permissionResponse.ok)return new Response('Authorization service unavailable',{status:503,headers});
+  return await permissionResponse.json()===true?'allowed':'denied';
+ }catch{
+  return new Response('Authentication service unavailable',{status:503,headers});
+ }
 }
 async function investorRecord(env:CloudflareEnv):Promise<InvestorRecord>{
  const base=(env.SUPABASE_URL||'').replace(/\/$/,'');
@@ -101,52 +141,12 @@ async function investorRecord(env:CloudflareEnv):Promise<InvestorRecord>{
   throw new Error('investor_storage_unavailable');
  const endpoint=new URL(base+'/rest/v1/cg_private_investor_assets');
  endpoint.searchParams.set('id','eq.investor_page');
- endpoint.searchParams.set('select','content_gzip_base64,password_salt,password_hash,password_iterations,session_hmac_key');
+ endpoint.searchParams.set('select','content_gzip_base64');
  const response=await fetch(endpoint,{headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(10000)});
  if(!response.ok)throw new Error('investor_storage_unavailable');
  const rows=await response.json() as InvestorRecord[];
  if(!Array.isArray(rows)||!rows.length||!rows[0].content_gzip_base64)throw new Error('investor_asset_missing');
  return rows[0];
-}
-async function investorPasswordMatches(password:string,record:InvestorRecord):Promise<boolean>{
- if(password.length<1||password.length>128||!Number.isInteger(record.password_iterations)||
-    record.password_iterations<600000||record.password_iterations>1200000)return false;
- const material=await crypto.subtle.importKey('raw',arrayBufferFromBytes(new TextEncoder().encode(password)),'PBKDF2',false,['deriveBits']);
- const derived=new Uint8Array(await crypto.subtle.deriveBits(
-  {name:'PBKDF2',hash:'SHA-256',salt:arrayBufferFromBytes(bytesFromHex(record.password_salt)),iterations:record.password_iterations},
-  material,256
- ));
- const expected=bytesFromHex(record.password_hash);
- if(derived.length!==expected.length)return false;
- let difference=0;for(let i=0;i<derived.length;i++)difference|=derived[i]^expected[i];
- return difference===0;
-}
-async function investorSessionSignature(payload:string,record:InvestorRecord):Promise<string>{
- const key=await crypto.subtle.importKey(
-  'raw',arrayBufferFromBytes(bytesFromHex(record.session_hmac_key)),{name:'HMAC',hash:'SHA-256'},false,['sign']
- );
- const signature=new Uint8Array(await crypto.subtle.sign('HMAC',key,arrayBufferFromBytes(new TextEncoder().encode(payload))));
- return hexFromBytes(signature);
-}
-async function investorSessionValid(request:Request,record:InvestorRecord):Promise<boolean>{
- const cookie=request.headers.get('Cookie')||'';
- const match=cookie.match(/(?:^|;\s*)__Host-cityguide_investor=([A-Za-z0-9._-]+)/);
- if(!match)return false;
- const parts=match[1].split('.');
- if(parts.length!==3)return false;
- const expires=Number(parts[0]),nonce=parts[1],signature=parts[2];
- const now=Math.floor(Date.now()/1000);
- if(!Number.isSafeInteger(expires)||expires<=now||expires>now+INVESTOR_SESSION_SECONDS+60||
-    !/^[A-Za-z0-9_-]{20,64}$/.test(nonce)||!/^[0-9a-f]{64}$/i.test(signature))return false;
- const expected=await investorSessionSignature(expires+'.'+nonce,record);
- let difference=0;for(let i=0;i<expected.length;i++)difference|=expected.charCodeAt(i)^signature.toLowerCase().charCodeAt(i);
- return difference===0;
-}
-async function createInvestorSession(record:InvestorRecord):Promise<string>{
- const expires=Math.floor(Date.now()/1000)+INVESTOR_SESSION_SECONDS;
- const nonce=base64Url(crypto.getRandomValues(new Uint8Array(24)));
- const payload=expires+'.'+nonce;
- return payload+'.'+await investorSessionSignature(payload,record);
 }
 function investorHeaders(nonce:string){
  return new Headers({
@@ -179,66 +179,18 @@ function investorHeaders(nonce:string){
   ].join('; ')
  });
 }
-function investorLoginHtml(error:boolean){
- const message=error
-  ?'<p role="alert" style="color:#fca5a5;margin:0 0 16px">Неверный пароль. Попробуйте ещё раз.</p>'
-  :'';
- return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet"><meta name="referrer" content="no-referrer"><title>City Guide · Investor Access</title><style>'+
- '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1224;color:#e5edf9;font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}'+
- 'main{width:min(100%,420px);padding:36px;border:1px solid #263650;border-radius:22px;background:#111c32;box-shadow:0 24px 80px #0007}'+
- '.mark{font-size:12px;letter-spacing:.2em;color:#5eead4;font-weight:800}.lock{font-size:30px;margin:22px 0 8px}h1{font-size:25px;margin:0 0 8px}p{color:#9fb0c9;margin:0 0 22px}'+
- 'label{display:block;font-size:13px;color:#c5d1e2;margin-bottom:8px}input{display:block;width:100%;padding:14px;border:1px solid #3a4c69;border-radius:11px;background:#0b1426;color:#fff;font:inherit;outline:none}input:focus{border-color:#2dd4bf;box-shadow:0 0 0 3px #2dd4bf22}'+
- 'button{width:100%;margin-top:16px;padding:14px;border:0;border-radius:11px;background:#14b8a6;color:#052b2b;font-weight:800;font:inherit;cursor:pointer}button:hover{background:#2dd4bf}.foot{margin:22px 0 0;font-size:12px;color:#71839e}'+
- '</style></head><body><main><div class="mark">CITY GUIDE</div><div class="lock" aria-hidden="true">◈</div><h1>Investor Relations</h1><p>Закрытый доступ к инвестиционной модели City Guide.</p>'+
- message+
- '<form method="post" action="/investors/index.html"><label for="investor-password">Пароль доступа</label><input id="investor-password" name="password" type="password" required minlength="1" maxlength="128" autocomplete="current-password" autofocus><button type="submit">Открыть страницу</button></form><p class="foot">Confidential · City Guide · Istanbul, Türkiye</p></main></body></html>';
-}
-function sameOriginInvestorLogin(request:Request){
- const requestOrigin=new URL(request.url).origin;
- const origin=request.headers.get('origin');
- if(origin===requestOrigin)return;
- // Some sandboxed, same-origin browser contexts serialize Origin as "null".
- // Accept only a user-initiated top-level navigation that Fetch Metadata
- // independently confirms was initiated from this exact origin.
- if(!isTrustedOpaqueSameOriginNavigation(request))throw new AppError('forbidden',403);
-}
 async function investorPage(request:Request,env:CloudflareEnv,nonce:string):Promise<Response>{
  const headers=investorHeaders(nonce);
- if(request.method!=='GET'&&request.method!=='HEAD'&&request.method!=='POST')
-  return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD, POST','Cache-Control':'no-store'}});
+ clearLegacyInvestorCookie(headers);
+ if(request.method!=='GET'&&request.method!=='HEAD')
+  return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD','Cache-Control':'no-store'}});
+ const authorization=await investorAuthorized(request,env,headers);
+ if(authorization instanceof Response)return authorization;
+ if(authorization==='denied')
+  return new Response(request.method==='HEAD'?null:investorForbiddenHtml(),{status:403,headers});
  let record:InvestorRecord;
  try{record=await investorRecord(env)}catch{
   return new Response('Temporarily unavailable',{status:503,headers});
- }
- if(request.method==='POST'){
-  try{
-   sameOriginInvestorLogin(request);
-   const type=request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
-   if(type!=='application/x-www-form-urlencoded')
-    return new Response(investorLoginHtml(false),{status:415,headers});
-   await enforceLimit(env.AUTH_ACCOUNT_RATE_LIMITER,'investor:'+(request.headers.get('cf-connecting-ip')||'unknown'));
-   const raw=new TextDecoder('utf-8',{fatal:true}).decode(await boundedBody(request,INVESTOR_MAX_BODY));
-   const password=new URLSearchParams(raw).get('password')||'';
-   const valid=await investorPasswordMatches(password,record);
-   if(!valid)return new Response(investorLoginHtml(true),{status:401,headers});
-   const token=await createInvestorSession(record);
-   const response=new Response(null,{status:303,headers:{Location:'/investors/index.html','Cache-Control':'no-store'}});
-   response.headers.set('Set-Cookie',INVESTOR_COOKIE+'='+token+'; Path=/; Max-Age='+INVESTOR_SESSION_SECONDS+'; HttpOnly; Secure; SameSite=Strict');
-   response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive, nosnippet');
-   return response;
-  }catch(error){
-   const rateLimited=error instanceof AppError&&error.status===429;
-   const status=error instanceof AppError?error.status:400;
-   const response=new Response(investorLoginHtml(false),{status:rateLimited?429:status,headers});
-   if(rateLimited)response.headers.set('Retry-After','60');
-   return response;
-  }
- }
- if(!await investorSessionValid(request,record)){
-  const response=new Response(investorLoginHtml(false),{status:200,headers});
-  if((request.headers.get('Cookie')||'').includes(INVESTOR_COOKIE+'='))
-   response.headers.append('Set-Cookie',INVESTOR_COOKIE+'=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict');
-  return response;
  }
  try{
   const binary=Uint8Array.from(atob(record.content_gzip_base64),c=>c.charCodeAt(0));
@@ -247,7 +199,7 @@ async function investorPage(request:Request,env:CloudflareEnv,nonce:string):Prom
   // The source is trusted project-owned HTML. A per-response nonce allows the
   // inline application script while the same-origin frame policy permits its
   // own iframe embed snippet, without making the page public.
-  html=html.replace(/<script\b(?![^>]*\bsrc\s*=)([^>]*)>/gi,'<script nonce="'+nonce+'"$1>');
+  html=html.replace(/<script\\b(?![^>]*\\bsrc\\s*=)([^>]*)>/gi,'<script nonce="'+nonce+'"$1>');
   return new Response(request.method==='HEAD'?null:html,{status:200,headers});
  }catch{
   return new Response('Investor page unavailable',{status:503,headers});
