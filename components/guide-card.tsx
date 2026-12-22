@@ -17,7 +17,7 @@ type Translate=(key:string)=>string;
 const lead=leadSentence;
 /** Entries such as the 112 line or the on-duty pharmacy service have no single address. */
 function hasPlace(info:GuideInfo){return !/geneli$/.test(info.districtTr)}
-function mapsTarget(info:GuideInfo){return {nameTr:info.nameTr,districtTr:info.districtTr}}
+function mapsTarget(info:GuideInfo){return {nameTr:info.nameTr,districtTr:info.address||info.districtTr}}
 function typeLabel(v:Venue,lang:Lang,t:Translate){
  const sub=(subcategories[v.category]||[]).find(s=>s.id===v.subcategory);
  return sub?subcategoryLabel(sub,lang):t(v.category);
@@ -58,7 +58,7 @@ export function GuidePlaceCard({v,lang,t,onOpen,favorite}:{v:Venue;lang:Lang;t:T
  </article>;
 }
 
-export function GuideSheet({v,lang,t,onClose,favorite}:{v:Venue;lang:Lang;t:Translate;onClose:()=>void;favorite?:Favorite}){
+export function GuideSheet({v,lang,t,onClose,favorite,onOpenRelated}:{v:Venue;lang:Lang;t:Translate;onClose:()=>void;favorite?:Favorite;onOpenRelated?:(id:string)=>void}){
  const info=v.place!;
  const chip=entryChip(info,lang);
  const located=hasPlace(info);
@@ -79,6 +79,7 @@ export function GuideSheet({v,lang,t,onClose,favorite}:{v:Venue;lang:Lang;t:Tran
     </TabsList>
     <TabsContent value="overview" className="worship-tab">
      <p className="worship-lead">{info.about}</p>
+     {!!info.facts?.length&&<div className="worship-facts guide-facts">{info.facts.map((fact,index)=><div className="worship-fact-row" key={fact.label+'-'+index}><span>{fact.label}</span>{fact.relatedPlaceId&&onOpenRelated?<button type="button" className="text-button" onClick={()=>onOpenRelated(fact.relatedPlaceId!)}>{fact.value}</button>:<b>{fact.value}</b>}</div>)}</div>}
      {(chip||info.phone)&&<div className="worship-chips">
       {chip&&<span className={'worship-chip '+(chip.cls==='free'?'status':'')}><DoorOpen size={14} aria-hidden="true"/>{chip.text}</span>}
       {info.phone&&<a className="worship-chip phone" href={'tel:'+info.phone}><Phone size={14} aria-hidden="true"/>{phoneLabel(info.phone)}</a>}

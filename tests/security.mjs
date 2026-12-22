@@ -186,7 +186,7 @@ try{
   {id:'guide-hidden',owner_id:'city-guide',status:'archived',version:1,payload:{...venue,id:'guide-hidden',ownerId:'city-guide',category:'history',status:'archived',guide:'place'}});
  await check('travellers get only live cities and the category settings',async()=>{const d=await touristState();assert.deepEqual(d.cities.map(c=>c.slug),['istanbul']);assert.equal(d.categoryConfig.length,13);assert.ok(d.cities.every(c=>c.note===''))});
  await check('places in cities that are not live stay hidden from travellers',async()=>{const d=await touristState();assert.ok(!d.venues.some(v=>v.id==='ankara-place'));assert.ok(d.venues.some(v=>v.id==='museum-place'))});
- await check('archived guide places are reported as hidden, not sent as places',async()=>{const d=await touristState();assert.deepEqual(d.hiddenGuide,['guide-hidden']);assert.ok(!d.venues.some(v=>v.id==='guide-hidden'))});
+ await check('non-published guide places are reported as hidden, not sent as places',async()=>{const d=await touristState();assert.deepEqual(d.hiddenGuide,['florya-ataturk-sea-pavilion','guide-hidden']);assert.ok(!d.venues.some(v=>v.id==='guide-hidden'));assert.ok(!d.venues.some(v=>v.id==='florya-ataturk-sea-pavilion'))});
  await check('only admins change cities and categories',async()=>{
   for(const who of ['tourist','partner'])assert.equal((await action('saveCity',{slug:'ankara',status:'active',version:0,lat:39.9,lng:32.8,image:'',description:{},note:''},who)).status,403);
   assert.equal((await action('saveCategory',{key:'museum',enabled:false,version:0,labels:{},image:''},'partner')).status,403);

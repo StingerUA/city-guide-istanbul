@@ -8,9 +8,10 @@ import {loadWorship,worshipTextLang,type WorshipRoute,type WorshipTextLang} from
  * add photos, coordinates, phone or website. The client merges both.
  */
 export type GuideEntry='free'|'ticket';
-type GuideStructure={id:string;category:Category;subcategory:string;district:string;nameTr:string;address?:string;entry?:GuideEntry;phone?:string;website?:string;lat?:number;lng?:number;gallery?:string[];locatedInsideId?:string;relatedPlaceIds?:string[]};
-type GuideText={name:string;about:string;tip:string};
-export type GuideInfo={nameTr:string;districtTr:string;address?:string;textLang:WorshipTextLang;about:string;tip:string;entry?:GuideEntry;phone?:string;website?:string;locatedInsideId?:string;relatedPlaceIds?:string[];stored?:boolean};
+type GuideStructure={id:string;category:Category;subcategory:string;district:string;nameTr:string;address?:string;status?:Venue['status'];entry?:GuideEntry;phone?:string;website?:string;lat?:number;lng?:number;gallery?:string[];locatedInsideId?:string;relatedPlaceIds?:string[]};
+export type GuideFact={label:string;value:string;relatedPlaceId?:string};
+type GuideText={name:string;about:string;tip:string;facts?:GuideFact[]};
+export type GuideInfo={nameTr:string;districtTr:string;address?:string;textLang:WorshipTextLang;about:string;tip:string;facts?:GuideFact[];entry?:GuideEntry;phone?:string;website?:string;locatedInsideId?:string;relatedPlaceIds?:string[];stored?:boolean};
 export type CuratedCatalog={lang:Lang;venues:Venue[];routes:WorshipRoute[]};
 
 const texts:Record<WorshipTextLang,()=>Promise<{default:unknown}>>={
@@ -30,12 +31,12 @@ export async function loadGuidePlaces(lang:Lang):Promise<Venue[]>{
   const t=text[place.id];
   if(!t)return [];
   const summary=[place.nameTr,t.name,t.about].join(' · ');
-  const info:GuideInfo={nameTr:place.nameTr,districtTr:place.district,address:place.address,textLang,about:t.about,tip:t.tip,entry:place.entry,phone:place.phone,website:place.website,locatedInsideId:place.locatedInsideId,relatedPlaceIds:place.relatedPlaceIds};
+  const info:GuideInfo={nameTr:place.nameTr,districtTr:place.district,address:place.address,textLang,about:t.about,tip:t.tip,facts:t.facts||[],entry:place.entry,phone:place.phone,website:place.website,locatedInsideId:place.locatedInsideId,relatedPlaceIds:place.relatedPlaceIds};
   const venue:Venue={
    id:place.id,name:t.name,category:place.category,subcategory:place.subcategory,city:'İstanbul',district:place.district,
    address:place.address||place.district+', İstanbul',lat:place.lat||0,lng:place.lng||0,description:{tr:summary,ru:summary,en:summary,[lang]:summary},
    image:place.gallery?.[0]||'/images/categories/'+place.category+'.webp',gallery:place.gallery||[],phone:place.phone||'',website:place.website||'',open:'',close:'',
-   price:0,currency:'TRY',bookingType:'none',capacity:0,alcohol:false,status:'published',isDemo:false,
+   price:0,currency:'TRY',bookingType:'none',capacity:0,alcohol:false,status:place.status||'published',isDemo:false,
    ownerId:'city-guide',updatedAt:'2026-12-13T00:00:00.000Z',version:1,discount:0,services:[],place:info,
   };
   return [venue];
@@ -73,7 +74,7 @@ export function mergeCurated(stored:Venue[],curated:Venue[],options:{hidden?:str
   const district=row.district&&row.district!==v.district?row.district:'';
   const text=options.lang?adminText(row,options.lang):'';
   return {...v,
-   name:renamed?row.name:v.name,district:district||v.district,address:district?district+', '+v.city:v.address,
+   name:renamed?row.name:v.name,district:district||v.district,address:district?district+', '+v.city:v.address,status:row.status,
    image:photos?row.image:v.image,gallery:photos?row.gallery:v.gallery,
    lat:located?row.lat:v.lat,lng:located?row.lng:v.lng,locations:located?row.locations:undefined,
    phone:row.phone||v.phone,website:row.website||v.website,version:row.version,
