@@ -63,7 +63,9 @@ export function categoryConfigs(rows:CategoryRow[]=[]):CategoryConfig[]{
 export function subcategoryConfigs(rows:SubcategoryRow[]=[]):SubcategoryConfig[]{
  const stored=new Map(rows.map(r=>[`${r.category}:${r.id}`,r]));
  return Object.entries(defaultSubcategories).flatMap(([category,items])=>items.map((item,index)=>{
-  const key=`${category}:${item.id}`;const r=stored.get(key);
+  const key=`${category}:${item.id}`;
+  // Preserve an admin's existing National Palaces settings after its move from History to Museums.
+  const r=stored.get(key)||(category==='museum'&&item.id==='national-palaces'?stored.get(`history:${item.id}`):undefined);
   return {id:item.id,category:category as Category,enabled:r?r.enabled:!hiddenSubcategories.has(item.id),
    position:r?r.position:index,labels:r?.payload?.labels||{},icon:r?.payload?.icon||'',
    version:r?.version||0,updatedAt:r?.updated_at||'',updatedBy:r?.updated_by||''};
