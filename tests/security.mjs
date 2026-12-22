@@ -98,8 +98,9 @@ try{
  await check('a signed-in tourist or partner without admin authorization receives 403',async()=>{
   const r=await request('/investors/index.html','partner');
   assert.equal(r.status,403);
-  assert.match(await r.text(),/Administrator access only/);
-  assert.doesNotMatch(await r.text(),/INVESTOR_PRIVATE_FIXTURE_CONTENT/);
+  const html=await r.text();
+  assert.match(html,/Administrator access only/);
+  assert.doesNotMatch(html,/INVESTOR_PRIVATE_FIXTURE_CONTENT/);
  });
  await check('the first existing administrator can open the private investor page',async()=>{
   const r=await request('/investors/index.html','admin');
