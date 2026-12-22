@@ -8,3 +8,7 @@
 
 /map/*
   Cache-Control: public, max-age=2592000
+
+/investors/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+  Cache-Control: private, no-store
