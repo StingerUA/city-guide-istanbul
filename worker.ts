@@ -273,12 +273,18 @@ function constantTimeBytesEqual(a:Uint8Array,b:Uint8Array){
  for(let i=0;i<length;i++)difference|=(a[i]||0)^(b[i]||0);
  return difference===0;
 }
-async function matchesInvestorPassword(candidate:string,expected:string){
- const [a,b]=await Promise.all([
-  crypto.subtle.digest('SHA-256',investorEncoder.encode(candidate)),
-  crypto.subtle.digest('SHA-256',investorEncoder.encode(expected))
- ]);
- return constantTimeBytesEqual(new Uint8Array(a),new Uint8Array(b));
+async function matchesInvestorPassword(candidate:string,storedHash:string){
+ const [saltPart,hashPart]=storedHash.split(':');
+ const salt=saltPart?base64UrlToBytes(saltPart):null;
+ const expected=hashPart?base64UrlToBytes(hashPart):null;
+ if(!salt||!expected||expected.length!==32)return false;
+ const passwordBytes=investorEncoder.encode(candidate);
+ const input=new Uint8Array(salt.length+1+passwordBytes.length);
+ input.set(salt,0);
+ input[salt.length]=58;
+ input.set(passwordBytes,salt.length+1);
+ const digest=await crypto.subtle.digest('SHA-256',input);
+ return constantTimeBytesEqual(new Uint8Array(digest),expected);
 }
 function bytesToBase64Url(bytes:Uint8Array){
  let binary='';
@@ -299,16 +305,16 @@ function base64UrlToBytes(value:string){
 async function investorSessionKey(secret:string){
  return crypto.subtle.importKey('raw',investorEncoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
 }
-async function investorSessionPayload(password:string,expires:string){
- const digest=await crypto.subtle.digest('SHA-256',investorEncoder.encode(password));
+async function investorSessionPayload(passwordHash:string,expires:string){
+ const digest=await crypto.subtle.digest('SHA-256',investorEncoder.encode(passwordHash));
  return investorEncoder.encode('city-guide-investor-session-v1:'+expires+':'+bytesToBase64Url(new Uint8Array(digest)));
 }
-async function createInvestorSignature(env:CloudflareEnv,password:string,expires:string){
+async function createInvestorSignature(env:CloudflareEnv,passwordHash:string,expires:string){
  const key=await investorSessionKey(env.INVESTOR_SESSION_SECRET||'');
- const signature=await crypto.subtle.sign('HMAC',key,await investorSessionPayload(password,expires));
+ const signature=await crypto.subtle.sign('HMAC',key,await investorSessionPayload(passwordHash,expires));
  return bytesToBase64Url(new Uint8Array(signature));
 }
-async function hasInvestorSession(request:Request,env:CloudflareEnv,password:string){
+async function hasInvestorSession(request:Request,env:CloudflareEnv,passwordHash:string){
  const parts=readCookie(request,INVESTOR_COOKIE).split('.');
  if(parts.length!==2||!/^\d{10}$/.test(parts[0]))return false;
  const expires=Number(parts[0]),now=Math.floor(Date.now()/1000);
@@ -317,7 +323,7 @@ async function hasInvestorSession(request:Request,env:CloudflareEnv,password:str
  if(!signature||!env.INVESTOR_SESSION_SECRET)return false;
  try{
   const key=await investorSessionKey(env.INVESTOR_SESSION_SECRET);
-  return await crypto.subtle.verify('HMAC',key,signature,await investorSessionPayload(password,parts[0]));
+  return await crypto.subtle.verify('HMAC',key,signature,await investorSessionPayload(passwordHash,parts[0]));
  }catch{return false}
 }
 function investorLoginPage(message:string,status:number){
@@ -358,9 +364,9 @@ async function handleInvestorRequest(request:Request,env:CloudflareEnv,nonce:str
  if(path==='/investors/login'){
   if(request.method!=='POST')return new Response('Method not allowed',{status:405,headers:{Allow:'POST'}});
   sameOrigin(request);
-  const password=env.INVESTOR_PAGE_PASSWORD||'';
+  const passwordHash=env.INVESTOR_PASSWORD_HASH||'';
   const secret=env.INVESTOR_SESSION_SECRET||'';
-  if(!password||!secret)return investorLoginPage('Защищённая страница временно недоступна.',503);
+  if(!passwordHash||!secret)return investorLoginPage('Защищённая страница временно недоступна.',503);
   const ip=request.headers.get('cf-connecting-ip')||'unknown';
   try{
    await enforceLimit(env.AUTH_RATE_LIMITER,'investor-ip:'+ip);
@@ -376,10 +382,10 @@ async function handleInvestorRequest(request:Request,env:CloudflareEnv,nonce:str
    const body=await boundedBody(request,2048);
    submitted=new URLSearchParams(new TextDecoder('utf-8',{fatal:true}).decode(body)).get('password')||'';
   }catch{return investorLoginPage('Не удалось обработать форму. Обновите страницу и повторите попытку.',400)}
-  if(submitted.length>128||!await matchesInvestorPassword(submitted,password))
+  if(submitted.length>128||!await matchesInvestorPassword(submitted,passwordHash))
    return investorLoginPage('Неверный пароль. Попробуйте ещё раз.',401);
   const expires=String(Math.floor(Date.now()/1000)+INVESTOR_SESSION_TTL);
-  const signature=await createInvestorSignature(env,password,expires);
+  const signature=await createInvestorSignature(env,passwordHash,expires);
   const cookie=INVESTOR_COOKIE+'='+expires+'.'+signature+
    '; Path=/investors; Max-Age='+INVESTOR_SESSION_TTL+'; Secure; HttpOnly; SameSite=Strict';
   return new Response(null,{status:303,headers:{Location:'/investors/index.html','Set-Cookie':cookie,'Cache-Control':'private, no-store'}});
@@ -392,12 +398,12 @@ async function handleInvestorRequest(request:Request,env:CloudflareEnv,nonce:str
  }
  if(path!=='/investors/index.html')return new Response('Not found',{status:404});
  if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
- const password=env.INVESTOR_PAGE_PASSWORD||'';
- if(!password||!env.INVESTOR_SESSION_SECRET)return investorLoginPage('Защищённая страница временно недоступна.',503);
- if(!await hasInvestorSession(request,env,password))return investorLoginPage('',200);
+ const passwordHash=env.INVESTOR_PASSWORD_HASH||'';
+ if(!passwordHash||!env.INVESTOR_SESSION_SECRET)return investorLoginPage('Защищённая страница временно недоступна.',503);
+ if(!await hasInvestorSession(request,env,passwordHash))return investorLoginPage('',200);
  if(!env.ASSETS)return investorLoginPage('Файл инвестиционной страницы временно недоступен.',503);
  const parts: string[]=[];
- for(let i=0;i<7;i++){
+ for(let i=0;i<6;i++){
   const assetUrl=new URL('/investors/payload/part-'+i+'.txt',url.origin);
   const stored=await env.ASSETS.fetch(new Request(assetUrl,{method:'GET'}));
   if(!stored.ok)return investorLoginPage('Файл инвестиционной страницы временно недоступен.',503);
