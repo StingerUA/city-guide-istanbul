@@ -81,6 +81,11 @@ function bytesFromHex(value:string):Uint8Array{
  if(!/^(?:[0-9a-f]{2})+$/i.test(value))throw new Error('invalid_hex');
  return Uint8Array.from(value.match(/.{2}/g)!,part=>parseInt(part,16));
 }
+function arrayBufferFromBytes(value:Uint8Array):ArrayBuffer{
+ const copy=new ArrayBuffer(value.byteLength);
+ new Uint8Array(copy).set(value);
+ return copy;
+}
 function hexFromBytes(value:Uint8Array):string{
  return Array.from(value,b=>b.toString(16).padStart(2,'0')).join('');
 }
@@ -105,9 +110,9 @@ async function investorRecord(env:CloudflareEnv):Promise<InvestorRecord>{
 async function investorPasswordMatches(password:string,record:InvestorRecord):Promise<boolean>{
  if(password.length<1||password.length>128||!Number.isInteger(record.password_iterations)||
     record.password_iterations<600000||record.password_iterations>1200000)return false;
- const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);
+ const material=await crypto.subtle.importKey('raw',arrayBufferFromBytes(new TextEncoder().encode(password)),'PBKDF2',false,['deriveBits']);
  const derived=new Uint8Array(await crypto.subtle.deriveBits(
-  {name:'PBKDF2',hash:'SHA-256',salt:bytesFromHex(record.password_salt),iterations:record.password_iterations},
+  {name:'PBKDF2',hash:'SHA-256',salt:arrayBufferFromBytes(bytesFromHex(record.password_salt)),iterations:record.password_iterations},
   material,256
  ));
  const expected=bytesFromHex(record.password_hash);
@@ -117,9 +122,9 @@ async function investorPasswordMatches(password:string,record:InvestorRecord):Pr
 }
 async function investorSessionSignature(payload:string,record:InvestorRecord):Promise<string>{
  const key=await crypto.subtle.importKey(
-  'raw',bytesFromHex(record.session_hmac_key),{name:'HMAC',hash:'SHA-256'},false,['sign']
+  'raw',arrayBufferFromBytes(bytesFromHex(record.session_hmac_key)),{name:'HMAC',hash:'SHA-256'},false,['sign']
  );
- const signature=new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(payload)));
+ const signature=new Uint8Array(await crypto.subtle.sign('HMAC',key,arrayBufferFromBytes(new TextEncoder().encode(payload))));
  return hexFromBytes(signature);
 }
 async function investorSessionValid(request:Request,record:InvestorRecord):Promise<boolean>{
