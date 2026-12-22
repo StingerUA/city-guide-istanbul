@@ -23,6 +23,9 @@ export default {
    if(decision)return withSecurity(new Response(null,{status:302,headers:{Location:decision.redirect}}),undefined,site);
    // Investor Relations is served from a private Supabase row after a password check.
    if(url.pathname==='/investors/index.html')return await investorPage(request,env,nonce);
+   const investorResponse=await handleInvestorRequest(request,env,nonce);
+   if(investorResponse)response=investorResponse;
+   else{
    // Short Wikimedia Commons clips live in the city-guide-media R2 bucket (see scripts/wikimedia-gallery.py).
    if(url.pathname.startsWith('/media/'))return withSecurity(await serveMedia(request,url,env),undefined,site);
    // Our own map tiles (Türkiye overview + detailed İstanbul) live in the same bucket under map/
@@ -48,6 +51,7 @@ export default {
    forwarded.set('Content-Security-Policy',securityHeaders(nonce)['Content-Security-Policy']);
    forwarded.set('x-nonce',nonce);
    response=await app.fetch(new Request(request,{headers:forwarded}),env,ctx);
+   }
   }catch(e){
    const known=e instanceof AppError;
    // Never log tokens, request bodies, query strings, or raw upstream errors.
@@ -57,6 +61,11 @@ export default {
   }
   const html=response.headers.get('content-type')?.includes('text/html');
   response=withSecurity(response,html?nonce:undefined,site);
+  if(isInvestorPath(url.pathname)){
+   response.headers.set('X-Robots-Tag','noindex, nofollow, noarchive, nosnippet');
+   response.headers.set('Cache-Control','private, no-store');
+   response.headers.set('Content-Security-Policy',investorContentSecurityPolicy(nonce));
+  }
   if(url.pathname.startsWith('/api/')||html)response.headers.set('Cache-Control','private, no-store');
   if(response.status===429)response.headers.set('Retry-After','60');
   // The framework receives the nonce before rendering and applies it to its own
@@ -242,6 +251,158 @@ async function investorPage(request:Request,env:CloudflareEnv,nonce:string):Prom
  }catch{
   return new Response('Investor page unavailable',{status:503,headers});
  }
+}
+
+
+const INVESTOR_COOKIE='cg_investor_session';
+const INVESTOR_SESSION_TTL=12*60*60;
+const investorEncoder=new TextEncoder();
+
+function isInvestorPath(path:string){return path==='/investors'||path.startsWith('/investors/')}
+function readCookie(request:Request,name:string){
+ const cookieHeader=request.headers.get('cookie')||'';
+ for(const part of cookieHeader.split(';')){
+  const [key,...value]=part.trim().split('=');
+  if(key===name)return value.join('=');
+ }
+ return '';
+}
+function constantTimeBytesEqual(a:Uint8Array,b:Uint8Array){
+ let difference=a.length^b.length;
+ const length=Math.max(a.length,b.length);
+ for(let i=0;i<length;i++)difference|=(a[i]||0)^(b[i]||0);
+ return difference===0;
+}
+async function matchesInvestorPassword(candidate:string,expected:string){
+ const [a,b]=await Promise.all([
+  crypto.subtle.digest('SHA-256',investorEncoder.encode(candidate)),
+  crypto.subtle.digest('SHA-256',investorEncoder.encode(expected))
+ ]);
+ return constantTimeBytesEqual(new Uint8Array(a),new Uint8Array(b));
+}
+function bytesToBase64Url(bytes:Uint8Array){
+ let binary='';
+ for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
+ return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function base64UrlToBytes(value:string){
+ if(!/^[A-Za-z0-9_-]+$/.test(value))return null;
+ const base=value.replace(/-/g,'+').replace(/_/g,'/');
+ const padded=base+'='.repeat((4-base.length%4)%4);
+ try{
+  const binary=atob(padded);
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return bytes;
+ }catch{return null}
+}
+async function investorSessionKey(secret:string){
+ return crypto.subtle.importKey('raw',investorEncoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+}
+async function investorSessionPayload(password:string,expires:string){
+ const digest=await crypto.subtle.digest('SHA-256',investorEncoder.encode(password));
+ return investorEncoder.encode('city-guide-investor-session-v1:'+expires+':'+bytesToBase64Url(new Uint8Array(digest)));
+}
+async function createInvestorSignature(env:CloudflareEnv,password:string,expires:string){
+ const key=await investorSessionKey(env.INVESTOR_SESSION_SECRET||'');
+ const signature=await crypto.subtle.sign('HMAC',key,await investorSessionPayload(password,expires));
+ return bytesToBase64Url(new Uint8Array(signature));
+}
+async function hasInvestorSession(request:Request,env:CloudflareEnv,password:string){
+ const parts=readCookie(request,INVESTOR_COOKIE).split('.');
+ if(parts.length!==2||!/^\d{10}$/.test(parts[0]))return false;
+ const expires=Number(parts[0]),now=Math.floor(Date.now()/1000);
+ if(!Number.isSafeInteger(expires)||expires<=now||expires>now+INVESTOR_SESSION_TTL+60)return false;
+ const signature=base64UrlToBytes(parts[1]);
+ if(!signature||!env.INVESTOR_SESSION_SECRET)return false;
+ try{
+  const key=await investorSessionKey(env.INVESTOR_SESSION_SECRET);
+  return await crypto.subtle.verify('HMAC',key,signature,await investorSessionPayload(password,parts[0]));
+ }catch{return false}
+}
+function investorLoginPage(message:string,status:number){
+ const alert=message?'<p class="error" role="alert">'+message+'</p>':'';
+ const html='<!doctype html><html lang="ru"><head><meta charset="utf-8">'+
+ '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+ '<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">'+
+ '<title>City Guide · Investor Access</title><style>'+
+ '*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;'+
+ 'background:radial-gradient(circle at top,#1e3a5f,#0f172a 58%);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0f172a}'+
+ '.card{width:min(100%,420px);padding:34px;border-radius:20px;background:#fff;box-shadow:0 24px 80px #02061766}'+
+ '.brand{color:#0f766e;font-weight:800;letter-spacing:.13em;font-size:.75rem;text-transform:uppercase}'+
+ 'h1{margin:12px 0 8px;font-size:1.8rem;letter-spacing:-.04em}.desc{color:#475569;line-height:1.6;margin:0 0 26px}'+
+ 'label{display:block;font-weight:700;font-size:.88rem;margin-bottom:8px}'+
+ 'input{width:100%;height:48px;border:1px solid #cbd5e1;border-radius:10px;padding:0 14px;font:inherit;outline:none}'+
+ 'input:focus{border-color:#0d9488;box-shadow:0 0 0 3px #0d948822}'+
+ 'button{width:100%;height:48px;margin-top:16px;border:0;border-radius:10px;background:#0d9488;color:#fff;font:inherit;font-weight:800;cursor:pointer}'+
+ 'button:hover{background:#0f766e}.hint{margin:18px 0 0;color:#64748b;font-size:.78rem;line-height:1.5}'+
+ '.error{padding:11px 13px;border-radius:9px;background:#fef2f2;color:#b91c1c;font-size:.88rem;margin:-8px 0 18px}'+
+ '</style></head><body><main class="card"><div class="brand">City Guide · Investor Relations</div>'+
+ '<h1>Закрытый доступ</h1><p class="desc">Инвестиционная презентация и финансовая модель доступны по паролю.</p>'+
+ alert+'<form action="/investors/login" method="post"><label for="password">Пароль доступа</label>'+
+ '<input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required autofocus>'+
+ '<button type="submit">Открыть страницу</button></form>'+
+ '<p class="hint">Сеанс доступа действует 12 часов. Не пересылайте пароль вместе со ссылкой.</p>'+
+ '</main></body></html>';
+ return new Response(html,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
+}
+function investorContentSecurityPolicy(nonce:string){
+ return securityHeaders(nonce)['Content-Security-Policy'].replace("script-src-attr 'none'","script-src-attr 'unsafe-inline'");
+}
+async function handleInvestorRequest(request:Request,env:CloudflareEnv,nonce:string):Promise<Response|null>{
+ const url=new URL(request.url),path=url.pathname;
+ if(!isInvestorPath(path))return null;
+ if(path==='/investors'||path==='/investors/'){
+  return new Response(null,{status:302,headers:{Location:'/investors/index.html','Cache-Control':'private, no-store'}});
+ }
+ if(path==='/investors/login'){
+  if(request.method!=='POST')return new Response('Method not allowed',{status:405,headers:{Allow:'POST'}});
+  sameOrigin(request);
+  const password=env.INVESTOR_PAGE_PASSWORD||'';
+  const secret=env.INVESTOR_SESSION_SECRET||'';
+  if(!password||!secret)return investorLoginPage('Защищённая страница временно недоступна.',503);
+  const ip=request.headers.get('cf-connecting-ip')||'unknown';
+  try{
+   await enforceLimit(env.AUTH_RATE_LIMITER,'investor-ip:'+ip);
+   await enforceLimit(env.AUTH_ACCOUNT_RATE_LIMITER,'investor-account:'+ip);
+  }catch(error){
+   if(error instanceof AppError&&error.status===429)return investorLoginPage('Слишком много попыток. Подождите и попробуйте снова.',429);
+   throw error;
+  }
+  if(request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/x-www-form-urlencoded')
+   return investorLoginPage('Не удалось обработать форму. Обновите страницу и повторите попытку.',415);
+  let submitted='';
+  try{
+   const body=await boundedBody(request,2048);
+   submitted=new URLSearchParams(new TextDecoder('utf-8',{fatal:true}).decode(body)).get('password')||'';
+  }catch{return investorLoginPage('Не удалось обработать форму. Обновите страницу и повторите попытку.',400)}
+  if(submitted.length>128||!await matchesInvestorPassword(submitted,password))
+   return investorLoginPage('Неверный пароль. Попробуйте ещё раз.',401);
+  const expires=String(Math.floor(Date.now()/1000)+INVESTOR_SESSION_TTL);
+  const signature=await createInvestorSignature(env,password,expires);
+  const cookie=INVESTOR_COOKIE+'='+expires+'.'+signature+
+   '; Path=/investors; Max-Age='+INVESTOR_SESSION_TTL+'; Secure; HttpOnly; SameSite=Strict';
+  return new Response(null,{status:303,headers:{Location:'/investors/index.html','Set-Cookie':cookie,'Cache-Control':'private, no-store'}});
+ }
+ if(path==='/investors/logout'){
+  if(request.method!=='POST')return new Response('Method not allowed',{status:405,headers:{Allow:'POST'}});
+  sameOrigin(request);
+  const cookie=INVESTOR_COOKIE+'=; Path=/investors; Max-Age=0; Secure; HttpOnly; SameSite=Strict';
+  return new Response(null,{status:303,headers:{Location:'/investors/index.html','Set-Cookie':cookie,'Cache-Control':'private, no-store'}});
+ }
+ if(path!=='/investors/index.html')return new Response('Not found',{status:404});
+ if(request.method!=='GET'&&request.method!=='HEAD')return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
+ const password=env.INVESTOR_PAGE_PASSWORD||'';
+ if(!password||!env.INVESTOR_SESSION_SECRET)return investorLoginPage('Защищённая страница временно недоступна.',503);
+ if(!await hasInvestorSession(request,env,password))return investorLoginPage('',200);
+ if(!env.ASSETS)return investorLoginPage('Файл инвестиционной страницы временно недоступен.',503);
+ const assetUrl=new URL('/investors/index.html.gz',url.origin);
+ const stored=await env.ASSETS.fetch(new Request(assetUrl,{method:'GET'}));
+ if(!stored.ok||!stored.body)return investorLoginPage('Файл инвестиционной страницы временно недоступен.',503);
+ const decoded=new Response(stored.body.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}});
+ const page=new HTMLRewriter().on('script',{element(element){element.setAttribute('nonce',nonce)}}).transform(decoded);
+ if(request.method==='HEAD')return new Response(null,{status:200,headers:page.headers});
+ return page;
 }
 
 const MEDIA_KEY=/^videos\/[a-z0-9-]{1,80}\.(mp4|webp)$/;
