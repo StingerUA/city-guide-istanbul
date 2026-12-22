@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFile,readdir} from 'node:fs/promises';
 import path from 'node:path';
+import {prepareInvestorHtml} from '../lib/investor-html.mjs';
 const require=createRequire(import.meta.url);
 const {Miniflare,convertV4MiniflareOptions}=createRequire(require.resolve('wrangler/package.json'))('miniflare');
 const config=JSON.parse(await readFile('dist/server/wrangler.json','utf8'));
@@ -79,6 +80,36 @@ async function check(name,fn){await fn();checks++;console.log('PASS '+name)}
 async function status(url,who,body,expected,extra){const r=await request(url,who,body,extra);assert.equal(r.status,expected,await r.clone().text());return r}
 const action=(action,data,who='tourist')=>request('/api/action',who,{action,data});
 try{
+ await check('investor language controls receive CSP nonces and default to Turkish with English second',async()=>{
+  const source=`<!doctype html><html lang="ru"><head></head><body>
+    <div class="lang-switch" role="group" aria-label="Language switcher">
+      <button class="lang-btn active" data-lang="ru" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn" data-lang="tr" onclick="setLang('tr')">TR</button>
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+    </div>
+    <script>
+const T={ru:{},tr:{},en:{}};
+let lang = 'ru';
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+}
+ // INIT
+setLang('ru');
+    </script>
+    <script src="/assets/external.js"></script>
+  </body></html>`;
+  const prepared=prepareInvestorHtml(source,'testNonce123');
+  assert.match(prepared,/<html lang="tr">/);
+  assert.match(prepared,/<script nonce="testNonce123">/);
+  assert.match(prepared,/<script src="\/assets\/external\\.js"><\\/script>/);
+  assert.match(prepared,/let lang = 'tr';/);
+  assert.match(prepared,/localStorage\\.setItem\\('city-guide-investor-language', l\\)/);
+  assert.match(prepared,/let initialLanguage = "tr";/);
+  assert.ok(prepared.indexOf('data-lang="tr"')<prepared.indexOf('data-lang="en"'));
+  assert.ok(prepared.indexOf('data-lang="en"')<prepared.indexOf('data-lang="ru"'));
+  assert.match(prepared,/data-lang="tr" onclick="setLang\\('tr'\\)">TR/);
+ });
  await check('anonymous investor requests are redirected to sign-in and legacy password cookies are cleared',async()=>{
   const r=await mf.dispatchFetch(origin+'/investors/index.html',{
    headers:{Cookie:'__Host-cityguide_investor=legacy-session-token'},redirect:'manual'
