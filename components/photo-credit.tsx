@@ -1,9 +1,10 @@
 import data from '@/lib/guide-data/photo-credits.json';
+import uploads from '@/lib/guide-data/upload-credits.json';
 import type {Venue} from '@/lib/model';
 
 /** Attribution for curated photos and videos taken from Wikimedia Commons
  *  (see scripts/wikimedia-photos.py and scripts/wikimedia-gallery.py). */
-export type MediaCreditEntry={author:string;license:string;licenseUrl:string;page:string;/** Cropped or retouched by City Guide; the licences ask to say so. */edited?:boolean};
+export type MediaCreditEntry={author:string;license:string;licenseUrl:string;page:string;/** Cropped or retouched by City Guide; the licences ask to say so. */edited?:boolean;/** Retouched with an AI image tool. */ai?:boolean};
 export type VideoEntry=MediaCreditEntry&{src:string;poster:string};
 type CreditData={
  credits:Record<string,MediaCreditEntry&{image:string}>;
@@ -14,9 +15,11 @@ const file=data as unknown as CreditData;
 const byImage:Record<string,MediaCreditEntry>={
  ...Object.fromEntries(Object.values(file.credits).map(c=>[c.image,c])),
  ...(file.images||{}),
+ // Commons photos that staff retouched and uploaded in the admin panel, by media URL.
+ ...(uploads as Record<string,MediaCreditEntry>),
 };
 
-/** Credit for one image URL; undefined for photos uploaded by staff or partners. */
+/** Credit for one image URL; undefined for other photos uploaded by staff or partners. */
 export function mediaCredit(url:string|undefined):MediaCreditEntry|undefined{
  return url?byImage[url]:undefined;
 }
@@ -29,7 +32,7 @@ function CreditLine({c,label}:{c:MediaCreditEntry;label:string}){
  return <p className="photo-credit">
   {label}: <a href={c.page} target="_blank" rel="noreferrer">{c.author}</a>
   {' · '}{c.licenseUrl?<a href={c.licenseUrl} target="_blank" rel="noreferrer">{c.license}</a>:c.license}
-  {' · '}Wikimedia Commons{c.edited?' · düzenlendi':''}
+  {' · '}Wikimedia Commons{c.ai?' · yapay zekâ ile düzenlendi':c.edited?' · düzenlendi':''}
  </p>;
 }
 

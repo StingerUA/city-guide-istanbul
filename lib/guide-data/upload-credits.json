@@ -1,0 +1,23 @@
+{
+ "/api/media/58f0aa8e-c873-4a7e-ad0a-1cc947fd88f3": {
+  "author": "Maris Teteris",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Istanbul_-_panoramio_(116).jpg",
+  "ai": true
+ },
+ "/api/media/7f63c45f-67c9-4bb6-ad2b-47030305b74c": {
+  "author": "Roser Goula from Barcelona",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hamam_Suleymaniye_(6363369953).jpg",
+  "ai": true
+ },
+ "/api/media/bdb921a4-146d-4644-8943-ab9d03ec79d9": {
+  "author": "Kemal KOZBAEV",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Haseki_Hamam%C4%B1_2020-01-11_16.40.50_1792047603.JPG",
+  "ai": true
+ }
+}
