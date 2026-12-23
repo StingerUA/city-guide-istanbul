@@ -14,4 +14,4 @@ for r in rows:
     try: open(f"ai-out/{r['n']}.jpg", 'wb').write(g.get(g.upload_url(i.get('thumburl') or i['url'])))
     except Exception as e: print('failed', r['file'], e)
     time.sleep(1.5)
-json.dump(rows, open('ai-out/info2.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(rows, open('ai-out/info3.json', 'w'), ensure_ascii=False, indent=1)
