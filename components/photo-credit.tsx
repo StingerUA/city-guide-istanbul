@@ -3,7 +3,7 @@ import type {Venue} from '@/lib/model';
 
 /** Attribution for curated photos and videos taken from Wikimedia Commons
  *  (see scripts/wikimedia-photos.py and scripts/wikimedia-gallery.py). */
-export type MediaCreditEntry={author:string;license:string;licenseUrl:string;page:string};
+export type MediaCreditEntry={author:string;license:string;licenseUrl:string;page:string;/** Cropped or retouched by City Guide; the licences ask to say so. */edited?:boolean};
 export type VideoEntry=MediaCreditEntry&{src:string;poster:string};
 type CreditData={
  credits:Record<string,MediaCreditEntry&{image:string}>;
@@ -29,7 +29,7 @@ function CreditLine({c,label}:{c:MediaCreditEntry;label:string}){
  return <p className="photo-credit">
   {label}: <a href={c.page} target="_blank" rel="noreferrer">{c.author}</a>
   {' · '}{c.licenseUrl?<a href={c.licenseUrl} target="_blank" rel="noreferrer">{c.license}</a>:c.license}
-  {' · '}Wikimedia Commons
+  {' · '}Wikimedia Commons{c.edited?' · düzenlendi':''}
  </p>;
 }
 
