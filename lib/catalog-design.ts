@@ -39,10 +39,11 @@ const entries:Partial<Record<Category,Entry[]>> = {
 };
 /** Kept in the data (places and admin can still use them) but not offered to travellers for now. */
 export const hiddenSubcategories=new Set<string>(['arabic-dance','striptease','info']);
-/** Icons that are not drawn yet use a similar one until public/category-icons/<id>.webp exists. */
-export const subcategoryIconFallback:Record<string,string>={consulate:'info','national-palaces':'museum','historical-areas':'historic','monuments-fortresses':'historic','palaces-pavilions':'museum','history-archaeology':'museum','art-modern':'museum','science-themed':'museum'};
-/** New icon assets are stored with a `p-` prefix and PNG extension. */
-export function subcategoryIconPath(id:string,custom=''){return custom||`/category-icons/p-${subcategoryIconFallback[id]||id}.png`;}
+/** Icons that are not drawn yet use a similar one until public/category-icons/<set>-<id>.webp exists. */
+export const subcategoryIconFallback:Record<string,string>={'national-palaces':'museum','historical-areas':'historic','monuments-fortresses':'historic','palaces-pavilions':'museum','history-archaeology':'museum','art-modern':'museum','science-themed':'museum'};
+/** Which icon style the sites show: p = premium 3D, c = 1980s comic, m = mix of the two. Files: public/category-icons/<set>-<id>.webp (192 px, transparent). */
+export const iconSet:'p'|'c'|'m'='p';
+export function subcategoryIconPath(id:string,custom=''){return custom||`/category-icons/${iconSet}-${subcategoryIconFallback[id]||id}.webp`;}
 export const subcategories = Object.fromEntries(Object.entries(entries).map(([key,rows])=>[key,rows.map(([id,en,tr,ru,aliases=[]])=>({id,en,tr,ru,aliases}))])) as Record<string,Subcategory[]>;
 export function matchesSubcategory(value:string,subcategory:Subcategory,labels?:Partial<Record<Lang,string>>){
  const normalize=(s:string)=>searchText(s).replace(/[^a-zа-я0-9]/g,'');
