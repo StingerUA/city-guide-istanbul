@@ -8651,20 +8651,6 @@
    "photos": [],
    "video": null
   },
-  "w-bet-nissim-sinagogu": {
-   "wikidata": "Q3409200",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "w-hemdat-israel-sinagogu": {
-   "wikidata": "Q3409173",
-   "category": [
-    "Hemdat Israel Synagogue"
-   ],
-   "photos": [],
-   "video": null
-  },
   "w-caddebostan-bet-el-sinagogu": {
    "wikidata": "Q135430176",
    "category": null,
@@ -8721,46 +8707,14 @@
    ],
    "video": null
   },
-  "w-avusturya-st-georg-kilisesi": {
-   "wikidata": "Q131527290",
-   "category": [
-    "St. George's Church, Istanbul",
-    "Sankt Georg, Istanbul"
-   ],
-   "photos": [],
-   "video": null
-  },
   "w-st-helena-chapel": {
    "wikidata": "Q135479163",
    "category": null,
    "photos": [],
    "video": null
   },
-  "w-union-church-hollanda-sapeli": {
-   "wikidata": "Q20949744",
-   "category": [
-    "Union Church of Istanbul",
-    "Dutch Chapel, Istanbul"
-   ],
-   "photos": [],
-   "video": null
-  },
-  "g-fethi-pasa-korusu": {
-   "wikidata": "Q5182750",
-   "category": [
-    "Fethi Paşa Korusu"
-   ],
-   "photos": [],
-   "video": null
-  },
   "g-olivium-outlet": {
    "wikidata": "Q7088220",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "g-sile-aglayankaya-plaji": {
-   "wikidata": null,
    "category": null,
    "photos": [],
    "video": null
@@ -9265,44 +9219,6 @@
    ],
    "video": null
   },
-  "g-konsolosluk-abd": {
-   "wikidata": null,
-   "category": [
-    "Consulate General of the United States in Istanbul",
-    "Consulate General of the United States, Istanbul"
-   ],
-   "photos": [],
-   "video": null
-  },
-  "g-konsolosluk-ingiltere": {
-   "wikidata": "Q142234477",
-   "category": [
-    "Pera House",
-    "British Consulate General in Istanbul",
-    "Consulate General of the United Kingdom in Istanbul"
-   ],
-   "photos": [],
-   "video": null
-  },
-  "g-konsolosluk-almanya": {
-   "wikidata": null,
-   "category": [
-    "Consulate General of Germany in Istanbul",
-    "Consulate General of Germany, Istanbul",
-    "German Consulate General in Istanbul"
-   ],
-   "photos": [
-    {
-     "image": "/images/places/gallery/g-konsolosluk-almanya/01.webp",
-     "file": "File:Bild-gk-alt-bosporusblick.jpg",
-     "page": "https://commons.wikimedia.org/wiki/File:Bild-gk-alt-bosporusblick.jpg",
-     "author": "https://tuerkei.diplo.de/tr-tr/vertretungen/generalkonsulat-istanbul/02-von-bots",
-     "license": "Kamu malı (Public domain)",
-     "licenseUrl": ""
-    }
-   ],
-   "video": null
-  },
   "g-konsolosluk-rusya": {
    "wikidata": null,
    "category": [
@@ -9353,15 +9269,6 @@
    "wikidata": null,
    "category": [
     "Consulate General of Ukraine in Istanbul"
-   ],
-   "photos": [],
-   "video": null
-  },
-  "g-konsolosluk-yunanistan": {
-   "wikidata": null,
-   "category": [
-    "Consulate General of Greece in Istanbul",
-    "Sismanoglio Megaro"
    ],
    "photos": [],
    "video": null
@@ -9619,15 +9526,6 @@
      ]
     }
    ],
-   "video": null
-  },
-  "beykoz-mecidiye-pavilion": {
-   "wikidata": null,
-   "category": [
-    "Beykoz Pavilion",
-    "Beykoz Palace"
-   ],
-   "photos": [],
    "video": null
   },
   "tekfur-palace-museum": {
@@ -10182,12 +10080,6 @@
    ],
    "video": null
   },
-  "is-bankasi-resim-heykel-muzesi": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "islam-civilizations-museum": {
    "wikidata": null,
    "category": [
@@ -10442,46 +10334,6 @@
     "bytes": 113749
    }
   },
-  "g-fener-balat": {
-   "wikidata": null,
-   "category": [
-    "Balat, Fatih",
-    "Fener, Fatih",
-    "Balat, Istanbul",
-    "Fener, Istanbul"
-   ],
-   "photos": [
-    {
-     "image": "/images/places/gallery/g-fener-balat/01.webp",
-     "file": "File:Fener street.jpg",
-     "page": "https://commons.wikimedia.org/wiki/File:Fener_street.jpg",
-     "author": "Sadrettin",
-     "license": "CC BY-SA 4.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    {
-     "image": "/images/places/gallery/g-fener-balat/02.webp",
-     "file": "File:Balat Street (1).jpg",
-     "page": "https://commons.wikimedia.org/wiki/File:Balat_Street_(1).jpg",
-     "author": "Sadrettin",
-     "license": "CC BY-SA 4.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    {
-     "image": "/images/places/gallery/g-fener-balat/03.webp",
-     "file": "File:Old Istanbul Cat.jpg",
-     "page": "https://commons.wikimedia.org/wiki/File:Old_Istanbul_Cat.jpg",
-     "author": "Amak-i Hayal",
-     "license": "CC BY-SA 4.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-     "geo": [
-      41.030061,
-      28.948983
-     ]
-    }
-   ],
-   "video": null
-  },
   "g-moda-sahili": {
    "wikidata": null,
    "category": [
@@ -10641,29 +10493,6 @@
     "bytes": 424496
    }
   },
-  "g-validebag-korusu": {
-   "wikidata": null,
-   "category": [
-    "Validebağ",
-    "Validebağ Korusu"
-   ],
-   "photos": [],
-   "video": null
-  },
-  "g-kadikoy-carsisi": {
-   "wikidata": null,
-   "category": [
-    "Kadıköy Market"
-   ],
-   "photos": [],
-   "video": null
-  },
-  "w-surp-ohan-voskiperan-ermeni-katolik-kilisesi": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "w-aya-andrea-rus-kilisesi": {
    "wikidata": null,
    "category": null,
@@ -10677,24 +10506,6 @@
    "video": null
   },
   "w-aya-ilya-rus-kilisesi": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "w-yesilkoy-st-stefanos-katolik-kilisesi": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "w-meryem-ana-suryani-kadim-kilisesi": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "w-kuzguncuk-camii": {
    "wikidata": null,
    "category": null,
    "photos": [],

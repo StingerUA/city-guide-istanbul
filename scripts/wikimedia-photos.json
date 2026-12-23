@@ -182,8 +182,7 @@
    "lng": 29.03146,
    "commonsCategory": [],
    "search": [
-    "Bet Nissim Kuzguncuk",
-    "Kuzguncuk synagogue"
+    "Kuzguncuk sinagog"
    ],
    "near": [
     41.036,
@@ -200,8 +199,7 @@
     "Hemdat Israel Synagogue"
    ],
    "search": [
-    "Hemdat Israel Sinagogu",
-    "Hemdat Israel synagogue Istanbul"
+    "Hemdat Israel Synagogue Istanbul"
    ],
    "near": [
     40.9965,
@@ -751,8 +749,7 @@
    "lat": 41.024326,
    "lng": 28.973511,
    "commonsCategory": [
-    "St. George's Church, Istanbul",
-    "Sankt Georg, Istanbul"
+    "St. George's Austrian High School"
    ],
    "search": [
     "Sankt Georg Kirche Istanbul Karaköy",
@@ -832,13 +829,8 @@
    "wikidata": "Q20949744",
    "lat": 41.03046,
    "lng": 28.976251,
-   "commonsCategory": [
-    "Union Church of Istanbul",
-    "Dutch Chapel, Istanbul"
-   ],
+   "commonsCategory": [],
    "search": [
-    "Dutch Chapel Istanbul",
-    "Hollanda Şapeli Beyoğlu",
     "Union Church of Istanbul"
    ],
    "near": [
@@ -1838,12 +1830,9 @@
    "licenseUrl": "",
    "artistHtml": "Original uploaded by <a href=\"https://en.wikipedia.org/wiki/User:Hakantheone\" class=\"extiw\" title=\"en:User:Hakantheone\">Hakantheone</a> (Transfered by <a href=\"//commons.wikimedia.org/wiki/User:Stambouliote\" title=\"User:Stambouliote\">Stambouliote</a>)",
    "commonsCategory": [
-    "Fethi Paşa Korusu"
+    "Fethi Paşa Beyaz Köşk"
    ],
-   "search": [
-    "Fethi Paşa Korusu",
-    "Fethipaşa Korusu Üsküdar"
-   ],
+   "search": [],
    "near": [
     41.031,
     29.022
@@ -2167,20 +2156,18 @@
    "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
   },
   "g-sile-aglayankaya-plaji": {
-   "search": [
-    "Ağlayankaya Şile",
-    "Ağlayan Kaya Şile",
-    "Şile sahil plaj"
-   ],
+   "search": [],
    "near": [
     41.1758,
     29.6244
    ],
-   "radiusKm": 1.5,
+   "radiusKm": 0.7,
    "lat": 41.17576,
    "lng": 29.62444,
    "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)",
-   "commonsCategory": [],
+   "commonsCategory": [
+    "Coasts of Şile town"
+   ],
    "wide": true
   },
   "g-agva-plaji": {
@@ -2427,18 +2414,15 @@
    "wide": true
   },
   "g-konsolosluk-abd": {
-   "search": [
-    "US Consulate Istanbul building",
-    "American consulate Istinye"
-   ],
+   "search": [],
    "near": [
     41.119,
     29.049
    ],
    "radiusKm": 2,
    "commonsCategory": [
-    "Consulate General of the United States in Istanbul",
-    "Consulate General of the United States, Istanbul"
+    "Consulate-General of the United States in Istanbul",
+    "U.S. Consulate General, Istanbul"
    ],
    "wide": true
   },
@@ -2447,8 +2431,7 @@
    "lat": 41.034167,
    "lng": 28.975833,
    "search": [
-    "Pera House Istanbul British",
-    "British Embassy Constantinople Pera"
+    "Consulate-General of United Kingdom Istanbul"
    ],
    "near": [
     41.0342,
@@ -2456,9 +2439,7 @@
    ],
    "radiusKm": 0.6,
    "commonsCategory": [
-    "Pera House",
-    "British Consulate General in Istanbul",
-    "Consulate General of the United Kingdom in Istanbul"
+    "Consulate-General of the United Kingdom in Istanbul"
    ],
    "wide": true
   },
@@ -2473,9 +2454,7 @@
    ],
    "radiusKm": 0.8,
    "commonsCategory": [
-    "Consulate General of Germany in Istanbul",
-    "Consulate General of Germany, Istanbul",
-    "German Consulate General in Istanbul"
+    "Consulate-General of Germany in Istanbul"
    ],
    "wide": true
   },
@@ -2521,8 +2500,8 @@
    ],
    "radiusKm": 0.8,
    "commonsCategory": [
-    "Consulate General of Greece in Istanbul",
-    "Sismanoglio Megaro"
+    "Consulate-General of Greece in Istanbul",
+    "Sismanoglion Megaron"
    ],
    "wide": true
   },
@@ -2559,8 +2538,7 @@
   },
   "beykoz-mecidiye-pavilion": {
    "commonsCategory": [
-    "Beykoz Pavilion",
-    "Beykoz Palace"
+    "Beykoz Mecidiye Pavilion"
    ],
    "search": [
     "Beykoz Mecidiye Kasrı",
@@ -2667,7 +2645,9 @@
    "wide": true
   },
   "is-bankasi-resim-heykel-muzesi": {
-   "commonsCategory": [],
+   "commonsCategory": [
+    "Türkiye İş Bankası Painting and Sculpture Museum"
+   ],
    "search": [
     "İş Bankası Resim Heykel Müzesi",
     "İş Bankası Müzesi Beyoğlu İstiklal"
@@ -2742,15 +2722,12 @@
   },
   "g-fener-balat": {
    "commonsCategory": [
-    "Balat, Fatih",
-    "Fener, Fatih",
-    "Balat, Istanbul",
-    "Fener, Istanbul"
+    "Balat (Istanbul)",
+    "Phanar"
    ],
    "search": [
-    "Balat Istanbul colorful houses",
-    "Fener Balat street Istanbul",
-    "Balat sokak İstanbul"
+    "Balat houses Istanbul",
+    "Fener Balat Sok"
    ],
    "near": [
     41.031,
@@ -2778,13 +2755,10 @@
   },
   "g-validebag-korusu": {
    "commonsCategory": [
-    "Validebağ",
-    "Validebağ Korusu"
+    "Adile Sultan Pavilion",
+    "Validebağ Water Balance Tower"
    ],
-   "search": [
-    "Validebağ Korusu",
-    "Adile Sultan Kasrı Validebağ"
-   ],
+   "search": [],
    "near": [
     41.0125,
     29.0465
@@ -2794,12 +2768,12 @@
   },
   "g-kadikoy-carsisi": {
    "commonsCategory": [
-    "Kadıköy Market"
+    "Tarihi Kadıköy Çarşısı",
+    "Markets in Kadıköy"
    ],
    "search": [
-    "Kadıköy Çarşısı",
-    "Kadıköy market street",
-    "Kadıköy balıkçılar çarşısı"
+    "Kadıköy market",
+    "Kadıköy Fish Market"
    ],
    "near": [
     40.9902,
@@ -2809,11 +2783,10 @@
    "wide": true
   },
   "w-surp-ohan-voskiperan-ermeni-katolik-kilisesi": {
-   "commonsCategory": [],
-   "search": [
-    "Surp Hovhan Vosgeperan",
-    "Vosgeperan Ermeni Katolik Kilisesi"
+   "commonsCategory": [
+    "Hovhan Vosgeperan Armenian Catholic Church"
    ],
+   "search": [],
    "near": [
     41.0355,
     28.984
@@ -2861,7 +2834,9 @@
    "wide": true
   },
   "w-yesilkoy-st-stefanos-katolik-kilisesi": {
-   "commonsCategory": [],
+   "commonsCategory": [
+    "St. Stephen Roman Catholic Church, Istanbul"
+   ],
    "search": [
     "Yeşilköy Latin Katolik Kilisesi",
     "St Stephen Catholic church Yeşilköy San Stefano"
@@ -2874,11 +2849,10 @@
    "wide": true
   },
   "w-meryem-ana-suryani-kadim-kilisesi": {
-   "commonsCategory": [],
-   "search": [
-    "Süryani Kadim Meryem Ana Kilisesi Tarlabaşı",
-    "Syriac Orthodox church Istanbul Beyoğlu"
+   "commonsCategory": [
+    "Virgin Mary Syriac Orthodox Church"
    ],
+   "search": [],
    "near": [
     41.036,
     28.976
@@ -2887,10 +2861,11 @@
    "wide": true
   },
   "w-kuzguncuk-camii": {
-   "commonsCategory": [],
+   "commonsCategory": [
+    "Üryanizade Ahmet Esat Efendi Mosque"
+   ],
    "search": [
-    "Kuzguncuk Camii",
-    "Üryanizade Camii Kuzguncuk"
+    "Üryanizade Ahmet Esat Efendi Camii"
    ],
    "near": [
     41.036,
