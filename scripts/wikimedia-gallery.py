@@ -161,7 +161,8 @@ def photo_score(t: str, i: dict) -> float:
     return score
 
 
-def pick_photos(infos: dict, exclude: set) -> list:
+def pick_photos(infos: dict, exclude: set, wide: bool = False) -> list:
+    """wide: also portrait and smaller photos, for places where nothing better exists (cropped or edited later)."""
     rows = []
     for t, i in infos.items():
         e = i.get('extmetadata', {})
@@ -170,7 +171,10 @@ def pick_photos(infos: dict, exclude: set) -> list:
         if not FREE.match(e.get('License', {}).get('value', '?')) or SKIP_NAME.search(t):
             continue
         w, h = i.get('width', 0), i.get('height', 0)
-        if w < 1400 or h < 900 or not (1.15 <= w / h <= 2.1):          # landscape only, fits the card
+        if wide:
+            if min(w, h) < 500 or not (0.5 <= w / h <= 3):
+                continue
+        elif w < 1400 or h < 900 or not (1.15 <= w / h <= 2.1):        # landscape only, fits the card
             continue
         if 'thumburl' not in i:
             continue
@@ -262,7 +266,9 @@ def fetch(with_videos: bool, limit: int) -> None:
         entry = entry or {'wikidata': p.get('wikidata'), 'category': m['cat'], 'photos': []}
         print(f'== {pid} ({m["cat"]})', flush=True)
         try:
-            titles = category_files(m['cat']) if m['cat'] else []
+            titles = []
+            for cat in ([m['cat']] if isinstance(m['cat'], str) else m['cat'] or []):
+                titles += [t for t in category_files(cat) if t not in titles]
             if p.get('search'):
                 titles += [t for t in search_files(p['search']) if t not in titles]
                 if need_video:
@@ -274,7 +280,7 @@ def fetch(with_videos: bool, limit: int) -> None:
             continue
         if need_photos:
             exclude = {p.get('file')} if p.get('file') else set()
-            for n, (t, i) in enumerate(pick_photos(infos, exclude), 1):
+            for n, (t, i) in enumerate(pick_photos(infos, exclude, p.get('wide', False)), 1):
                 rel = f'/images/places/gallery/{pid}/{n:02d}.webp'
                 try:
                     save_webp(get(upload_url(i['thumburl'])), os.path.join(ROOT, 'public' + rel))
