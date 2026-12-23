@@ -39,8 +39,12 @@ function matches(row,search){for(const [key,value]of search){
  else if(value.startsWith('eq.')&&String(row[key])!==value.slice(3))return false;
  else if(value.startsWith('in.')&&!value.slice(4,-1).split(',').includes(String(row[key])))return false;
 }return true}
+// Gemini double: remembers what it was asked and answers with geminiReply.
+let geminiReply=null,geminiAsked=[];
 const outbound=async req=>{
- const u=new URL(req.url);if(u.hostname!=='qfohfbuwnpjcbhmyosaf.supabase.co')return new Response('Unexpected upstream',{status:502});
+ const u=new URL(req.url);
+ if(u.hostname==='generativelanguage.googleapis.com'){const body=await req.json();geminiAsked.push(body);return typeof geminiReply==='function'?geminiReply(body):Response.json({candidates:[{content:{parts:[{text:JSON.stringify(geminiReply)}]}}]})}
+ if(u.hostname!=='qfohfbuwnpjcbhmyosaf.supabase.co')return new Response('Unexpected upstream',{status:502});
  providerCalls++;
  const token=(req.headers.get('authorization')||'').replace('Bearer ','');const who=identity(token);
  if(u.pathname==='/auth/v1/user')return who?Response.json({id:who.id,email:who.email,email_confirmed_at:'2026-01-01',user_metadata:{role:'admin',name:'Verified user'},factors:factors[account(token)]?[{id:factorId,factor_type:'totp',status:factors[account(token)]}]:[]}):Response.json({error:'bad_token'},{status:401});
@@ -64,7 +68,7 @@ const outbound=async req=>{
  }
  return new Response('Unexpected upstream',{status:500});
 };
-const mf=new Miniflare(convertV4MiniflareOptions({modules,modulesRoot:root,compatibilityDate:config.compatibility_date,compatibilityFlags:config.compatibility_flags,bindings:{...config.vars,SUPABASE_SECRET_KEY:'sb_secret_test_fixture'},ratelimits:Object.fromEntries(config.ratelimits.map(({name,...rest})=>[name,rest])),outboundService:outbound}));
+const mf=new Miniflare(convertV4MiniflareOptions({modules,modulesRoot:root,compatibilityDate:config.compatibility_date,compatibilityFlags:config.compatibility_flags,bindings:{...config.vars,SUPABASE_SECRET_KEY:'sb_secret_test_fixture',GEMINI_API_KEY:'test-fixture'},ratelimits:Object.fromEntries(config.ratelimits.map(({name,...rest})=>[name,rest])),outboundService:outbound}));
 const origin='https://city-guide-istanbul.nncdecdgc.workers.dev';
 const partnerOrigin='https://city-guide-partner.nncdecdgc.workers.dev',adminOrigin='https://city-guide-admin.nncdecdgc.workers.dev';
 // Partner and admin pages and data live on their own addresses (lib/sites.ts).
@@ -192,6 +196,22 @@ setLang('ru');
   assert.ok(cookies.some(x=>x.startsWith('__Host-cg_access_token=')&&x.includes('Max-Age=3600')));
   assert.ok(cookies.some(x=>x.startsWith('__Host-cg_refresh_token=')&&x.includes('Max-Age=2592000')));
  });
+ const ask=(who,data)=>request('/api/partner-assistant',who,{message:'Menüye lahmacun ekle 120',venueId:venue.id,lang:'tr',...data},{origin:partnerOrigin});
+ await check('partner assistant is closed to visitors and travellers',async()=>{assert.equal((await ask(undefined,{})).status,401);assert.equal((await ask('tourist',{})).status,403);assert.equal(geminiAsked.length,0)});
+ await check('partner assistant never opens another business, even for an admin',async()=>{assert.equal((await ask('partner',{venueId:'private-venue'})).status,404);assert.equal((await ask('admin',{})).status,404);assert.equal(geminiAsked.length,0)});
+ await check('partner assistant returns a proposal and saves nothing',async()=>{
+  const before=JSON.stringify(tables.cg_venues);
+  geminiReply={reply:'Hazırladım.',ops:[{op:'menuAdd',text:{tr:'Lahmacun'},price:120},{op:'set',field:'ownerId',value:uid.other}]};
+  const r=await ask('partner',{});assert.equal(r.status,200,await r.clone().text());const d=await r.json();
+  assert.equal(d.proposal.venueId,venue.id);assert.equal(d.proposal.ops.length,1);assert.equal(d.dropped,1);
+  assert.equal(JSON.stringify(tables.cg_venues),before);assert.doesNotMatch(JSON.stringify(geminiAsked),/private-venue/);
+ });
+ await check('partner assistant still answers when the provider refuses the answer schema',async()=>{
+  geminiReply=body=>body.generationConfig.responseFormat?Response.json({error:{code:400}},{status:400}):Response.json({candidates:[{content:{parts:[{text:'```json\n{"reply":"Merhaba"}\n```'}]}}]});
+  const r=await ask('partner',{});assert.equal(r.status,200,await r.clone().text());assert.equal((await r.json()).reply,'Merhaba');
+  geminiReply=()=>new Response('',{status:500});assert.equal((await ask('partner',{})).status,503);
+ });
+ await check('partner assistant refuses oversized and foreign input',async()=>{assert.equal((await ask('partner',{message:'a'.repeat(3001)})).status,400);assert.equal((await ask('partner',{photos:['https://attacker.invalid/x.png']})).status,400)});
  await check('revoked session fails closed',async()=>{revoked=true;await status('/api/state','tourist',undefined,401);revoked=false});
  await check('session verification outage fails closed',async()=>{failContext=true;await status('/api/state','tourist',undefined,401);failContext=false});
  for(const who of ['admin','partner'])await check('MFA off by default for '+who,()=>status('/api/state?surface='+who,who+'-weak',undefined,200));

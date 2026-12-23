@@ -13,6 +13,8 @@ type GeoMapProps={
  onSelect?:(id:string)=>void;
  height?:number;
  lang?:Lang;
+ /** Where the map opens while there is no point yet. */
+ center?:{lat:number;lng:number};
  /** Mouse-wheel zoom; off by default so small maps inside sheets do not steal page scrolling. */
  wheelZoom?:boolean;
 };
@@ -77,12 +79,12 @@ function words(lang:Lang){
  return {pick:'Select a location on the map',view:'Venue locations',help:'Click the map to select a point. Drag or use + / − to zoom.',failed:'The map could not be opened on this device.',unavailable:'The map is unavailable right now.',credit:'Map data',loading:'Loading map…'};
 }
 
-export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,lang='tr',wheelZoom=false}:GeoMapProps){
+export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,lang='tr',center,wheelZoom=false}:GeoMapProps){
  const ref=useRef<HTMLDivElement>(null);
  const map=useRef<MapLibreMap|null>(null);
  const rt=useRef<Runtime|null>(null);
  const markers=useRef(new Map<string,Marker>());
- const latest=useRef({points,onPick,onSelect,lang});
+ const latest=useRef({points,onPick,onSelect,lang,center});
  const [created,setCreated]=useState(false);
  const [failed,setFailed]=useState(false);
  // "© OpenStreetMap" is shown when the map opens and folds into an (i) button after five seconds
@@ -101,7 +103,7 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
  const styleKey=useRef('');
 
  // Map event handlers always see the newest props.
- useEffect(()=>{latest.current={points,onPick,onSelect,lang}});
+ useEffect(()=>{latest.current={points,onPick,onSelect,lang,center}});
 
  // Follow the app's light/dark switch (html[data-mode]).
  useEffect(()=>{
@@ -119,8 +121,8 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
    const pins=markers.current;
    Promise.all([loadRuntime(),loadManifest()]).then(([runtimeValue,manifestValue])=>{
      if(cancelled||!ref.current)return;
-     const {points:start,lang:startLang}=latest.current;
-     const first=start[0]||ISTANBUL_CENTER;
+     const {points:start,lang:startLang,center:startCenter}=latest.current;
+     const first=start[0]||startCenter||ISTANBUL_CENTER;
      const startMode=currentMode();
      let instance:MapLibreMap;
      try{

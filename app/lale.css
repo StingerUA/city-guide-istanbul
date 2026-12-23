@@ -1,0 +1,125 @@
+/* Lale, the partner assistant (components/partner-assistant.tsx, components/lale-avatar.tsx) */
+
+/* ---------- The tulip robot: petals follow the theme colour ---------- */
+.lale-avatar{flex:0 0 auto;display:block;border-radius:50%}
+.lale-bg-a{stop-color:var(--cg-pale)}
+.lale-bg-b{stop-color:var(--cg-mid)}
+.lale-shell-b{stop-color:var(--cg-pale)}
+.lale-petal-a{stop-color:var(--cg-mid)}
+.lale-petal-b{stop-color:var(--cg-deep)}
+.lale-seam{stroke:var(--cg-deep);opacity:.45}
+.lale-light{fill:var(--cg-deep)}
+.lale-eyes{fill:#FFE9F3}
+.lale-eyes[fill=none]{fill:none;stroke:#FFE9F3}
+.lale-body,.lale-eyes,.lale-light{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+ .lale-avatar .lale-eyes{animation:lale-blink 5.2s infinite}
+ .lale-avatar.thinking .lale-eyes{animation:lale-look 1.5s ease-in-out infinite}
+ .lale-avatar.thinking .lale-light{animation:lale-light .9s ease-in-out infinite alternate}
+ .lale-avatar.happy .lale-eyes{animation:none}
+ .lale-avatar.happy .lale-body{animation:lale-nod .7s var(--ease-spring-bouncy,ease)}
+}
+@keyframes lale-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.12)}}
+@keyframes lale-look{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@keyframes lale-light{from{opacity:.35}to{opacity:1}}
+@keyframes lale-nod{40%{transform:translateY(-4px) rotate(-3deg)}70%{transform:rotate(2deg)}}
+
+/* ---------- Button that opens the chat ---------- */
+.lale-launcher{position:fixed;right:24px;bottom:24px;z-index:29;display:flex;align-items:center;gap:10px;padding:5px 20px 5px 5px;border:1px solid var(--ui-line);border-radius:36px;background:var(--ui-card);color:var(--ui-ink);font:inherit;font-size:15px;font-weight:800;box-shadow:var(--ui-shadow);cursor:pointer;transition:transform .35s var(--ease-spring,ease)}
+.lale-launcher:hover{transform:translateY(-2px)}
+.lale-launcher:active{transform:scale(.96)}
+.lale-launcher:focus-visible,.lale-panel button:focus-visible{outline:2px solid var(--cg-deep);outline-offset:2px}
+body:has(.lale-launcher) .page-footer{padding-inline-end:200px}
+html[dir=rtl] .lale-launcher{right:auto;left:24px;padding:5px 5px 5px 20px}
+.lale-ask{align-self:stretch;justify-content:center;gap:10px;padding-block:6px;margin-top:6px}
+
+/* ---------- Chat window ---------- */
+.lale-panel{position:fixed;right:24px;bottom:24px;z-index:45;display:flex;flex-direction:column;width:420px;height:min(740px,calc(100dvh - 48px));border:1px solid var(--ui-line);border-radius:28px;background:var(--ui-card);color:var(--ui-ink);box-shadow:0 24px 70px rgba(40,15,35,.28);overflow:hidden}
+html[dir=rtl] .lale-panel{right:auto;left:24px}
+.lale-head{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 16px;border-bottom:1px solid var(--ui-line)}
+.lale-title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.lale-title b{font-size:17px;font-weight:800}
+.lale-title small{font-size:12.5px;color:var(--ui-muted)}
+.lale-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:0;border-radius:22px;background:transparent;color:var(--ui-muted);cursor:pointer}
+.lale-icon:hover{background:var(--ui-soft)}
+.lale-venue{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--ui-line);font-size:13px;font-weight:700;color:var(--ui-muted)}
+.lale-venue select{flex:1;min-width:0;min-height:40px}
+.lale-chat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:18px 16px;background:var(--ui-page)}
+.lale-chat>:first-child{margin-top:auto}
+.lale-welcome{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.lale-welcome p{margin:0;font-size:15.5px;line-height:1.55;text-wrap:pretty}
+.lale-welcome .lale-chips{justify-content:center}
+.lale-row{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.lale-row.me{align-items:flex-end}
+.lale-bubble{max-width:88%;padding:11px 15px;border-radius:20px;border-end-start-radius:6px;border:1px solid var(--ui-line);background:var(--ui-card);font-size:15px;line-height:1.5}
+.lale-bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.lale-row.me .lale-bubble{border-color:var(--cg-deep);border-end-start-radius:20px;border-end-end-radius:6px;background:var(--cg-deep);color:#fff}
+.lale-typing{display:flex;gap:5px;padding:15px 16px}
+.lale-typing i{width:7px;height:7px;border-radius:4px;background:var(--ui-muted);animation:assistant-dot 1.2s ease-in-out infinite}
+.lale-typing i:nth-of-type(2){animation-delay:.15s}
+.lale-typing i:nth-of-type(3){animation-delay:.3s}
+.lale-chips{display:flex;flex-wrap:wrap;gap:8px}
+.lale-chips button{min-height:42px;max-width:100%;padding:9px 15px;border:1px solid color-mix(in srgb,var(--cg-deep) 28%,var(--ui-line));border-radius:21px;background:var(--ui-card);color:var(--cg-text);font:inherit;font-size:14px;font-weight:700;text-align:start;cursor:pointer;transition:transform .2s var(--ease-spring,ease)}
+.lale-chips button.strong{border-color:var(--cg-deep);background:var(--cg-deep);color:#fff}
+.lale-chips button:active{transform:scale(.96)}
+.lale-chips button:disabled{opacity:.5;cursor:default}
+.lale-thumbs{display:flex;flex-wrap:wrap;gap:6px}
+.lale-thumbs img{width:58px;height:58px;border-radius:12px;object-fit:cover;background:var(--ui-soft)}
+.lale-bubble .lale-thumbs{margin-bottom:8px}
+
+/* ---------- Card with the proposed changes ---------- */
+.lale-card{width:100%;padding:14px 16px;border:1px solid color-mix(in srgb,var(--cg-deep) 30%,var(--ui-line));border-radius:20px;background:var(--ui-card)}
+.lale-card.discarded,.lale-card.replaced,.lale-card.undone{opacity:.62;border-color:var(--ui-line)}
+.lale-card h3{margin:0 0 6px;font-size:14px;font-weight:800}
+.lale-card ul{list-style:none;margin:0;padding:0}
+.lale-card li{display:flex;flex-direction:column;gap:3px;padding:9px 0;border-top:1px solid var(--ui-line);font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+.lale-card li:first-child{border-top:0}
+.lale-op{font-size:12.5px;font-weight:700;color:var(--ui-muted)}
+.lale-card s{color:var(--ui-muted)}
+.lale-card b{font-weight:700;white-space:pre-wrap}
+.lale-note{margin:8px 0 0;padding:10px 12px;border-radius:14px;background:var(--warn-bg);color:var(--warn-ink);font-size:13px;line-height:1.45}
+.lale-actions{display:flex;gap:8px;margin-top:12px}
+.lale-actions .button{flex:1;justify-content:center;padding-inline:12px}
+.lale-actions .button:disabled{opacity:.5}
+.lale-done{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--ui-muted)}
+.lale-done span,.lale-done button{display:inline-flex;align-items:center;gap:6px}
+.lale-card.applied .lale-done span{color:var(--ok-ink)}
+.lale-pin{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:6px}
+.lale-pin>p{display:flex;align-items:center;gap:6px;margin:0;font-size:13.5px;font-weight:700;color:var(--cg-text)}
+.lale-pin.placed>p{color:var(--ok-ink)}
+.lale-pin .venue-geo-map{width:100%}
+.lale-pin .venue-map-help{display:none}
+.lale-pin small{font-size:12.5px;line-height:1.4;color:var(--ui-muted)}
+
+/* ---------- Composer ---------- */
+.lale-attached{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 0}
+.lale-attached span{position:relative;flex:0 0 auto}
+.lale-attached img{display:block;width:54px;height:54px;border-radius:12px;object-fit:cover}
+.lale-attached button{position:absolute;top:-4px;inset-inline-end:-4px;width:24px;height:24px;display:grid;place-items:center;border:2px solid var(--ui-card);border-radius:12px;background:var(--ui-ink);color:var(--ui-card);cursor:pointer}
+.lale-composer{display:flex;align-items:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--ui-line)}
+.lale-composer textarea{flex:1;min-width:0;height:46px;min-height:46px;max-height:132px;resize:none;padding:11px 16px;border:1px solid var(--ui-line);border-radius:23px;background:var(--ui-page);color:var(--ui-ink);font:inherit;font-size:16px;line-height:1.4;outline:0}
+.lale-composer textarea:focus{border-color:var(--cg-deep)}
+.lale-composer textarea:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lale-attach,.lale-send{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:23px;cursor:pointer}
+.lale-attach{border:1px solid var(--ui-line);background:var(--ui-card);color:var(--cg-text)}
+.lale-send{border:0;background:var(--cg-deep);color:#fff}
+.lale-send:disabled,.lale-attach:disabled{opacity:.45;cursor:default}
+html[data-lale=open] [data-sonner-toaster]{right:468px!important}
+
+@media (prefers-reduced-motion:no-preference){
+ .lale-panel{animation:lale-open .42s var(--ease-spring,ease)}
+ .lale-row{animation:cg-rise .32s var(--ease-spring,ease) backwards}
+}
+@keyframes lale-open{from{opacity:0;transform:translateY(24px) scale(.97)}}
+
+/* ---------- Phones: full-screen chat, round button above the tab bar ---------- */
+@media (max-width:767px){
+ .lale-launcher,html[dir=rtl] .lale-launcher{right:14px;bottom:calc(80px + env(safe-area-inset-bottom));padding:3px}
+ html[dir=rtl] .lale-launcher{right:auto;left:14px}
+ .lale-launcher span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ body:has(.lale-launcher) .page-footer{padding-inline-end:90px}
+ .lale-panel,html[dir=rtl] .lale-panel{inset:0;width:auto;height:100dvh;border:0;border-radius:0}
+ .lale-head{padding-top:calc(10px + env(safe-area-inset-top))}
+ html[data-lale=open] body{overflow:hidden}
+ html[data-lale=open] [data-sonner-toaster]{right:16px!important}
+}

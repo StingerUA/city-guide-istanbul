@@ -6,6 +6,8 @@ import {Input} from '@/components/ui/input';
 import {Textarea} from '@/components/ui/textarea';
 import {visibleCategories,type Lang,type PartnerRequest,type Profile,type Venue} from '@/lib/model';
 import {pt} from '@/lib/partner-i18n';
+import {la} from '@/lib/partner-agent-i18n';
+import {LaleAvatar} from '@/components/lale-avatar';
 
 type Translate=(key:string)=>string;
 type Mutate=(action:string,data:unknown,quiet?:boolean)=>Promise<Record<string,any>|undefined>;
@@ -86,7 +88,7 @@ export function PartnerRequestsPanel({lang,t,requests,busy,mutate}:{lang:Lang;t:
 
 const placeholderImage=(image:string)=>!image||image.startsWith('/images/categories/')||image.startsWith('/images/worship/');
 /** Partner overview: a live checklist built from the partner's own businesses. */
-export function PartnerChecklist({lang,venues,onAdd,onEdit}:{lang:Lang;venues:Venue[];onAdd:()=>void;onEdit:(v:Venue)=>void}){
+export function PartnerChecklist({lang,venues,onAdd,onEdit,onAsk}:{lang:Lang;venues:Venue[];onAdd:()=>void;onEdit:(v:Venue)=>void;onAsk?:()=>void}){
  const first=venues[0];
  const has=(test:(v:Venue)=>boolean)=>venues.some(test);
  const steps:[string,boolean,typeof Plus][]= [
@@ -108,5 +110,6 @@ export function PartnerChecklist({lang,venues,onAdd,onEdit}:{lang:Lang;venues:Ve
    <span>{pt(key,lang)}</span>
    {!ok&&<button type="button" className="partner-check-action" aria-label={pt(key,lang)} title={pt(key,lang)} onClick={()=>key==='check_add'||!first?onAdd():onEdit(first)}><Icon size={15} aria-hidden="true"/></button>}
   </li>)}</ul>
+  {onAsk&&<button type="button" className="button lale-ask" onClick={onAsk}><LaleAvatar size={30}/>{la(first?'go_tips':'go_new',lang)}</button>}
  </section>;
 }
