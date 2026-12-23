@@ -136,7 +136,21 @@
   "w-bet-israel-sinagogu": {
    "wikidata": "Q1593224",
    "lat": 41.054377,
-   "lng": 28.985723
+   "lng": 28.985723,
+   "commonsCategory": [
+    "Beth Israel Synagogue, Istanbul",
+    "Bet Israel Synagogue"
+   ],
+   "search": [
+    "Bet Israel Sinagogu Şişli",
+    "Beth Israel synagogue Istanbul"
+   ],
+   "near": [
+    41.0545,
+    28.9875
+   ],
+   "radiusKm": 1,
+   "wide": true
   },
   "w-yenikoy-sinagogu": {
    "wikidata": "Q3404711",
@@ -165,17 +179,52 @@
   "w-bet-nissim-sinagogu": {
    "wikidata": "Q3409200",
    "lat": 41.032929,
-   "lng": 29.03146
+   "lng": 29.03146,
+   "commonsCategory": [],
+   "search": [
+    "Bet Nissim Kuzguncuk",
+    "Kuzguncuk synagogue"
+   ],
+   "near": [
+    41.036,
+    29.03
+   ],
+   "radiusKm": 1,
+   "wide": true
   },
   "w-hemdat-israel-sinagogu": {
    "wikidata": "Q3409173",
    "lat": 40.9948,
-   "lng": 29.0273
+   "lng": 29.0273,
+   "commonsCategory": [
+    "Hemdat Israel Synagogue"
+   ],
+   "search": [
+    "Hemdat Israel Sinagogu",
+    "Hemdat Israel synagogue Istanbul"
+   ],
+   "near": [
+    40.9965,
+    29.028
+   ],
+   "radiusKm": 1,
+   "wide": true
   },
   "w-caddebostan-bet-el-sinagogu": {
    "wikidata": "Q135430176",
    "lat": 40.972614,
-   "lng": 29.067169
+   "lng": 29.067169,
+   "commonsCategory": [],
+   "search": [
+    "Caddebostan sinagogu",
+    "Bet El synagogue Caddebostan"
+   ],
+   "near": [
+    40.965,
+    29.064
+   ],
+   "radiusKm": 1.5,
+   "wide": true
   },
   "w-bet-avraam-sinagogu": {
    "wikidata": "Q3404698",
@@ -216,12 +265,34 @@
   "w-burgazada-ohel-yaakov-sinagogu": {
    "wikidata": "Q3409205",
    "lat": 40.880667,
-   "lng": 29.069139
+   "lng": 29.069139,
+   "commonsCategory": [],
+   "search": [
+    "Burgazada sinagogu",
+    "Burgazada synagogue"
+   ],
+   "near": [
+    40.881,
+    29.069
+   ],
+   "radiusKm": 1.5,
+   "wide": true
   },
   "w-bakrkoy-sinagogu": {
    "wikidata": "Q3409161",
    "lat": 40.978285,
-   "lng": 28.870922
+   "lng": 28.870922,
+   "commonsCategory": [],
+   "search": [
+    "Bakırköy sinagogu",
+    "Bakırköy synagogue"
+   ],
+   "near": [
+    40.977,
+    28.875
+   ],
+   "radiusKm": 2,
+   "wide": true
   },
   "w-aya-yorgi-patrikhane-kilisesi": {
    "wikidata": "Q1346546",
@@ -406,7 +477,18 @@
   "w-aya-paraskevi-kilisesi": {
    "wikidata": "Q31188745",
    "lat": 41.041111,
-   "lng": 28.951139
+   "lng": 28.951139,
+   "commonsCategory": [],
+   "search": [
+    "Aya Paraskevi Hasköy",
+    "Agia Paraskevi Hasköy Istanbul"
+   ],
+   "near": [
+    41.0395,
+    28.952
+   ],
+   "radiusKm": 1,
+   "wide": true
   },
   "w-arnavutkoy-taksiarhis-kilisesi": {
    "wikidata": "Q25474782",
@@ -507,7 +589,18 @@
   "w-ortakoy-surp-asdvadzadzin-kilisesi": {
    "wikidata": "Q20474293",
    "lat": 41.049796,
-   "lng": 29.023031
+   "lng": 29.023031,
+   "commonsCategory": [],
+   "search": [
+    "Surp Asdvadzadzin Ortaköy",
+    "Ortaköy Meryem Ana Ermeni Kilisesi"
+   ],
+   "near": [
+    41.049,
+    29.025
+   ],
+   "radiusKm": 1,
+   "wide": true
   },
   "w-ferikoy-surp-vartanants-kilisesi": {
    "wikidata": "Q20471335",
@@ -620,17 +713,57 @@
   "w-saint-louis-des-francais": {
    "wikidata": "Q3582353",
    "lat": 41.0308,
-   "lng": 28.9769
+   "lng": 28.9769,
+   "commonsCategory": [
+    "Church of St. Louis of the French, Istanbul",
+    "Saint Louis des Français, Istanbul"
+   ],
+   "search": [
+    "Saint-Louis des Français Istanbul église"
+   ],
+   "near": [
+    41.0318,
+    28.9765
+   ],
+   "radiusKm": 0.7,
+   "wide": true
   },
   "w-notre-dame-de-l-assomption": {
    "wikidata": "Q31188348",
    "lat": 40.984333,
-   "lng": 29.025528
+   "lng": 29.025528,
+   "commonsCategory": [
+    "Notre Dame de l'Assomption Church, Istanbul"
+   ],
+   "search": [
+    "Notre Dame de l'Assomption Moda Kadıköy",
+    "Moda Assomption Kilisesi"
+   ],
+   "near": [
+    40.985,
+    29.026
+   ],
+   "radiusKm": 0.9,
+   "wide": true
   },
   "w-avusturya-st-georg-kilisesi": {
    "wikidata": "Q131527290",
    "lat": 41.024326,
-   "lng": 28.973511
+   "lng": 28.973511,
+   "commonsCategory": [
+    "St. George's Church, Istanbul",
+    "Sankt Georg, Istanbul"
+   ],
+   "search": [
+    "Sankt Georg Kirche Istanbul Karaköy",
+    "St. Georg Istanbul Austrian church"
+   ],
+   "near": [
+    41.0248,
+    28.973
+   ],
+   "radiusKm": 0.6,
+   "wide": true
   },
   "w-buyukada-san-pacifico-kilisesi": {
    "wikidata": "Q131527122",
@@ -683,12 +816,37 @@
   "w-st-helena-chapel": {
    "wikidata": "Q135479163",
    "lat": 41.033688,
-   "lng": 28.975534
+   "lng": 28.975534,
+   "commonsCategory": [],
+   "search": [
+    "St Helena chapel British consulate Istanbul"
+   ],
+   "near": [
+    41.034,
+    28.976
+   ],
+   "radiusKm": 0.6,
+   "wide": true
   },
   "w-union-church-hollanda-sapeli": {
    "wikidata": "Q20949744",
    "lat": 41.03046,
-   "lng": 28.976251
+   "lng": 28.976251,
+   "commonsCategory": [
+    "Union Church of Istanbul",
+    "Dutch Chapel, Istanbul"
+   ],
+   "search": [
+    "Dutch Chapel Istanbul",
+    "Hollanda Şapeli Beyoğlu",
+    "Union Church of Istanbul"
+   ],
+   "near": [
+    41.0307,
+    28.9752
+   ],
+   "radiusKm": 0.6,
+   "wide": true
   },
   "w-alman-protestan-kilisesi-kreuzkirche": {
    "wikidata": "Q65741537",
@@ -1678,7 +1836,20 @@
    "license": "Public domain",
    "licenseCode": "pd",
    "licenseUrl": "",
-   "artistHtml": "Original uploaded by <a href=\"https://en.wikipedia.org/wiki/User:Hakantheone\" class=\"extiw\" title=\"en:User:Hakantheone\">Hakantheone</a> (Transfered by <a href=\"//commons.wikimedia.org/wiki/User:Stambouliote\" title=\"User:Stambouliote\">Stambouliote</a>)"
+   "artistHtml": "Original uploaded by <a href=\"https://en.wikipedia.org/wiki/User:Hakantheone\" class=\"extiw\" title=\"en:User:Hakantheone\">Hakantheone</a> (Transfered by <a href=\"//commons.wikimedia.org/wiki/User:Stambouliote\" title=\"User:Stambouliote\">Stambouliote</a>)",
+   "commonsCategory": [
+    "Fethi Paşa Korusu"
+   ],
+   "search": [
+    "Fethi Paşa Korusu",
+    "Fethipaşa Korusu Üsküdar"
+   ],
+   "near": [
+    41.031,
+    29.022
+   ],
+   "radiusKm": 1,
+   "wide": true
   },
   "g-ataturk-arboretumu": {
    "wikidata": "Q24192239",
@@ -1893,7 +2064,18 @@
   "g-olivium-outlet": {
    "wikidata": "Q7088220",
    "lat": 40.995278,
-   "lng": 28.908889
+   "lng": 28.908889,
+   "commonsCategory": [],
+   "search": [
+    "Olivium Zeytinburnu",
+    "Olivium Outlet"
+   ],
+   "near": [
+    40.994,
+    28.909
+   ],
+   "radiusKm": 1.5,
+   "wide": true
   },
   "g-hst-basaksehir": {
    "wikidata": "Q94997604",
@@ -1986,18 +2168,20 @@
   },
   "g-sile-aglayankaya-plaji": {
    "search": [
-    "Ağlayankaya",
-    "Şile beach",
-    "Şile plajı"
+    "Ağlayankaya Şile",
+    "Ağlayan Kaya Şile",
+    "Şile sahil plaj"
    ],
    "near": [
-    41.177,
-    29.61
+    41.1758,
+    29.6244
    ],
-   "radiusKm": 5,
+   "radiusKm": 1.5,
    "lat": 41.17576,
    "lng": 29.62444,
-   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)",
+   "commonsCategory": [],
+   "wide": true
   },
   "g-agva-plaji": {
    "search": [
@@ -2032,18 +2216,19 @@
   },
   "g-yenikoy-halk-plaji": {
    "search": [
-    "Yeniköy Arnavutköy beach",
-    "Yeniköy plajı Arnavutköy",
-    "Yeniköy Arnavutköy"
+    "Yeniköy Arnavutköy plaj Karadeniz",
+    "Yeniköy sahili Arnavutköy"
    ],
    "near": [
-    41.3,
-    28.72
+    41.3274,
+    28.725
    ],
-   "radiusKm": 8,
+   "radiusKm": 4,
    "lat": 41.327423,
    "lng": 28.725019,
-   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)",
+   "commonsCategory": [],
+   "wide": true
   },
   "g-cilingoz-tabiat-parki": {
    "search": [
@@ -2065,11 +2250,19 @@
    "lat": 40.971389,
    "lng": 28.787778,
    "search": [
-    "Florya Güneş Plajı",
-    "Florya beach",
-    "Florya plajı"
+    "Florya plajı",
+    "Florya beach Istanbul",
+    "Florya sahili"
    ],
-   "radiusKm": 2
+   "radiusKm": 1.5,
+   "commonsCategory": [
+    "Florya"
+   ],
+   "near": [
+    40.9714,
+    28.7878
+   ],
+   "wide": true
   },
   "g-menekse-plaji": {
    "wikidata": "Q107357274",
@@ -2077,9 +2270,16 @@
    "lng": 28.7725,
    "search": [
     "Menekşe plajı",
-    "Menekşe beach Florya"
+    "Menekşe Küçükçekmece sahil",
+    "Küçükçekmece beach"
    ],
-   "radiusKm": 2
+   "radiusKm": 1.5,
+   "commonsCategory": [],
+   "near": [
+    40.9786,
+    28.7725
+   ],
+   "wide": true
   },
   "g-caddebostan-plaji": {
    "search": [
@@ -2101,26 +2301,37 @@
    "lat": 40.885513,
    "lng": 29.056526,
    "search": [
-    "Madam Martha Burgazada",
-    "Burgazada beach",
-    "Burgazada koy"
+    "Madam Martha Koyu",
+    "Burgazada koy",
+    "Burgazada beach"
    ],
-   "radiusKm": 2
+   "radiusKm": 1.2,
+   "commonsCategory": [
+    "Burgazada",
+    "Burgaz"
+   ],
+   "near": [
+    40.8855,
+    29.0565
+   ],
+   "wide": true
   },
   "g-silivri-halk-plaji": {
    "search": [
-    "Silivri beach",
     "Silivri plajı",
-    "Silivri sahil"
+    "Silivri sahil",
+    "Silivri beach"
    ],
    "near": [
-    41.073,
-    28.245
+    41.0778,
+    28.2278
    ],
-   "radiusKm": 6,
+   "radiusKm": 5,
    "lat": 41.077799,
    "lng": 28.227812,
-   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)"
+   "coordSource": "İstanbul İl Yüzme Suyu Komisyonu yüzme alanları listesi (segment midpoint)",
+   "commonsCategory": [],
+   "wide": true
   },
   "g-cemberlitas-hamami": {
    "wikidata": "Q8077658",
@@ -2139,13 +2350,19 @@
   "g-cagaloglu-hamami": {
    "search": [
     "Cağaloğlu Hamamı",
-    "Cagaloglu Hamami Istanbul"
+    "Cagaloglu Hamam",
+    "Cağaloğlu bath Istanbul"
    ],
    "near": [
     41.0098,
     28.977
    ],
-   "radiusKm": 1
+   "radiusKm": 1,
+   "commonsCategory": [
+    "Cağaloğlu Hamamı",
+    "Cağaloğlu Hamam"
+   ],
+   "wide": true
   },
   "g-suleymaniye-hamami": {
    "wikidata": "Q749094",
@@ -2166,13 +2383,18 @@
    "lng": 28.980928,
    "search": [
     "Kılıç Ali Paşa Hamamı",
-    "Kilic Ali Pasa Hamami Tophane"
+    "Kilic Ali Pasa hammam bath"
    ],
    "near": [
     41.0264,
     28.9809
    ],
-   "radiusKm": 1
+   "radiusKm": 0.6,
+   "commonsCategory": [
+    "Kılıç Ali Paşa Hamamı",
+    "Kılıç Ali Pasha Hamam"
+   ],
+   "wide": true
   },
   "g-ayasofya-hurrem-sultan-hamami": {
    "wikidata": "Q2712287",
@@ -2191,81 +2413,491 @@
   "g-galatasaray-hamami": {
    "search": [
     "Galatasaray Hamamı",
-    "Galatasaray Hamami Beyoglu"
+    "Galatasaray Hamam Istanbul"
    ],
    "near": [
     41.0325,
     28.9776
    ],
-   "radiusKm": 1
+   "radiusKm": 0.8,
+   "commonsCategory": [
+    "Galatasaray Hamamı",
+    "Galatasaray Hamam"
+   ],
+   "wide": true
   },
   "g-konsolosluk-abd": {
    "search": [
-    "US Consulate General Istanbul",
-    "American Consulate Istanbul Istinye"
+    "US Consulate Istanbul building",
+    "American consulate Istinye"
    ],
    "near": [
-    41.12,
-    29.05
+    41.119,
+    29.049
    ],
-   "radiusKm": 6
+   "radiusKm": 2,
+   "commonsCategory": [
+    "Consulate General of the United States in Istanbul",
+    "Consulate General of the United States, Istanbul"
+   ],
+   "wide": true
   },
   "g-konsolosluk-ingiltere": {
    "wikidata": "Q142234477",
    "lat": 41.034167,
    "lng": 28.975833,
    "search": [
-    "British Consulate General Istanbul",
-    "British Consulate Istanbul Tepebaşı"
+    "Pera House Istanbul British",
+    "British Embassy Constantinople Pera"
    ],
    "near": [
     41.0342,
     28.9758
    ],
-   "radiusKm": 1
+   "radiusKm": 0.6,
+   "commonsCategory": [
+    "Pera House",
+    "British Consulate General in Istanbul",
+    "Consulate General of the United Kingdom in Istanbul"
+   ],
+   "wide": true
   },
   "g-konsolosluk-almanya": {
    "search": [
-    "German Consulate General Istanbul",
-    "Alman Başkonsolosluğu İstanbul Gümüşsuyu"
+    "Deutsches Generalkonsulat Istanbul",
+    "Alman Başkonsolosluğu İstanbul"
    ],
    "near": [
-    41.036,
-    28.99
+    41.0363,
+    28.991
    ],
-   "radiusKm": 2
+   "radiusKm": 0.8,
+   "commonsCategory": [
+    "Consulate General of Germany in Istanbul",
+    "Consulate General of Germany, Istanbul",
+    "German Consulate General in Istanbul"
+   ],
+   "wide": true
   },
   "g-konsolosluk-rusya": {
    "search": [
-    "Russian Consulate General Istanbul",
-    "Palais de Russie Istanbul Beyoğlu"
+    "Russian consulate Istanbul İstiklal",
+    "Rusya Başkonsolosluğu İstanbul",
+    "Генеральное консульство России в Стамбуле"
    ],
    "near": [
-    41.032,
-    28.977
+    41.0298,
+    28.9751
    ],
-   "radiusKm": 1.5
+   "radiusKm": 0.6,
+   "commonsCategory": [
+    "Consulate General of Russia in Istanbul",
+    "Consulate-General of Russia in Istanbul"
+   ],
+   "wide": true
   },
   "g-konsolosluk-ukrayna": {
    "search": [
-    "Ukrainian Consulate General Istanbul"
+    "Генеральне консульство України в Стамбулі"
    ],
    "near": [
     40.98,
     28.79
    ],
-   "radiusKm": 5
+   "radiusKm": 5,
+   "commonsCategory": [
+    "Consulate General of Ukraine in Istanbul"
+   ],
+   "wide": true
   },
   "g-konsolosluk-yunanistan": {
    "search": [
-    "Greek Consulate General Istanbul",
-    "Yunanistan Başkonsolosluğu Beyoğlu Ayios Dimitrios"
+    "Sismanoglio Megaro Istanbul",
+    "Greek consulate Istanbul building"
    ],
    "near": [
-    41.032,
+    41.0325,
     28.976
    ],
-   "radiusKm": 1.5
+   "radiusKm": 0.8,
+   "commonsCategory": [
+    "Consulate General of Greece in Istanbul",
+    "Sismanoglio Megaro"
+   ],
+   "wide": true
+  },
+  "yildiz-palace": {
+   "commonsCategory": [
+    "Yıldız Palace"
+   ],
+   "search": [
+    "Yıldız Sarayı İstanbul",
+    "Yildiz Palace Istanbul"
+   ],
+   "near": [
+    41.049,
+    29.011
+   ],
+   "radiusKm": 1.5,
+   "wide": true
+  },
+  "ihlamur-pavilions": {
+   "commonsCategory": [
+    "Ihlamur Pavilion",
+    "Ihlamur Palace"
+   ],
+   "search": [
+    "Ihlamur Kasrı",
+    "Ihlamur Pavilion Istanbul"
+   ],
+   "near": [
+    41.0555,
+    29.0015
+   ],
+   "radiusKm": 1.5,
+   "wide": true
+  },
+  "beykoz-mecidiye-pavilion": {
+   "commonsCategory": [
+    "Beykoz Pavilion",
+    "Beykoz Palace"
+   ],
+   "search": [
+    "Beykoz Mecidiye Kasrı",
+    "Beykoz Kasrı"
+   ],
+   "near": [
+    41.128,
+    29.09
+   ],
+   "radiusKm": 2.5,
+   "wide": true
+  },
+  "tekfur-palace-museum": {
+   "commonsCategory": [
+    "Palace of the Porphyrogenitus"
+   ],
+   "search": [
+    "Tekfur Sarayı",
+    "Palace of the Porphyrogenitus Istanbul"
+   ],
+   "near": [
+    41.0338,
+    28.9404
+   ],
+   "radiusKm": 1.5,
+   "wide": true
+  },
+  "national-palaces-painting-museum": {
+   "commonsCategory": [
+    "National Palaces Painting Museum"
+   ],
+   "search": [
+    "Milli Saraylar Resim Müzesi",
+    "Dolmabahçe Painting Museum Istanbul",
+    "Dolmabahçe Veliaht Dairesi"
+   ],
+   "near": [
+    41.0405,
+    29.003
+   ],
+   "radiusKm": 1.5,
+   "wide": true
+  },
+  "beykoz-glass-and-crystal-museum": {
+   "commonsCategory": [
+    "Beykoz Glass and Crystal Museum"
+   ],
+   "search": [
+    "Beykoz Cam ve Billur Müzesi",
+    "Beykoz Glass Crystal Museum"
+   ],
+   "near": [
+    41.105,
+    29.085
+   ],
+   "radiusKm": 4,
+   "wide": true
+  },
+  "sadberk-hanim-museum": {
+   "commonsCategory": [
+    "Sadberk Hanım Museum"
+   ],
+   "search": [
+    "Sadberk Hanım Müzesi",
+    "Sadberk Hanım Museum Büyükdere"
+   ],
+   "near": [
+    41.163,
+    29.048
+   ],
+   "radiusKm": 2,
+   "wide": true
+  },
+  "galata-mevlevi-house-museum": {
+   "commonsCategory": [
+    "Galata Mevlevihanesi",
+    "Galata Mevlevi Lodge"
+   ],
+   "search": [
+    "Galata Mevlevihanesi",
+    "Galata Mevlevi Lodge Museum"
+   ],
+   "near": [
+    41.0282,
+    28.975
+   ],
+   "radiusKm": 0.8,
+   "wide": true
+  },
+  "ottoman-bank-museum-salt-galata": {
+   "commonsCategory": [
+    "SALT Galata",
+    "Ottoman Bank Museum"
+   ],
+   "search": [
+    "SALT Galata Istanbul",
+    "Ottoman Bank building Karaköy Bankalar Caddesi"
+   ],
+   "near": [
+    41.0238,
+    28.9732
+   ],
+   "radiusKm": 0.6,
+   "wide": true
+  },
+  "is-bankasi-resim-heykel-muzesi": {
+   "commonsCategory": [],
+   "search": [
+    "İş Bankası Resim Heykel Müzesi",
+    "İş Bankası Müzesi Beyoğlu İstiklal"
+   ],
+   "near": [
+    41.034,
+    28.9775
+   ],
+   "radiusKm": 1,
+   "wide": true
+  },
+  "islam-civilizations-museum": {
+   "commonsCategory": [
+    "Museum of Islamic Civilizations"
+   ],
+   "search": [
+    "İslam Medeniyetleri Müzesi",
+    "Islamic Civilizations Museum Çamlıca"
+   ],
+   "near": [
+    41.0345,
+    29.0705
+   ],
+   "radiusKm": 1,
+   "wide": true
+  },
+  "hidiv-kasri": {
+   "commonsCategory": [
+    "Khedive Palace",
+    "Hidiv Kasrı"
+   ],
+   "search": [
+    "Hidiv Kasrı",
+    "Khedive Palace Çubuklu Istanbul"
+   ],
+   "near": [
+    41.106,
+    29.0745
+   ],
+   "radiusKm": 1.5,
+   "wide": true
+  },
+  "florya-ataturk-sea-pavilion": {
+   "commonsCategory": [
+    "Florya Atatürk Marine Mansion"
+   ],
+   "search": [
+    "Florya Atatürk Deniz Köşkü",
+    "Florya Atatürk Marine Mansion"
+   ],
+   "near": [
+    40.9655,
+    28.795
+   ],
+   "radiusKm": 2,
+   "wide": true
+  },
+  "g-sanitas-spa-ciragan": {
+   "commonsCategory": [
+    "Çırağan Palace"
+   ],
+   "search": [
+    "Çırağan Palace Kempinski pool",
+    "Çırağan Palace Kempinski Istanbul"
+   ],
+   "near": [
+    41.0434,
+    29.0154
+   ],
+   "radiusKm": 0.7,
+   "wide": true
+  },
+  "g-fener-balat": {
+   "commonsCategory": [
+    "Balat, Fatih",
+    "Fener, Fatih",
+    "Balat, Istanbul",
+    "Fener, Istanbul"
+   ],
+   "search": [
+    "Balat Istanbul colorful houses",
+    "Fener Balat street Istanbul",
+    "Balat sokak İstanbul"
+   ],
+   "near": [
+    41.031,
+    28.949
+   ],
+   "radiusKm": 0.9,
+   "wide": true
+  },
+  "g-moda-sahili": {
+   "commonsCategory": [
+    "Moda, Kadıköy",
+    "Moda, Istanbul"
+   ],
+   "search": [
+    "Moda sahili Kadıköy",
+    "Moda İskelesi",
+    "Moda pier Kadıköy"
+   ],
+   "near": [
+    40.98,
+    29.024
+   ],
+   "radiusKm": 1.2,
+   "wide": true
+  },
+  "g-validebag-korusu": {
+   "commonsCategory": [
+    "Validebağ",
+    "Validebağ Korusu"
+   ],
+   "search": [
+    "Validebağ Korusu",
+    "Adile Sultan Kasrı Validebağ"
+   ],
+   "near": [
+    41.0125,
+    29.0465
+   ],
+   "radiusKm": 1.5,
+   "wide": true
+  },
+  "g-kadikoy-carsisi": {
+   "commonsCategory": [
+    "Kadıköy Market"
+   ],
+   "search": [
+    "Kadıköy Çarşısı",
+    "Kadıköy market street",
+    "Kadıköy balıkçılar çarşısı"
+   ],
+   "near": [
+    40.9902,
+    29.0265
+   ],
+   "radiusKm": 0.7,
+   "wide": true
+  },
+  "w-surp-ohan-voskiperan-ermeni-katolik-kilisesi": {
+   "commonsCategory": [],
+   "search": [
+    "Surp Hovhan Vosgeperan",
+    "Vosgeperan Ermeni Katolik Kilisesi"
+   ],
+   "near": [
+    41.0355,
+    28.984
+   ],
+   "radiusKm": 1,
+   "wide": true
+  },
+  "w-aya-andrea-rus-kilisesi": {
+   "commonsCategory": [],
+   "search": [
+    "Aya Andrea Karaköy Rus",
+    "St Andrew Russian church Karaköy Istanbul"
+   ],
+   "near": [
+    41.0245,
+    28.979
+   ],
+   "radiusKm": 0.8,
+   "wide": true
+  },
+  "w-aya-panteleimon-rus-ortodoks-kilisesi": {
+   "commonsCategory": [],
+   "search": [
+    "Aya Panteleimon Karaköy",
+    "St Panteleimon Russian church Istanbul"
+   ],
+   "near": [
+    41.0245,
+    28.979
+   ],
+   "radiusKm": 0.8,
+   "wide": true
+  },
+  "w-aya-ilya-rus-kilisesi": {
+   "commonsCategory": [],
+   "search": [
+    "Aya İlya Karaköy",
+    "St Elijah Russian church Karaköy"
+   ],
+   "near": [
+    41.0245,
+    28.979
+   ],
+   "radiusKm": 0.8,
+   "wide": true
+  },
+  "w-yesilkoy-st-stefanos-katolik-kilisesi": {
+   "commonsCategory": [],
+   "search": [
+    "Yeşilköy Latin Katolik Kilisesi",
+    "St Stephen Catholic church Yeşilköy San Stefano"
+   ],
+   "near": [
+    40.962,
+    28.825
+   ],
+   "radiusKm": 1.5,
+   "wide": true
+  },
+  "w-meryem-ana-suryani-kadim-kilisesi": {
+   "commonsCategory": [],
+   "search": [
+    "Süryani Kadim Meryem Ana Kilisesi Tarlabaşı",
+    "Syriac Orthodox church Istanbul Beyoğlu"
+   ],
+   "near": [
+    41.036,
+    28.976
+   ],
+   "radiusKm": 1.2,
+   "wide": true
+  },
+  "w-kuzguncuk-camii": {
+   "commonsCategory": [],
+   "search": [
+    "Kuzguncuk Camii",
+    "Üryanizade Camii Kuzguncuk"
+   ],
+   "near": [
+    41.036,
+    29.03
+   ],
+   "radiusKm": 1,
+   "wide": true
   }
  },
  "unsure": {

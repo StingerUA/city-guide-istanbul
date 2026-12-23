@@ -176,12 +176,6 @@
    ],
    "video": null
   },
-  "w-bet-israel-sinagogu": {
-   "wikidata": "Q1593224",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "w-yenikoy-sinagogu": {
    "wikidata": "Q3404711",
    "category": "Yeniköy Synagogue",
@@ -200,24 +194,6 @@
   "w-kuzguncuk-bet-yaakov-sinagogu": {
    "wikidata": "Q4897165",
    "category": "Bet Yaakov Synagogue (Üsküdar)",
-   "photos": [],
-   "video": null
-  },
-  "w-bet-nissim-sinagogu": {
-   "wikidata": "Q3409200",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "w-hemdat-israel-sinagogu": {
-   "wikidata": "Q3409173",
-   "category": "Hemdat Israel Synagogue",
-   "photos": [],
-   "video": null
-  },
-  "w-caddebostan-bet-el-sinagogu": {
-   "wikidata": "Q135430176",
-   "category": null,
    "photos": [],
    "video": null
   },
@@ -246,18 +222,6 @@
      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
     }
    ],
-   "video": null
-  },
-  "w-burgazada-ohel-yaakov-sinagogu": {
-   "wikidata": "Q3409205",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "w-bakrkoy-sinagogu": {
-   "wikidata": "Q3409161",
-   "category": null,
-   "photos": [],
    "video": null
   },
   "w-aya-yorgi-patrikhane-kilisesi": {
@@ -947,12 +911,6 @@
    ],
    "video": null
   },
-  "w-aya-paraskevi-kilisesi": {
-   "wikidata": "Q31188745",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "w-arnavutkoy-taksiarhis-kilisesi": {
    "wikidata": "Q25474782",
    "category": "Church of the Taxiarchs, Arnavutköy",
@@ -1230,12 +1188,6 @@
    "photos": [],
    "video": null
   },
-  "w-ortakoy-surp-asdvadzadzin-kilisesi": {
-   "wikidata": "Q20474293",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "w-ferikoy-surp-vartanants-kilisesi": {
    "wikidata": "Q20471335",
    "category": "Surp Vartanants Church",
@@ -1498,24 +1450,6 @@
    ],
    "video": null
   },
-  "w-saint-louis-des-francais": {
-   "wikidata": "Q3582353",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "w-notre-dame-de-l-assomption": {
-   "wikidata": "Q31188348",
-   "category": "Notre Dame de l'Assomption (Istanbul)",
-   "photos": [],
-   "video": null
-  },
-  "w-avusturya-st-georg-kilisesi": {
-   "wikidata": "Q131527290",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "w-buyukada-san-pacifico-kilisesi": {
    "wikidata": "Q131527122",
    "category": "Church of San Pacifico, Büyükada",
@@ -1620,18 +1554,6 @@
      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
     }
    ],
-   "video": null
-  },
-  "w-st-helena-chapel": {
-   "wikidata": "Q135479163",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "w-union-church-hollanda-sapeli": {
-   "wikidata": "Q20949744",
-   "category": null,
-   "photos": [],
    "video": null
   },
   "w-alman-protestan-kilisesi-kreuzkirche": {
@@ -6931,12 +6853,6 @@
    ],
    "video": null
   },
-  "g-fethi-pasa-korusu": {
-   "wikidata": "Q5182750",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "g-ataturk-arboretumu": {
    "wikidata": "Q24192239",
    "category": "Atatürk Arboretum",
@@ -8008,12 +7924,6 @@
    ],
    "video": null
   },
-  "g-olivium-outlet": {
-   "wikidata": "Q7088220",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "g-hst-basaksehir": {
    "wikidata": "Q94997604",
    "category": "Başakşehir City Hospital",
@@ -8317,12 +8227,6 @@
    ],
    "video": null
   },
-  "g-sile-aglayankaya-plaji": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "g-agva-plaji": {
    "wikidata": null,
    "category": null,
@@ -8502,12 +8406,6 @@
    ],
    "video": null
   },
-  "g-yenikoy-halk-plaji": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "g-cilingoz-tabiat-parki": {
    "wikidata": null,
    "category": null,
@@ -8595,18 +8493,6 @@
    ],
    "video": null
   },
-  "g-florya-gunes-plaji": {
-   "wikidata": "Q107357505",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "g-menekse-plaji": {
-   "wikidata": "Q107357274",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "g-caddebostan-plaji": {
    "wikidata": null,
    "category": null,
@@ -8624,18 +8510,6 @@
      ]
     }
    ],
-   "video": null
-  },
-  "g-burgazada-madam-martha-koyu": {
-   "wikidata": "Q98091504",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "g-silivri-halk-plaji": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
    "video": null
   },
   "g-cemberlitas-hamami": {
@@ -8679,12 +8553,6 @@
      ]
     }
    ],
-   "video": null
-  },
-  "g-cagaloglu-hamami": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
    "video": null
   },
   "g-suleymaniye-hamami": {
@@ -8750,12 +8618,6 @@
    ],
    "video": null
   },
-  "g-kilic-ali-pasa-hamami": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
   "g-ayasofya-hurrem-sultan-hamami": {
    "wikidata": "Q2712287",
    "category": "Haseki Hürrem Sultan Hamamı",
@@ -8779,48 +8641,6 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "bytes": 1483100
    }
-  },
-  "g-galatasaray-hamami": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "g-konsolosluk-abd": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "g-konsolosluk-ingiltere": {
-   "wikidata": "Q142234477",
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "g-konsolosluk-almanya": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "g-konsolosluk-rusya": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "g-konsolosluk-ukrayna": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
-  },
-  "g-konsolosluk-yunanistan": {
-   "wikidata": null,
-   "category": null,
-   "photos": [],
-   "video": null
   }
  }
 }
