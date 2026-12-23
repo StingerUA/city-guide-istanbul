@@ -10510,6 +10510,1203 @@
    "category": null,
    "photos": [],
    "video": null
+  },
+  "w-bet-nissim-sinagogu": {
+   "wikidata": "Q3409200",
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "w-hemdat-israel-sinagogu": {
+   "wikidata": "Q3409173",
+   "category": [
+    "Hemdat Israel Synagogue"
+   ],
+   "photos": [],
+   "video": null
+  },
+  "w-avusturya-st-georg-kilisesi": {
+   "wikidata": "Q131527290",
+   "category": [
+    "St. George's Austrian High School"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/w-avusturya-st-georg-kilisesi/01.webp",
+     "file": "File:İstanbul - Sankt Georg Avusturya Lisesi ve Ticaret Okulu - Mart 2013.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_-_Sankt_Georg_Avusturya_Lisesi_ve_Ticaret_Okulu_-_Mart_2013.JPG",
+     "author": "VikiPicture",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/w-avusturya-st-georg-kilisesi/02.webp",
+     "file": "File:İstanbul - Sankt Georg Avusturya Lisesi ve Ticaret Okulu r2 - Mart 2013.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:%C4%B0stanbul_-_Sankt_Georg_Avusturya_Lisesi_ve_Ticaret_Okulu_r2_-_Mart_2013.JPG",
+     "author": "VikiPicture",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/w-avusturya-st-georg-kilisesi/03.webp",
+     "file": "File:St Georgskollg.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:St_Georgskollg.jpg",
+     "author": "Thomas Steiner",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+     "geo": [
+      41.02436667,
+      28.97341389
+     ]
+    },
+    {
+     "image": "/images/places/gallery/w-avusturya-st-georg-kilisesi/04.webp",
+     "file": "File:Sg-Hastanesi.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sg-Hastanesi.jpg",
+     "author": "Thomas Steiner",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+     "geo": [
+      41.02439167,
+      28.97400556
+     ]
+    },
+    {
+     "image": "/images/places/gallery/w-avusturya-st-georg-kilisesi/05.webp",
+     "file": "File:St. Georgs-Kolleg 1900.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:St._Georgs-Kolleg_1900.jpg",
+     "author": "It's from an Ottoman postcard",
+     "license": "Kamu malı (Public domain)",
+     "licenseUrl": ""
+    }
+   ],
+   "video": null
+  },
+  "w-union-church-hollanda-sapeli": {
+   "wikidata": "Q20949744",
+   "category": null,
+   "photos": [],
+   "video": null
+  },
+  "g-fethi-pasa-korusu": {
+   "wikidata": "Q5182750",
+   "category": [
+    "Fethi Paşa Beyaz Köşk"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-fethi-pasa-korusu/01.webp",
+     "file": "File:Fethipaşa Korusu 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fethipa%C5%9Fa_Korusu_2.jpg",
+     "author": "Salih Karayel",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.03201389,
+      29.02611667
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-fethi-pasa-korusu/02.webp",
+     "file": "File:Fethi Paşa Beyaz Köşk 3.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fethi_Pa%C5%9Fa_Beyaz_K%C3%B6%C5%9Fk_3.jpg",
+     "author": "Canercangul",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.03257,
+      29.026173
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-fethi-pasa-korusu/03.webp",
+     "file": "File:Fethi Paşa Beyaz Köşk 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fethi_Pa%C5%9Fa_Beyaz_K%C3%B6%C5%9Fk_2.jpg",
+     "author": "Canercangul",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.03257,
+      29.026173
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-fethi-pasa-korusu/04.webp",
+     "file": "File:Fethi Paşa Beyaz Köşk.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fethi_Pa%C5%9Fa_Beyaz_K%C3%B6%C5%9Fk.jpg",
+     "author": "Canercangul",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.03257,
+      29.026173
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-fethi-pasa-korusu/05.webp",
+     "file": "File:Fethi Paşa Beyaz Köşk (52286).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fethi_Pa%C5%9Fa_Beyaz_K%C3%B6%C5%9Fk_(52286).jpg",
+     "author": "Özgür Arda BAYRAM",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.03247069,
+      29.02610206
+     ]
+    }
+   ],
+   "video": null
+  },
+  "g-sile-aglayankaya-plaji": {
+   "wikidata": null,
+   "category": [
+    "Coasts of Şile town"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/01.webp",
+     "file": "File:Şile sahil 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%9Eile_sahil_2.jpg",
+     "author": "Justinianus",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/02.webp",
+     "file": "File:Şile sahil 3.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%9Eile_sahil_3.jpg",
+     "author": "Justinianus",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/03.webp",
+     "file": "File:Şile sahil 5.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%9Eile_sahil_5.jpg",
+     "author": "Justinianus",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/04.webp",
+     "file": "File:Şile Coast to north of town in 2007 7082.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%9Eile_Coast_to_north_of_town_in_2007_7082.jpg",
+     "author": "Dosseman",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/05.webp",
+     "file": "File:Şile Coast to north of town in 2007 7048.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%9Eile_Coast_to_north_of_town_in_2007_7048.jpg",
+     "author": "Dosseman",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/06.webp",
+     "file": "File:Şile Coast to north of town in 2007 7049.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%9Eile_Coast_to_north_of_town_in_2007_7049.jpg",
+     "author": "Dosseman",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/07.webp",
+     "file": "File:The Sea of the Oceans.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:The_Sea_of_the_Oceans.jpg",
+     "author": "Ugi062",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/08.webp",
+     "file": "File:Camping in Turkey 2022.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Camping_in_Turkey_2022.jpg",
+     "author": "Rotana Nawwaf Al Hasanat",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/09.webp",
+     "file": "File:İSTANBUL ŞİLE VE DOĞASI.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C4%B0STANBUL_%C5%9E%C4%B0LE_VE_DO%C4%9EASI.jpg",
+     "author": "Tuğba Yavuzyiğit",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/10.webp",
+     "file": "File:SA400095.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:SA400095.JPG",
+     "author": "özgür okkalı",
+     "license": "CC BY-SA 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/11.webp",
+     "file": "File:SA400100.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:SA400100.JPG",
+     "author": "özgür okkalı",
+     "license": "CC BY-SA 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/12.webp",
+     "file": "File:SA400101.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:SA400101.JPG",
+     "author": "özgür okkalı",
+     "license": "CC BY-SA 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/13.webp",
+     "file": "File:Şile'den bir görünüm2.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%9Eile%27den_bir_g%C3%B6r%C3%BCn%C3%BCm2.JPG",
+     "author": "Aniosgel",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/g-sile-aglayankaya-plaji/14.webp",
+     "file": "File:Şile'den bir görünüm3.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:%C5%9Eile%27den_bir_g%C3%B6r%C3%BCn%C3%BCm3.JPG",
+     "author": "Aniosgel",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+   ],
+   "video": null
+  },
+  "g-konsolosluk-abd": {
+   "wikidata": null,
+   "category": [
+    "Consulate-General of the United States in Istanbul",
+    "U.S. Consulate General, Istanbul"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-konsolosluk-abd/01.webp",
+     "file": "File:The entrance to the American Embassy in Constantinople-Blue jackets control the traffic on the day of the memorial service to President Harding LCCN2002709173.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:The_entrance_to_the_American_Embassy_in_Constantinople-Blue_jackets_control_the_traffic_on_the_day_of_the_memorial_service_to_President_Harding_LCCN2002709173.jpg",
+     "author": "Frank and Frances Carpenter Collection",
+     "license": "Kamu malı (Public domain)",
+     "licenseUrl": ""
+    }
+   ],
+   "video": null
+  },
+  "g-konsolosluk-ingiltere": {
+   "wikidata": "Q142234477",
+   "category": [
+    "Consulate-General of the United Kingdom in Istanbul"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-konsolosluk-ingiltere/01.webp",
+     "file": "File:Consulte-General of United Kingdom in Istanbul 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Consulte-General_of_United_Kingdom_in_Istanbul_2.jpg",
+     "author": "Maurice Flesier",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-ingiltere/02.webp",
+     "file": "File:Flag of United Kingdom half mast following the death of Elizabeth II.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Flag_of_United_Kingdom_half_mast_following_the_death_of_Elizabeth_II.jpg",
+     "author": "Maurice Flesier",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.033894,
+      28.976267
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-ingiltere/03.webp",
+     "file": "File:Consulate-General of United Kingdom in Istanbul, Turkey.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Consulate-General_of_United_Kingdom_in_Istanbul,_Turkey.jpg",
+     "author": "Schezar",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-ingiltere/04.webp",
+     "file": "File:British Consulate General Istanbul flies the Union flag at half mast, 7 December 2023.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:British_Consulate_General_Istanbul_flies_the_Union_flag_at_half_mast,_7_December_2023.jpg",
+     "author": "Foreign, Commonwealth & Development Office",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-ingiltere/05.webp",
+     "file": "File:Consulate-General of the United Kingdom in Istanbul.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Consulate-General_of_the_United_Kingdom_in_Istanbul.jpg",
+     "author": "Maurice Flesier",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+   ],
+   "video": null
+  },
+  "g-konsolosluk-almanya": {
+   "wikidata": null,
+   "category": [
+    "Consulate-General of Germany in Istanbul"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-konsolosluk-almanya/01.webp",
+     "file": "File:Consulate-General of Germany in İstanbul.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Consulate-General_of_Germany_in_%C4%B0stanbul.jpg",
+     "author": "Maurice Flesier",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-almanya/02.webp",
+     "file": "File:Generalkonsul Michael Reiffenstuel.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Generalkonsul_Michael_Reiffenstuel.jpg",
+     "author": "StagiaireMGIMO",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-almanya/03.webp",
+     "file": "File:Winckelmann-Vortrag im Lesesaal des DAI, Abteilung Istanbul.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Winckelmann-Vortrag_im_Lesesaal_des_DAI,_Abteilung_Istanbul.jpg",
+     "author": "StagiaireMGIMO",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-almanya/04.webp",
+     "file": "File:Almanyabaskonsolosluğubinasiistanbul.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Almanyabaskonsoloslu%C4%9Fubinasiistanbul.jpg",
+     "author": "Mirada",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-almanya/05.webp",
+     "file": "File:Album Constantinople 34.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Album_Constantinople_34.jpg",
+     "author": "Sebah, Jean Pascal (1872-1947)",
+     "license": "Kamu malı (Public domain)",
+     "licenseUrl": ""
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-almanya/06.webp",
+     "file": "File:Philipp Anton Dethier and his collection.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Philipp_Anton_Dethier_and_his_collection.jpg",
+     "author": "Pascal Sebah",
+     "license": "Kamu malı (Public domain)",
+     "licenseUrl": ""
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-almanya/07.webp",
+     "file": "File:Bild-gk-alt-bosporusblick.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Bild-gk-alt-bosporusblick.jpg",
+     "author": "https://tuerkei.diplo.de/tr-tr/vertretungen/generalkonsulat-istanbul/02-von-bots",
+     "license": "Kamu malı (Public domain)",
+     "licenseUrl": ""
+    }
+   ],
+   "video": null
+  },
+  "g-konsolosluk-yunanistan": {
+   "wikidata": null,
+   "category": [
+    "Consulate-General of Greece in Istanbul",
+    "Sismanoglion Megaron"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-konsolosluk-yunanistan/01.webp",
+     "file": "File:The Greek Consulate General Building, Istanbul.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:The_Greek_Consulate_General_Building,_Istanbul.jpg",
+     "author": "JiansheRdN",
+     "license": "CC0",
+     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+     "geo": [
+      41.034375,
+      28.979403
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-yunanistan/02.webp",
+     "file": "File:Eπίσκεψη ΑΝΥΠΕΞ κ.Δ.Δρούτσα στην έκθεση ζωγραφικής¨Ιχνηλατώντας την Κωσταντινούπολη¨. (4949149469).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:E%CF%80%CE%AF%CF%83%CE%BA%CE%B5%CF%88%CE%B7_%CE%91%CE%9D%CE%A5%CE%A0%CE%95%CE%9E_%CE%BA.%CE%94.%CE%94%CF%81%CE%BF%CF%8D%CF%84%CF%83%CE%B1_%CF%83%CF%84%CE%B7%CE%BD_%CE%AD%CE%BA%CE%B8%CE%B5%CF%83%CE%B7_%CE%B6%CF%89%CE%B3%CF%81%CE%B1%CF%86%CE%B9%CE%BA%CE%AE%CF%82%C2%A8%CE%99%CF%87%CE%BD%CE%B7%CE%BB%CE%B1%CF%84%CF%8E%CE%BD%CF%84%CE%B1%CF%82_%CF%84%CE%B7%CE%BD_%CE%9A%CF%89%CF%83%CF%84%CE%B1%CE%BD%CF%84%CE%B9%CE%BD%CE%BF%CF%8D%CF%80%CE%BF%CE%BB%CE%B7%C2%A8._(4949149469).jpg",
+     "author": "Υπουργείο Εξωτερικών",
+     "license": "CC BY-SA 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-yunanistan/03.webp",
+     "file": "File:Eπίσκεψη ΑΝΥΠΕΞ κ.Δ.Δρούτσα στην έκθεση ζωγραφικής¨Ιχνηλατώντας την Κωσταντινούπολη¨. (4949735952).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:E%CF%80%CE%AF%CF%83%CE%BA%CE%B5%CF%88%CE%B7_%CE%91%CE%9D%CE%A5%CE%A0%CE%95%CE%9E_%CE%BA.%CE%94.%CE%94%CF%81%CE%BF%CF%8D%CF%84%CF%83%CE%B1_%CF%83%CF%84%CE%B7%CE%BD_%CE%AD%CE%BA%CE%B8%CE%B5%CF%83%CE%B7_%CE%B6%CF%89%CE%B3%CF%81%CE%B1%CF%86%CE%B9%CE%BA%CE%AE%CF%82%C2%A8%CE%99%CF%87%CE%BD%CE%B7%CE%BB%CE%B1%CF%84%CF%8E%CE%BD%CF%84%CE%B1%CF%82_%CF%84%CE%B7%CE%BD_%CE%9A%CF%89%CF%83%CF%84%CE%B1%CE%BD%CF%84%CE%B9%CE%BD%CE%BF%CF%8D%CF%80%CE%BF%CE%BB%CE%B7%C2%A8._(4949735952).jpg",
+     "author": "Υπουργείο Εξωτερικών",
+     "license": "CC BY-SA 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-yunanistan/04.webp",
+     "file": "File:Consulate-General of Greece in Istanbul (2025).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Consulate-General_of_Greece_in_Istanbul_(2025).jpg",
+     "author": "Medelam",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.034365,
+      28.979464
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-yunanistan/05.webp",
+     "file": "File:Consulate-General of Greece in Istanbul.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Consulate-General_of_Greece_in_Istanbul.jpg",
+     "author": "Maurice Flesier",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-yunanistan/06.webp",
+     "file": "File:Eπίσκεψη ΑΝΥΠΕΞ κ.Δ.Δρούτσα στην έκθεση ζωγραφικής¨Ιχνηλατώντας την Κωσταντινούπολη¨. (4949738306).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:E%CF%80%CE%AF%CF%83%CE%BA%CE%B5%CF%88%CE%B7_%CE%91%CE%9D%CE%A5%CE%A0%CE%95%CE%9E_%CE%BA.%CE%94.%CE%94%CF%81%CE%BF%CF%8D%CF%84%CF%83%CE%B1_%CF%83%CF%84%CE%B7%CE%BD_%CE%AD%CE%BA%CE%B8%CE%B5%CF%83%CE%B7_%CE%B6%CF%89%CE%B3%CF%81%CE%B1%CF%86%CE%B9%CE%BA%CE%AE%CF%82%C2%A8%CE%99%CF%87%CE%BD%CE%B7%CE%BB%CE%B1%CF%84%CF%8E%CE%BD%CF%84%CE%B1%CF%82_%CF%84%CE%B7%CE%BD_%CE%9A%CF%89%CF%83%CF%84%CE%B1%CE%BD%CF%84%CE%B9%CE%BD%CE%BF%CF%8D%CF%80%CE%BF%CE%BB%CE%B7%C2%A8._(4949738306).jpg",
+     "author": "Υπουργείο Εξωτερικών",
+     "license": "CC BY-SA 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-yunanistan/07.webp",
+     "file": "File:Consulate-General of Greece in Istanbul (2025) 02.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Consulate-General_of_Greece_in_Istanbul_(2025)_02.jpg",
+     "author": "Medelam",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.034365,
+      28.979464
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-yunanistan/08.webp",
+     "file": "File:GeneralConsulateGreeceİstanbul01.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:GeneralConsulateGreece%C4%B0stanbul01.JPG",
+     "author": "CeeGee",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-yunanistan/09.webp",
+     "file": "File:Consulate-General of Greece in Istanbul 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Consulate-General_of_Greece_in_Istanbul_2.jpg",
+     "author": "Maurice Flesier",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-konsolosluk-yunanistan/10.webp",
+     "file": "File:Bundesarchiv Bild 137-047933, Tsingtau, Deutsches Konsulat.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_137-047933,_Tsingtau,_Deutsches_Konsulat.jpg",
+     "author": "UnknownUnknown",
+     "license": "CC BY-SA 3.0 de",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+    }
+   ],
+   "video": null
+  },
+  "beykoz-mecidiye-pavilion": {
+   "wikidata": null,
+   "category": [
+    "Beykoz Mecidiye Pavilion"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/beykoz-mecidiye-pavilion/01.webp",
+     "file": "File:Beykoz Mecidiye Pavilion.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Beykoz_Mecidiye_Pavilion.jpg",
+     "author": "Elelapis",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+     "image": "/images/places/gallery/beykoz-mecidiye-pavilion/02.webp",
+     "file": "File:Album Constantinople 14.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Album_Constantinople_14.jpg",
+     "author": "Sebah, Jean Pascal (1872-1947)",
+     "license": "Kamu malı (Public domain)",
+     "licenseUrl": ""
+    }
+   ],
+   "video": null
+  },
+  "is-bankasi-resim-heykel-muzesi": {
+   "wikidata": null,
+   "category": [
+    "Türkiye İş Bankası Painting and Sculpture Museum"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/is-bankasi-resim-heykel-muzesi/01.webp",
+     "file": "File:20240412 İş Bankası Resim Heyjel Müzesi.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:20240412_%C4%B0%C5%9F_Bankas%C4%B1_Resim_Heyjel_M%C3%BCzesi.jpg",
+     "author": "Basak",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/is-bankasi-resim-heykel-muzesi/02.webp",
+     "file": "File:Boudouy Apartmanı asansörü.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Boudouy_Apartman%C4%B1_asans%C3%B6r%C3%BC.jpg",
+     "author": "Basak",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/is-bankasi-resim-heykel-muzesi/03.webp",
+     "file": "File:RHM Reklam Taksim Metro.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:RHM_Reklam_Taksim_Metro.jpg",
+     "author": "Bjelica",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+     "geo": [
+      41.037003,
+      28.985886
+     ]
+    },
+    {
+     "image": "/images/places/gallery/is-bankasi-resim-heykel-muzesi/04.webp",
+     "file": "File:İş Bankası RHM.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C4%B0%C5%9F_Bankas%C4%B1_RHM.jpg",
+     "author": "Bjelica",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+     "geo": [
+      41.031667,
+      28.975892
+     ]
+    },
+    {
+     "image": "/images/places/gallery/is-bankasi-resim-heykel-muzesi/05.webp",
+     "file": "File:Iş banksı müzesi.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:I%C5%9F_banks%C4%B1_m%C3%BCzesi.jpg",
+     "author": "Menbes1",
+     "license": "CC0",
+     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    {
+     "image": "/images/places/gallery/is-bankasi-resim-heykel-muzesi/06.webp",
+     "file": "File:Istanbul İstiklal Avenue IMG 7942 1920.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Istanbul_%C4%B0stiklal_Avenue_IMG_7942_1920.jpg",
+     "author": "Alexxx1979",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.031483,
+      28.975978
+     ]
+    }
+   ],
+   "video": null
+  },
+  "g-fener-balat": {
+   "wikidata": null,
+   "category": [
+    "Balat (Istanbul)",
+    "Phanar"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-fener-balat/01.webp",
+     "file": "File:Aya Kapısı 2026-09-06 13.31.39 1790886893.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Aya_Kap%C4%B1s%C4%B1_2026-09-06_13.31.39_1790886893.JPG",
+     "author": "Karakalem",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.02784432,
+      28.95634664
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/02.webp",
+     "file": "File:Aya Kapısı 2026-09-06 13.35.32 1790886918.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Aya_Kap%C4%B1s%C4%B1_2026-09-06_13.35.32_1790886918.JPG",
+     "author": "Karakalem",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.02784432,
+      28.95634664
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/03.webp",
+     "file": "File:Istanbul Balat (54512631697).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Istanbul_Balat_(54512631697).jpg",
+     "author": "Jorge Franganillo",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+     "geo": [
+      41.029555,
+      28.947675
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/04.webp",
+     "file": "File:Fener street.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fener_street.jpg",
+     "author": "Sadrettin",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/05.webp",
+     "file": "File:Balat Street (1).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Balat_Street_(1).jpg",
+     "author": "Sadrettin",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/06.webp",
+     "file": "File:Mürselpaşa Caddesi Fenerli Oda 5 (b).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:M%C3%BCrselpa%C5%9Fa_Caddesi_Fenerli_Oda_5_(b).jpg",
+     "author": "Sadrettin",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/07.webp",
+     "file": "File:Istanbul - Balat (55106105820).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Istanbul_-_Balat_(55106105820).jpg",
+     "author": "Jorge Franganillo",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+     "geo": [
+      41.031496,
+      28.948609
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/08.webp",
+     "file": "File:Casa di legno.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Casa_di_legno.jpg",
+     "author": "Antonio cali 66",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/09.webp",
+     "file": "File:Tipica stradina.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Tipica_stradina.jpg",
+     "author": "Antonio cali 66",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/10.webp",
+     "file": "File:A wooden house in the Balat neighbourhood of Istanbul 1.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:A_wooden_house_in_the_Balat_neighbourhood_of_Istanbul_1.jpg",
+     "author": "Jwslubbock",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/11.webp",
+     "file": "File:A mosque and wooden house in the Balat neighbourhood of Istanbul.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:A_mosque_and_wooden_house_in_the_Balat_neighbourhood_of_Istanbul.jpg",
+     "author": "Jwslubbock",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.026794,
+      28.955971
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/12.webp",
+     "file": "File:A wooden house in the Balat neighbourhood of Istanbul 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:A_wooden_house_in_the_Balat_neighbourhood_of_Istanbul_2.jpg",
+     "author": "Jwslubbock",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/13.webp",
+     "file": "File:Musalla Taşı.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Musalla_Ta%C5%9F%C4%B1.jpg",
+     "author": "Nidayi",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-fener-balat/14.webp",
+     "file": "File:Villa Haritonides.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Villa_Haritonides.jpg",
+     "author": "Vano111ru",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.03007833,
+      28.94886333
+     ]
+    }
+   ],
+   "video": null
+  },
+  "g-validebag-korusu": {
+   "wikidata": null,
+   "category": [
+    "Adile Sultan Pavilion",
+    "Validebağ Water Balance Tower"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-validebag-korusu/01.webp",
+     "file": "File:Autumn in Adile Sultan Kiosk - panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Autumn_in_Adile_Sultan_Kiosk_-_panoramio.jpg",
+     "author": "Tevfik Teker",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+     "geo": [
+      41.016174,
+      29.038153
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-validebag-korusu/02.webp",
+     "file": "File:Validebağ Water Balance Tower, Üsküdar, İstanbul 2025.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Valideba%C4%9F_Water_Balance_Tower,_%C3%9Csk%C3%BCdar,_%C4%B0stanbul_2025.jpg",
+     "author": "vlyalcin",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-validebag-korusu/03.webp",
+     "file": "File:Hababam Sınıfı Müzesi, Adile Sultan Kasrı içinde, 20231020.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hababam_S%C4%B1n%C4%B1f%C4%B1_M%C3%BCzesi,_Adile_Sultan_Kasr%C4%B1_i%C3%A7inde,_20231020.jpg",
+     "author": "Tpinar",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-validebag-korusu/04.webp",
+     "file": "File:Hababam Sınıfı Müzesi, Adile Sultan Kasrı içinde, 20231020 2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hababam_S%C4%B1n%C4%B1f%C4%B1_M%C3%BCzesi,_Adile_Sultan_Kasr%C4%B1_i%C3%A7inde,_20231020_2.jpg",
+     "author": "Tpinar",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-validebag-korusu/05.webp",
+     "file": "File:Hababam Sınıfı Müzesi, Adile Sultan Kasrı içinde, 20231020 3.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hababam_S%C4%B1n%C4%B1f%C4%B1_M%C3%BCzesi,_Adile_Sultan_Kasr%C4%B1_i%C3%A7inde,_20231020_3.jpg",
+     "author": "Tpinar",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-validebag-korusu/06.webp",
+     "file": "File:ADİLE SULTAN KASRI(HABABAM SINIFI) - panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:AD%C4%B0LE_SULTAN_KASRI(HABABAM_SINIFI)_-_panoramio.jpg",
+     "author": "Hüseyin Öcal",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+     "geo": [
+      41.01377,
+      29.041591
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-validebag-korusu/07.webp",
+     "file": "File:Adile Sultan Kasr 2025-10-13 1760367647.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Adile_Sultan_Kasr_2025-10-13_1760367647.JPG",
+     "author": "Canercangul",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.01361111,
+      29.04166667
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-validebag-korusu/08.webp",
+     "file": "File:Validebağ Su Terazisi.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Valideba%C4%9F_Su_Terazisi.jpg",
+     "author": "Canercangul",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.017075,
+      29.043639
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-validebag-korusu/09.webp",
+     "file": "File:AdileSultanKasri merdiven.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:AdileSultanKasri_merdiven.jpg",
+     "author": "The original uploader was Zeoxy at Turkish Wikipedia.",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+    },
+    {
+     "image": "/images/places/gallery/g-validebag-korusu/10.webp",
+     "file": "File:AdileSultanKasri.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:AdileSultanKasri.jpg",
+     "author": "The original uploader was Zeoxy at Turkish Wikipedia.",
+     "license": "CC BY 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+    }
+   ],
+   "video": null
+  },
+  "g-kadikoy-carsisi": {
+   "wikidata": null,
+   "category": [
+    "Tarihi Kadıköy Çarşısı",
+    "Markets in Kadıköy"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/01.webp",
+     "file": "File:Istanbul - Deniz Balıkçılık (55104271093).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Istanbul_-_Deniz_Bal%C4%B1k%C3%A7%C4%B1l%C4%B1k_(55104271093).jpg",
+     "author": "Jorge Franganillo",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+     "geo": [
+      40.990515,
+      29.025213
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/02.webp",
+     "file": "File:Istanbul - Deniz Balıkçılık.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Istanbul_-_Deniz_Bal%C4%B1k%C3%A7%C4%B1l%C4%B1k.jpg",
+     "author": "Jorge Franganillo",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+     "geo": [
+      40.990515,
+      29.025213
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/03.webp",
+     "file": "File:Lahmacun in Kadikoy.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Lahmacun_in_Kadikoy.JPG",
+     "author": "Rachel Dalby photographer",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/04.webp",
+     "file": "File:Black Sea hamsi at Kadikoy.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Black_Sea_hamsi_at_Kadikoy.JPG",
+     "author": "Rachel Dalby photographer",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/05.webp",
+     "file": "File:Garlic and vegetables in Kadikoy.JPG",
+     "page": "https://commons.wikimedia.org/wiki/File:Garlic_and_vegetables_in_Kadikoy.JPG",
+     "author": "Rachel Dalby photographer",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/06.webp",
+     "file": "File:Kadıköy market stall, Istanbul.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Kad%C4%B1k%C3%B6y_market_stall,_Istanbul.jpg",
+     "author": "Jwslubbock",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/07.webp",
+     "file": "File:Zucchini Fritters - Lunch at Yanyali Fehmi Lokantasi (6421047753).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Zucchini_Fritters_-_Lunch_at_Yanyali_Fehmi_Lokantasi_(6421047753).jpg",
+     "author": "William Neuheisel from DC, US",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+     "geo": [
+      40.990896,
+      29.025353
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/08.webp",
+     "file": "File:Uzbek Pilav - Lunch at Yanyali Fehmi Lokantasi (6421048759).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Uzbek_Pilav_-_Lunch_at_Yanyali_Fehmi_Lokantasi_(6421048759).jpg",
+     "author": "William Neuheisel from DC, US",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+     "geo": [
+      40.990896,
+      29.025353
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/09.webp",
+     "file": "File:Kadıköy Fish Market (6418934547).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Kad%C4%B1k%C3%B6y_Fish_Market_(6418934547).jpg",
+     "author": "William Neuheisel from DC, US",
+     "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+     "geo": [
+      40.990123,
+      29.024741
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/10.webp",
+     "file": "File:Istanbul - Kadıköy (55107618018).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Istanbul_-_Kad%C4%B1k%C3%B6y_(55107618018).jpg",
+     "author": "Jorge Franganillo",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+     "geo": [
+      40.99024,
+      29.024977
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/11.webp",
+     "file": "File:20131207 Istanbul 008.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:20131207_Istanbul_008.jpg",
+     "author": "Mark Ahsmann",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/12.webp",
+     "file": "File:Sancte Euphemia Kadıköy.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Sancte_Euphemia_Kad%C4%B1k%C3%B6y.jpg",
+     "author": "QuartierLatin1968",
+     "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/13.webp",
+     "file": "File:Bakilci - panoramio.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Bakilci_-_panoramio.jpg",
+     "author": "aachim3",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+     "geo": [
+      40.990043,
+      29.02431
+     ]
+    },
+    {
+     "image": "/images/places/gallery/g-kadikoy-carsisi/14.webp",
+     "file": "File:Fish and seafood of Turkey.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Fish_and_seafood_of_Turkey.jpg",
+     "author": "E4024",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+   ],
+   "video": null
+  },
+  "w-surp-ohan-voskiperan-ermeni-katolik-kilisesi": {
+   "wikidata": null,
+   "category": [
+    "Hovhan Vosgeperan Armenian Catholic Church"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/w-surp-ohan-voskiperan-ermeni-katolik-kilisesi/01.webp",
+     "file": "File:Hovhan Vosgeperan Church in 2017 2642 panorama.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hovhan_Vosgeperan_Church_in_2017_2642_panorama.jpg",
+     "author": "Dosseman",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/w-surp-ohan-voskiperan-ermeni-katolik-kilisesi/02.webp",
+     "file": "File:Surp Hovhan Vosgeperan Kilisesi, 2025 1.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Surp_Hovhan_Vosgeperan_Kilisesi,_2025_1.jpg",
+     "author": "Beyoglou",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+     "image": "/images/places/gallery/w-surp-ohan-voskiperan-ermeni-katolik-kilisesi/03.webp",
+     "file": "File:Hovhan Vosgeperan Church in 2017 2642.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hovhan_Vosgeperan_Church_in_2017_2642.jpg",
+     "author": "Dosseman",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/w-surp-ohan-voskiperan-ermeni-katolik-kilisesi/04.webp",
+     "file": "File:Hovhan Vosgeperan Church in 2017 2643.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hovhan_Vosgeperan_Church_in_2017_2643.jpg",
+     "author": "Dosseman",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/w-surp-ohan-voskiperan-ermeni-katolik-kilisesi/05.webp",
+     "file": "File:Ermeni kilise2.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Ermeni_kilise2.jpg",
+     "author": "Donnyhoca",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    }
+   ],
+   "video": null
+  },
+  "w-yesilkoy-st-stefanos-katolik-kilisesi": {
+   "wikidata": null,
+   "category": [
+    "St. Stephen Roman Catholic Church, Istanbul"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/w-yesilkoy-st-stefanos-katolik-kilisesi/01.webp",
+     "file": "File:SantoStefanoRomanCatholicChurchInYesilkoy01.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:SantoStefanoRomanCatholicChurchInYesilkoy01.jpg",
+     "author": "Alessandro57",
+     "license": "CC BY 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+    }
+   ],
+   "video": null
+  },
+  "w-meryem-ana-suryani-kadim-kilisesi": {
+   "wikidata": null,
+   "category": [
+    "Virgin Mary Syriac Orthodox Church"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/w-meryem-ana-suryani-kadim-kilisesi/01.webp",
+     "file": "File:Hof Mutter-Maria-Kirche.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hof_Mutter-Maria-Kirche.jpg",
+     "author": "Nennglas",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/w-meryem-ana-suryani-kadim-kilisesi/02.webp",
+     "file": "File:Aramäische Mutter-Maria-Kirche.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Aram%C3%A4ische_Mutter-Maria-Kirche.jpg",
+     "author": "Nennglas",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/w-meryem-ana-suryani-kadim-kilisesi/03.webp",
+     "file": "File:Eingang Mutter-Maria-Kirche.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Eingang_Mutter-Maria-Kirche.jpg",
+     "author": "Nennglas",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+     "image": "/images/places/gallery/w-meryem-ana-suryani-kadim-kilisesi/04.webp",
+     "file": "File:Hof Mutter-Maria-Kirche-dewarp.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Hof_Mutter-Maria-Kirche-dewarp.jpg",
+     "author": "Original photograph: Nennglas; perspective correction and image reconstruction: ",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+   ],
+   "video": null
+  },
+  "w-kuzguncuk-camii": {
+   "wikidata": null,
+   "category": [
+    "Üryanizade Ahmet Esat Efendi Mosque"
+   ],
+   "photos": [
+    {
+     "image": "/images/places/gallery/w-kuzguncuk-camii/01.webp",
+     "file": "File:At Istanbul - Wikimedia hackathon boat tour 2025 678.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:At_Istanbul_-_Wikimedia_hackathon_boat_tour_2025_678.jpg",
+     "author": "Photograph by Mike Peel (www.mikepeel.net).",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.040955,
+      29.03364667
+     ]
+    },
+    {
+     "image": "/images/places/gallery/w-kuzguncuk-camii/02.webp",
+     "file": "File:Üryanizade Ahmet Esat Efendi Camii 2026-10-02 17.37.59 1791034146.jpeg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%9Cryanizade_Ahmet_Esat_Efendi_Camii_2026-10-02_17.37.59_1791034146.jpeg",
+     "author": "Emirhan Sağdır",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.03952859,
+      29.03443337
+     ]
+    },
+    {
+     "image": "/images/places/gallery/w-kuzguncuk-camii/03.webp",
+     "file": "File:Üryanizade Ahmet Esat Efendi Camii 2026-10-02 17.38.04 1791034156.jpeg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%9Cryanizade_Ahmet_Esat_Efendi_Camii_2026-10-02_17.38.04_1791034156.jpeg",
+     "author": "Emirhan Sağdır",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.03952859,
+      29.03443337
+     ]
+    },
+    {
+     "image": "/images/places/gallery/w-kuzguncuk-camii/04.webp",
+     "file": "File:Üryanizade Ahmet Esat Efendi Mosque (1).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%9Cryanizade_Ahmet_Esat_Efendi_Mosque_(1).jpg",
+     "author": "Kurmanbek",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.039539,
+      29.034339
+     ]
+    },
+    {
+     "image": "/images/places/gallery/w-kuzguncuk-camii/05.webp",
+     "file": "File:Üryanizade Ahmet Esat Efendi Mosque (2).jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%9Cryanizade_Ahmet_Esat_Efendi_Mosque_(2).jpg",
+     "author": "Kurmanbek",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.039375,
+      29.034289
+     ]
+    },
+    {
+     "image": "/images/places/gallery/w-kuzguncuk-camii/06.webp",
+     "file": "File:Üryanizade Mescidi.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%9Cryanizade_Mescidi.jpg",
+     "author": "Canercangul",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "geo": [
+      41.039545,
+      29.034431
+     ]
+    },
+    {
+     "image": "/images/places/gallery/w-kuzguncuk-camii/07.webp",
+     "file": "File:Uryanizade mosque kuzguncuk.jpg",
+     "page": "https://commons.wikimedia.org/wiki/File:Uryanizade_mosque_kuzguncuk.jpg",
+     "author": "Donnyhoca",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    }
+   ],
+   "video": null
   }
  }
 }
