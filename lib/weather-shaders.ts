@@ -19,42 +19,54 @@ void main(){vec3 p=vec3(v,uZ);
  o=vec4(clamp((f*.75+.5)*.55+a*.55,0.,1.),w4,w8*.6+w16*.4,w16*.5+w24*.5);
 }`;
 
-/** Clouds with real depth, lit by the sun. Drawn small and seldom: they are soft and slow. */
+/**
+ * Clouds with real depth, lit by the sun. Drawn small and seldom: they are soft and slow.
+ * The noise is a repeating cube, and nothing of that may show in the sky: it is read turned at odd
+ * angles and at two sizes that never line up, large gaps come from waves that do not repeat, distant
+ * clouds melt into an even layer, and every new picture is averaged with the ones before it.
+ */
 export const CLOUDS=`#version 300 es
 precision highp float;precision highp sampler3D;in vec2 v;out vec4 o;
-uniform sampler3D uNoise;uniform vec4 uView;uniform float uTime,uCover,uDark,uShift,uJitter;
+uniform sampler3D uNoise;uniform sampler2D uBefore;uniform vec4 uView;uniform float uTime,uCover,uDark,uShift,uJitter,uPad,uKeep,uMoved;
 uniform vec3 uLight,uSunDir,uSunCol,uAmbTop,uAmbLow;
-const float LOW=1.,TOP=2.05;const int STEPS=30;
+const float LOW=1.,TOP=2.05;const int STEPS=34;
+const mat3 R1=mat3(.36,.48,-.80,-.80,.60,0.,.48,.64,.60),R2=mat3(-.5706,.7988,.1899,-.6428,-.5842,.4956,.5068,.1607,.8470);
 float remap(float x,float a,float b){return clamp((x-a)/(b-a),0.,1.);}
-float thick(vec3 p,float lod,bool fine){
+/** Where the sky is full and where it opens up: 0..1, smooth and never repeating. */
+float field(vec2 p){
+ p+=vec2(sin(p.y*.53+1.3+uTime*.006),sin(p.x*.47+4.1-uTime*.005))*1.15;
+ float a=sin(dot(p,vec2(.83,.31))+uTime*.009)+sin(dot(p,vec2(-.42,.97))*1.31+2.1)+sin(dot(p,vec2(.61,-.79))*1.93+.7)*.8+sin(dot(p,vec2(.97,.24))*2.87+5.2)*.55;
+ return .5+a*.17;
+}
+float coverAt(vec3 p,float calm){return clamp(uCover*1.02+(field(p.xz+vec2(-uShift,uShift*.35))-.5)*1.05*(1.-uCover*.62)*(1.-calm),0.,1.);}
+float thick(vec3 p,float cover,float lod,float far,bool fine){
  float h=(p.y-LOW)/(TOP-LOW);if(h<=0.||h>=1.)return 0.;
- vec3 q=vec3(p.x-uShift,p.y,p.z+uShift*.35);
- float field=textureLod(uNoise,vec3(q.x*.061,.37+uTime*.0011,q.z*.061),0.).r;
- float cover=clamp(uCover*1.02+(field-.52)*1.5*(1.-uCover*.72),0.,1.);
- float shape=textureLod(uNoise,q*vec3(.235,.29,.235)+vec3(0.,uTime*.0022,0.),lod).r;
- float body=smoothstep(0.,.1,h)*smoothstep(1.,mix(.22,.75,cover),h);
- float d=remap(shape*mix(.72,1.,body)*body,1.-cover*.88,1.-cover*.88+.34);
- if(fine&&d>0.){
-  vec3 n=textureLod(uNoise,q*vec3(1.05,1.15,1.05)-vec3(0.,uTime*.009,0.),lod).gba;
-  float e=n.x*.42+n.y*.34+n.z*.24;
-  d=remap(d,mix(e,1.-e,clamp(h*4.,0.,1.))*mix(.88,.62,cover)*(1.-d*.45),1.);
+ vec3 q=vec3(p.x-uShift,p.y*1.18,p.z+uShift*.35);
+ float shape=textureLod(uNoise,R1*q*.231+vec3(0.,uTime*.0022,.13),lod).r*.60+textureLod(uNoise,R2*q*.377+vec3(.37,0.,uTime*.0031),lod).r*.40;
+ shape=.55+(shape-.55)*1.34;
+ float body=smoothstep(0.,.13,h)*smoothstep(1.,mix(.22,.75,cover),h);
+ float d=remap(shape*mix(.72,1.,body)*body,1.-cover*.88,1.-cover*.88+.36);
+ if(fine&&d>0.&&far<1.){
+  vec3 n=textureLod(uNoise,R2*q*.97-vec3(0.,uTime*.009,0.),lod).gba,m=textureLod(uNoise,R1*q*1.63+vec3(uTime*.007,.4,0.),lod).gba;
+  float e=n.x*.34+n.y*.24+m.x*.22+m.y*.12+n.z*.08;
+  d=remap(d,mix(e,1.-e,clamp(h*4.,0.,1.))*mix(.90,.62,cover)*(1.-d*.45)*(1.-far),1.);
  }
- return d;
+ return mix(d,smoothstep(.42,1.,cover)*.42*body,far);
 }
 float hg(float c,float g){float g2=g*g;return (1.-g2)/pow(1.+g2-2.*g*c,1.5)*.25;}
 void main(){
- vec2 uv=uView.xy+v*uView.zw;
+ vec2 at=vec2(v.x*(1.+uPad)-uPad,v.y),uv=uView.xy+at*uView.zw;
  vec3 dir=normalize(vec3((uv.x-.5)*1.72,max((.82-uv.y)*.72,.018)+.012,1.));
- float a=LOW/dir.y,b=min(TOP/dir.y,a+4.6);
+ float a=LOW/dir.y,b=min(TOP/dir.y,a+4.2);
  float dt=(b-a)/float(STEPS),jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+uJitter);
  float t=a+dt*jitter,clear=1.;vec3 light=vec3(0.);
  float cs=dot(dir,uSunDir),phase=.62+hg(cs,.72)*1.15+hg(cs,-.2)*.35;
- float lod=clamp(log2(a*.32),0.,2.);
- if(a<26.)for(int i=0;i<STEPS;i++){
-  vec3 p=dir*t;float d=thick(p,lod,true);
+ float lod=clamp(log2(a*.34),0.,2.),far=smoothstep(4.,11.,a),calm=smoothstep(5.,13.,a),fade=smoothstep(22.,7.,a);
+ if(fade>0.)for(int i=0;i<STEPS;i++){
+  vec3 p=dir*t;float cover=coverAt(p,calm),d=thick(p,cover,lod,far,true);
   if(d>.004){
    float h=(p.y-LOW)/(TOP-LOW),shade=0.,s=.075;
-   for(int j=0;j<4;j++){shade+=thick(p+uLight*s,lod+.5,j<1)*s;s*=1.9;}
+   for(int j=0;j<4;j++){shade+=thick(p+uLight*s,cover,lod+.5,far,j<1)*s;s*=1.9;}
    float beam=max(exp(-shade*8.5),exp(-shade*2.)*.26),powder=1.-exp(-d*7.)*.5;
    vec3 c=uSunCol*beam*powder*phase+mix(uAmbLow,uAmbTop,smoothstep(0.,.85,h))*(.62+.38*exp(-d*1.4));
    float stop=exp(-d*dt*13.);
@@ -63,25 +75,33 @@ void main(){
   }
   t+=dt;
  }
- float alpha=(1.-clear)*smoothstep(26.,9.,a);
- light*=smoothstep(26.,9.,a)*mix(1.,.34,uDark);
- light=light/(1.+light*.22);o=vec4(light*1.10,alpha);
+ light*=fade*mix(1.,.34,uDark);
+ light=light/(1.+light*.22);
+ vec4 now=vec4(light*1.10,(1.-clear)*fade);
+ // the picture before, moved along with the wind
+ vec2 back=vec2((at.x-uMoved+uPad)/(1.+uPad),1.-v.y);
+ float keep=uKeep*step(0.,back.x)*step(back.x,1.);
+ o=mix(now,texture(uBefore,back),keep);
 }`;
 
 export const SCENE=`#version 300 es
 precision highp float;precision highp sampler3D;in vec2 v;out vec4 o;
 uniform sampler2D uPhoto,uMask,uCloudA,uCloudB;uniform sampler3D uNoise;
-uniform vec4 uView;uniform vec2 uDrift,uSunPos;uniform float uTime,uBlend,uPx;
+uniform vec4 uView;uniform vec2 uDrift,uSunPos;uniform float uTime,uBlend,uPx,uPad;
 uniform float uCover,uDark,uGrey,uSun,uMoon,uStars,uRain,uFog,uWhite,uShade,uSat,uBright,uHaze,uGust,uNight,uMoonPhase,uFlash;
 uniform vec2 uFlashPos;uniform vec3 uGlow,uFogCol,uGreyTop,uGreyLow;
 const float ASPECT=2.3339;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
 float fbm(vec3 p){return texture(uNoise,p).r*.6+texture(uNoise,p*2.3+.31).r*.28+texture(uNoise,p*5.1+.67).r*.12;}
-vec4 sheet(sampler2D s,vec2 p){// a small blur hides the steps of the light rays
- vec2 e=.75/vec2(textureSize(s,0));
- return (texture(s,p+e*vec2(-1.,-.4))+texture(s,p+e*vec2(.4,-1.))+texture(s,p+e*vec2(1.,.4))+texture(s,p+e*vec2(-.4,1.)))*.25;}
-vec4 clouds(vec2 p){p.y=1.-p.y;return mix(sheet(uCloudA,p-vec2(uDrift.x,0.)),sheet(uCloudB,p-vec2(uDrift.y,0.)),uBlend);}
+/** Smooth (cubic) enlargement: plain enlargement would show the small picture's pixels as squares. */
+vec4 sheet(sampler2D s,vec2 p){
+ vec2 n=vec2(textureSize(s,0));p=p*n-.5;vec2 f=fract(p);p-=f;
+ vec2 a=1.-f,w0=a*a*a/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,w2=1.-w0-w1-w3;
+ vec2 g0=w0+w1,g1=w2+w3,h0=(p-.5+w1/g0)/n,h1=(p+1.5+w3/g1)/n;
+ return mix(mix(texture(s,h1),texture(s,vec2(h0.x,h1.y)),g0.x),mix(texture(s,vec2(h1.x,h0.y)),texture(s,h0),g0.x),g0.y);}
+vec2 onSheet(vec2 p,float moved){return vec2((p.x-moved+uPad)/(1.+uPad),1.-p.y);}
+vec4 clouds(vec2 p){return mix(sheet(uCloudA,onSheet(p,uDrift.x)),sheet(uCloudB,onSheet(p,uDrift.y)),uBlend);}
 
 vec3 stars(vec2 uv){
  vec3 sum=vec3(0.);
@@ -131,7 +151,7 @@ void main(){
  if(uSun>0.){
   // shafts of light between the clouds
   vec2 stepTo=(uSunPos-uv)/uView.zw*.105;float shaft=0.;vec2 p=v+stepTo*hash(gl_FragCoord.xy);
-  for(int i=0;i<8;i++){shaft+=1.-clouds(clamp(p,0.,1.)).a;p+=stepTo;}
+  for(int i=0;i<8;i++){shaft+=1.-texture(uCloudB,onSheet(clamp(p,0.,1.),uDrift.y)).a;p+=stepTo;}
   s+=uGlow*uSun*pow(shaft/8.,2.2)*exp(-far*2.4)*.20*smoothstep(0.,.25,uCover);
  }
 

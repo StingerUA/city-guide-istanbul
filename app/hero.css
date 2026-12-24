@@ -27,8 +27,9 @@
 .bridge-backdrop[data-phase=sunset]{--bridge-sky:#6f7ab3;--bridge-water:#34556c}
 .bridge-backdrop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% var(--bridge-y);opacity:0;transition:opacity .8s var(--ease-out,ease)}
 .bridge-backdrop img.ready{opacity:1}
-/* the moving water over the lower part of the photo (lib/water-gl.ts sets its top and height) */
-.bridge-backdrop canvas{position:absolute;left:0;width:100%;opacity:0;transition:opacity 1s var(--ease-out,ease)}
+/* the moving water over the lower part of the photo (components/bridge-backdrop.tsx sets its top and height);
+   the photos are added to the page after it, so it needs its own layer above them */
+.bridge-backdrop canvas{position:absolute;z-index:1;left:0;width:100%;opacity:0;transition:opacity 1s var(--ease-out,ease)}
 .bridge-backdrop canvas.ready{opacity:1}
 /* a light shade under the logo and buttons keeps them readable on the pale morning sky */
 .bridge-backdrop::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,32,.28),rgba(10,12,32,0) 40%)}

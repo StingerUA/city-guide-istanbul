@@ -17,8 +17,8 @@ export function lookOf(fx:WeatherEffect,phase:DayPhase):Look{
  const night=phase==='night',i=fx.intensity,l:Look={...CALM};
  const sky:Record<WeatherEffect['sky'],Partial<Look>>={
   clear:{},
-  fair:{cover:.30,shade:.10},
-  partly:{cover:.47,sun:.9,shade:.20,stars:.8,moon:.95,sat:.97},
+  fair:{cover:.33,shade:.10},
+  partly:{cover:.46,sun:.9,shade:.20,stars:.8,moon:.95,sat:.97},
   cloudy:{cover:.70,dark:.12,grey:.30,sun:.35,moon:.55,stars:.25,shade:.16,sat:.86,bright:.93,haze:.3},
   overcast:{cover:.96,dark:.40,grey:.80,sun:0,moon:0,stars:0,sat:.70,bright:.83,haze:.8,gust:.9},
   fog:{cover:0,grey:.78,sun:.22,moon:.35,stars:0,fog:1,sat:.62,bright:.96,gust:.25,wind:.02},
@@ -55,6 +55,8 @@ const unit=(v:Vec3):Vec3=>{const l=Math.hypot(...v);return[v[0]/l,v[1]/l,v[2]/l]
 export const moonPhase=(date:Date)=>{const d=(date.getTime()-Date.UTC(2000,0,6,18,14))/86400000/29.530588853;return d-Math.floor(d)};
 
 const CYCLE=.5,STRIPS=6;// a fresh cloud picture twice a second, drawn in six light portions
+const PAD=.05;// the cloud picture is a little wider on the side the wind comes from
+const WARM=6;// pictures averaged before the scene is shown
 const SEGMENTS=64;
 
 export type Weather=Scene&{set:(fx:WeatherEffect,instantly?:boolean)=>void};
@@ -67,13 +69,13 @@ export function createWeather(canvas:HTMLCanvasElement,{photo,mask,phase,date=ne
  const clouds=program(gl,FULLSCREEN,CLOUDS),scene=program(gl,FULLSCREEN,SCENE);
  const rain=program(gl,RAIN_VS,RAIN_FS),splash=program(gl,SPLASH_VS,SPLASH_FS),snow=program(gl,SNOW_VS,SNOW_FS),bolt=program(gl,BOLT_VS,BOLT_FS);
  const photoTex=imageTexture(gl,photo),maskTex=imageTexture(gl,mask),skyline=imageTexture(gl,skylineOf(mask));
- clouds.sampler('uNoise',0);
+ clouds.sampler('uNoise',0);clouds.sampler('uBefore',3);
  scene.sampler('uNoise',0);scene.sampler('uPhoto',1);scene.sampler('uMask',2);scene.sampler('uCloudA',3);scene.sampler('uCloudB',4);
  rain.sampler('uSkyline',5);splash.sampler('uSkyline',5);bolt.sampler('uMask',2);
  bind(gl,0,noise,gl.TEXTURE_3D);
 
  let w=1,h=1,view:[number,number,number,number]=[0,0,1,1],scale=1;
- let look:Look={...CALM,sun:0},from:Look=look,goal:Look=look,since=-1,ready=false;
+ let look:Look={...CALM,sun:0},from:Look=look,goal:Look=look,since=-1,warm=0;
  // three cloud pictures: two are shown (one fading into the other) while the third is drawn
  let sheets:Sheet[]=[],strip=STRIPS,cycleStart=0,turn=0;
  let shift=7,before=-1;// how far the wind has carried the clouds
@@ -82,16 +84,18 @@ export function createWeather(canvas:HTMLCanvasElement,{photo,mask,phase,date=ne
  const sun:Vec3=unit([(light.sunPos[0]-.5)*1.72,(.82-light.sunPos[1])*.72,1]);
  /** How far a cloud picture has to slide across the card to match the wind travel since it was drawn. */
  const slide=(s:Sheet)=>(shift-s.shift)/(1.95*1.72*view[2]);
- const cloudUniforms=(s:Sheet):Uniforms=>({uView:view,uTime:s.time+140,uShift:s.shift,uCover:look.cover,uDark:look.dark,uJitter:(turn*.618)%1,
+ const cloudUniforms=(s:Sheet,before:Sheet,keep:number):Uniforms=>({uPad:PAD,uKeep:keep,uMoved:(s.shift-before.shift)/(1.95*1.72*view[2]),uView:view,uTime:s.time+140,uShift:s.shift,uCover:look.cover,uDark:look.dark,uJitter:(turn*.618)%1,
   uLight:unit(light.light),uSunDir:sun,uSunCol:dim(light.sunCol,night?1-look.cover*.55:1),uAmbTop:light.ambTop,uAmbLow:light.ambLow});
- function paint(sheet:Sheet,part:number,parts:number){
+ /** Draws one horizontal strip of a cloud picture, averaged with the picture before it. */
+ function paint(sheet:Sheet,before:Sheet,keep:number,part:number,parts:number){
   gl.bindFramebuffer(gl.FRAMEBUFFER,sheet.t.fbo);gl.viewport(0,0,sheet.t.w,sheet.t.h);
   gl.enable(gl.SCISSOR_TEST);const y0=Math.floor(sheet.t.h*part/parts),y1=Math.floor(sheet.t.h*(part+1)/parts);gl.scissor(0,y0,sheet.t.w,y1-y0);
   if(look.cover<.02){gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
-  else{clouds.use(cloudUniforms(sheet));gl.drawArrays(gl.TRIANGLES,0,3)}
+  else{bind(gl,3,before.t.texture);clouds.use(cloudUniforms(sheet,before,keep));gl.drawArrays(gl.TRIANGLES,0,3)}
   gl.disable(gl.SCISSOR_TEST);
  }
- function paintAll(time:number){turn++;for(const s of sheets){s.time=time;s.shift=shift;paint(s,0,1)}cycleStart=time;strip=STRIPS}
+ /** The next cloud picture becomes the newest one. */
+ function advance(t:number){sheets=[sheets[1],sheets[2],sheets[0]];sheets[2].time=cycleStart=t;sheets[2].shift=shift;strip=0;turn++}
 
  function strike(time:number){
   const x=.24+Math.random()*.36,end=.60+Math.random()*.16,main=zigzag([x,.02],[x+(Math.random()-.5)*.14,end],5,.15);
@@ -115,10 +119,10 @@ export function createWeather(canvas:HTMLCanvasElement,{photo,mask,phase,date=ne
    if(cover)view=cover;
    w=cssW;h=cssH;if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
    sheets.forEach(s=>s.t.free());
-   const sw=scale<1?240:360,sh=Math.max(32,Math.round(sw*h/w));
-   sheets=[0,1,2].map(()=>({t:target(gl,sw,sh),time:0,shift}));ready=false;
+   const sw=scale<1?256:400,sh=Math.max(32,Math.round(sw*h/w/(1+PAD)));
+   sheets=[0,1,2].map(()=>({t:target(gl,sw,sh,{fine:true}),time:0,shift}));warm=0;
   },
-  set(fx,instantly=false){goal=lookOf(fx,phase);from=look;since=-1;if(instantly||!ready){look=from=goal;ready=false}},
+  set(fx,instantly=false){goal=lookOf(fx,phase);from=look;since=-1;if(instantly||warm<WARM){look=from=goal;warm=0}},
   draw(t){
    if(gl.isContextLost()||!sheets.length)return false;
    shift+=look.wind*Math.max(0,Math.min(.1,before<0?0:t-before));before=t;
@@ -127,19 +131,21 @@ export function createWeather(canvas:HTMLCanvasElement,{photo,mask,phase,date=ne
     const k=Math.min(1,(t-since)/1.6),e=k*k*(3-2*k);
     look=k>=1?goal:Object.fromEntries((Object.keys(goal) as (keyof Look)[]).map(key=>[key,from[key]+(goal[key]-from[key])*e])) as Look;
    }
-   if(!ready){paintAll(t);ready=true;nextStrike=t+1.2+Math.random()*1.5}
-   if(t-cycleStart>=CYCLE||t<cycleStart){
-    while(strip<STRIPS)paint(sheets[2],strip++,STRIPS);
-    sheets=[sheets[1],sheets[2],sheets[0]];sheets[2].time=cycleStart=t;sheets[2].shift=shift;strip=0;turn++;
+   if(warm<WARM){
+    // the first pictures are averaged one per frame; the photo is still showing meanwhile
+    advance(t);paint(sheets[2],sheets[1],warm?1-1/(warm+1):0,0,1);strip=STRIPS;
+    if(++warm<WARM)return false;
+    advance(t);paint(sheets[2],sheets[1],.7,0,1);strip=STRIPS;nextStrike=t+1.2+Math.random()*1.5;
    }
-   if(strip<STRIPS)paint(sheets[2],strip++,STRIPS);
+   if(t-cycleStart>=CYCLE||t<cycleStart){while(strip<STRIPS)paint(sheets[2],sheets[1],.55,strip++,STRIPS);advance(t)}
+   if(strip<STRIPS)paint(sheets[2],sheets[1],.55,strip++,STRIPS);
 
    if(look.thunder>.9&&t>=nextStrike){strike(t);nextStrike=t+5+Math.random()*6}
    const flash=look.thunder>.5?glow(t-strikeAt):0;
 
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
    bind(gl,1,photoTex);bind(gl,2,maskTex);bind(gl,3,sheets[0].t.texture);bind(gl,4,sheets[1].t.texture);bind(gl,5,skyline);
-   scene.use({uView:view,uTime:t+140,uBlend:Math.min(1,(t-cycleStart)/CYCLE),uDrift:[slide(sheets[0]),slide(sheets[1])],uSunPos:light.sunPos,uPx:view[3]/h,
+   scene.use({uView:view,uTime:t+140,uBlend:Math.min(1,(t-cycleStart)/CYCLE),uDrift:[slide(sheets[0]),slide(sheets[1])],uSunPos:light.sunPos,uPx:view[3]/h,uPad:PAD,
     uCover:look.cover,uDark:look.dark,uGrey:look.grey,uSun:night?0:look.sun,uMoon:night?look.moon:0,uStars:night?look.stars:0,uRain:look.rain,uFog:look.fog,uWhite:look.white,uShade:night?0:look.shade,
     uSat:look.sat,uBright:look.bright,uHaze:look.haze,uGust:look.gust,uNight:night,uMoonPhase:moonPhase(date),uFlash:flash,uFlashPos:flashPos,uGlow:light.glow,uFogCol:light.fog,
     uGreyTop:dim(light.greyTop,1-look.dark*.45),uGreyLow:dim(light.greyLow,1-look.dark*.35)});

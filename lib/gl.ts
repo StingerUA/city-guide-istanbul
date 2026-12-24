@@ -58,10 +58,10 @@ export function imageTexture(gl:GL,source:TexImageSource,{mipmaps=false}={}):Web
  return t;
 }
 
-/** An empty texture to draw into. */
-export function target(gl:GL,w:number,h:number,{repeat=false,mipmaps=false}={}){
+/** An empty texture to draw into; `fine` asks for 16 bits per colour, so soft gradients have no steps. */
+export function target(gl:GL,w:number,h:number,{repeat=false,mipmaps=false,fine=false}={}){
  const texture=gl.createTexture()!,fbo=gl.createFramebuffer()!;bind(gl,0,texture);
- gl.texStorage2D(gl.TEXTURE_2D,mipmaps?Math.floor(Math.log2(Math.max(w,h)))+1:1,gl.RGBA8,w,h);
+ gl.texStorage2D(gl.TEXTURE_2D,mipmaps?Math.floor(Math.log2(Math.max(w,h)))+1:1,fine&&(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))?gl.RGBA16F:gl.RGBA8,w,h);
  const wrap=repeat?gl.REPEAT:gl.CLAMP_TO_EDGE;
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
@@ -127,7 +127,7 @@ export function mountScene<S extends Scene>(host:HTMLElement,{create,layout,stil
   if(!scene)return;
   const s=scene;host.appendChild(canvas);layout(s,canvas);
   const draw=(t:number)=>{if(s.draw(t))canvas.classList.add('ready')};
-  redraw=()=>draw(8);
+  redraw=()=>{for(let i=0;i<12&&!s.draw(8);i++);canvas.classList.add('ready')};
   const ro=new ResizeObserver(()=>{layout(s,canvas);if(still)redraw()});ro.observe(host);
   const pause=still?()=>{}:playWhileVisible(host,draw,()=>s.lighter());
   const lost=(e:Event)=>{e.preventDefault();stop();if(!ended&&retries++<4)timer=window.setTimeout(start,600)};
