@@ -39,11 +39,18 @@ const entries:Partial<Record<Category,Entry[]>> = {
 };
 /** Kept in the data (places and admin can still use them) but not offered to travellers for now. */
 export const hiddenSubcategories=new Set<string>(['arabic-dance','striptease','info']);
-/** Icons that are not drawn yet use a similar one until public/category-icons/<set>-<id>.webp exists. */
-export const subcategoryIconFallback:Record<string,string>={'national-palaces':'museum','historical-areas':'historic','monuments-fortresses':'historic','palaces-pavilions':'museum','history-archaeology':'museum','art-modern':'museum','science-themed':'museum'};
+/** Ids that share another subcategory's icon (or have none drawn yet). */
+export const subcategoryIconFallback:Record<string,string>={'national-palaces':'palaces-pavilions'};
 /** Which icon style the sites show: p = premium 3D, c = 1980s comic, m = mix of the two. Files: public/category-icons/<set>-<id>.webp (192 px, transparent). */
 export const iconSet:'p'|'c'|'m'='p';
-export function subcategoryIconPath(id:string,custom=''){return custom||`/category-icons/${iconSet}-${subcategoryIconFallback[id]||id}.webp`;}
+/** ?icons=p|c|m in the address shows another set until the page is reloaded without it, so the owners can compare them on the live site. */
+function shownIconSet(){
+ const asked=typeof window==='undefined'?'':window.location.search.match(/[?&]icons=([pcm])(?:&|$)/)?.[1];
+ if(asked)previewIconSet=asked;
+ return previewIconSet||iconSet;
+}
+let previewIconSet='';
+export function subcategoryIconPath(id:string,custom=''){return custom||`/category-icons/${shownIconSet()}-${subcategoryIconFallback[id]||id}.webp`;}
 export const subcategories = Object.fromEntries(Object.entries(entries).map(([key,rows])=>[key,rows.map(([id,en,tr,ru,aliases=[]])=>({id,en,tr,ru,aliases}))])) as Record<string,Subcategory[]>;
 export function matchesSubcategory(value:string,subcategory:Subcategory,labels?:Partial<Record<Lang,string>>){
  const normalize=(s:string)=>searchText(s).replace(/[^a-zа-я0-9]/g,'');
