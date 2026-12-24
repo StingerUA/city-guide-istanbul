@@ -31,7 +31,7 @@ VIDEO_DIR = os.path.join(ROOT, 'media-out', 'videos')
 UA = 'CityGuideIstanbul/1.0 (https://cityguidetr.com; https://github.com/StingerUA/city-guide-istanbul) python-urllib'
 FREE = re.compile(r'^(cc0|cc-by(-sa)?-[\d.]+(-\w+)?|pd.*|public domain)$', re.I)
 CANDIDATES = 14          # photo candidates fetched per place (some are rejected by eye later)
-MAX_KEEP = 12            # photos kept per place, main photo included
+MAX_KEEP = 15            # photos kept per place, main photo included
 MAX_PER_AUTHOR = 3       # keeps one photographer's near-identical series from filling a gallery
 SKIP_NAME = re.compile(
     r'portrait|selfie|wedding|bride|groom|couple|family|people|person|crowd|tourist|man |woman|girl|boy|child|kid|'
@@ -331,7 +331,7 @@ def finalize() -> None:
                 continue
             if os.path.exists(path):
                 kept.append(ph)
-                images[ph['image']] = {k: ph[k] for k in ('author', 'license', 'licenseUrl', 'page', 'edited') if k in ph}
+                images[ph['image']] = {k: ph[k] for k in ('author', 'license', 'licenseUrl', 'page', 'edited', 'ai') if k in ph}
         entry['photos'] = kept
         v = entry.get('video')
         if v and v['src'] not in rejects:
