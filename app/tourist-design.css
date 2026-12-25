@@ -75,13 +75,13 @@ html[data-mode=dark] .reference-guide .category-photo-grid>button>svg,html[data-
 .reference-guide .reference-map-button[aria-pressed=true]{background:var(--cg-deep);color:#fff}
 .reference-guide .reference-subcategories{display:flex;gap:8px;margin:0 -20px;padding:2px 20px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
 .reference-guide .reference-subcategories::-webkit-scrollbar{display:none}
-.reference-guide .reference-subcategories>button{flex:0 0 auto;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 6px;border:1px solid var(--ui-line);border-radius:22px;background:transparent;color:var(--ui-ink);font-size:14px;font-weight:600;cursor:pointer;scroll-snap-align:start;min-width:0;flex-direction:row;width:auto}
+.reference-guide .reference-subcategories>button{flex:0 0 auto;display:flex;align-items:center;gap:9px;height:54px;padding:0 18px 0 8px;border:1px solid var(--ui-line);border-radius:27px;background:transparent;color:var(--ui-ink);font-size:14px;font-weight:600;cursor:pointer;scroll-snap-align:start;min-width:0;flex-direction:row;width:auto}
 .reference-guide .reference-subcategories>button.active{background:var(--ui-ink);border-color:var(--ui-ink);color:var(--ui-bg);font-weight:700}
 .reference-guide .reference-subcategories>button.active:after{content:none}
-.reference-guide .reference-icon-frame{width:32px;height:32px;flex:0 0 32px;border-radius:0;background:transparent;display:grid;place-items:center;border:0;box-shadow:none;margin:0;overflow:visible}
-.reference-guide .reference-icon-frame img{width:34px;height:34px;max-width:none;margin:-1px;object-fit:contain;border-radius:0;background:transparent}
+.reference-guide .reference-icon-frame{width:44px;height:44px;flex:0 0 44px;border-radius:0;background:transparent;display:grid;place-items:center;border:0;box-shadow:none;margin:0;overflow:visible}
+.reference-guide .reference-icon-frame img{width:44px;height:44px;max-width:none;margin:0;object-fit:contain;border-radius:0;background:transparent}
 html[data-mode=dark] .reference-guide .reference-icon-frame img{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--cg-text) 55%,transparent))}
-@media (prefers-reduced-motion:no-preference){.reference-guide .reference-icon-frame img{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.reference-guide .reference-subcategories>button.active .reference-icon-frame img{transform:scale(1.12)}}
+@media (prefers-reduced-motion:no-preference){.reference-guide .reference-icon-frame img{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.reference-guide .reference-subcategories>button.active .reference-icon-frame img{transform:scale(1.04)}}
 .reference-guide .reference-subcategories>button.active .reference-icon-frame{background:transparent}
 .reference-guide .reference-category-picker{display:flex;flex-wrap:wrap;gap:8px}
 .reference-guide .reference-category-picker button{height:40px;padding:0 14px;border:1px solid var(--ui-line);border-radius:20px;background:var(--ui-card);color:var(--ui-ink);font-size:14px;font-weight:600;cursor:pointer}

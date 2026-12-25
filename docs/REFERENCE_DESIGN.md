@@ -5,7 +5,7 @@ The traveler interface follows the HOME PAGE overview supplied on 22 October 202
 ## Assets
 
 - `public/images/city-guide-reference.jpg` is the unmodified overview supplied by the project owner. `components/reference-art.tsx` displays its individual category photographs and cloud background through SVG viewports.
-- `public/category-icons/` holds one icon per subcategory and style: `{set}-{id}.webp`, 192 px, transparent. Sets: `p` premium 3D (in use), `c` 1980s comic, `m` mix of the two. `iconSet` in `lib/catalog-design.ts` picks the set. `?icons=p`, `?icons=m` or `?icons=c` in the address previews a set on the live site. Files without a prefix are the earlier toy-style set and are not shown. Chips show icons at 34 px; in dark mode they get a glow in the theme colour. Large PNG originals do not belong in this folder: it is served to visitors.
+- `public/category-icons/` holds one icon per subcategory and style: `{set}-{id}.webp`, 192 px, transparent. Sets: `p` premium 3D (in use), `c` 1980s comic, `m` mix of the two. `iconSet` in `lib/catalog-design.ts` picks the set. `?icons=p`, `?icons=m` or `?icons=c` in the address previews a set on the live site. Files without a prefix are the earlier toy-style set and are not shown. Chips show icons at 44 px; in dark mode they get a glow in the theme colour. Large PNG originals do not belong in this folder: it is served to visitors.
 - Navigation and weather illustrations are SVG components. Each instance uses its own gradient identifiers.
 - `public/fonts/Italianno-Regular.ttf` is the Italianno typeface from the Google Fonts repository. Its SIL Open Font License is included alongside the font.
 
