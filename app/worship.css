@@ -96,7 +96,6 @@ button.worship-stop-name:hover b{text-decoration:underline}
 .worship-stop-name small{font-size:12px;color:var(--ui-muted)}
 .worship-route-stops li.current .worship-stop-name b{color:var(--cg-deep)}
 .worship-route-stops li.current .worship-stop-dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--w) 25%,transparent)}
-.worship-route-dialog{width:min(480px,calc(100vw - 32px))!important}
 
 /* Routes strip above the list */
 .reference-guide .worship-routes{display:flex;flex-direction:column;gap:12px}
@@ -120,8 +119,6 @@ button.worship-stop-name:hover b{text-decoration:underline}
 [dir=rtl] button.worship-stop-name{padding-right:0;padding-left:24px}
 [dir=rtl] button.worship-stop-name svg{right:auto;left:0;transform:translateY(-50%) scaleX(-1)}
 [dir=rtl] .worship-fact-row b{text-align:left}
-.worship-route-dialog [data-slot=dialog-header]{text-align:left;padding-right:44px}
-[dir=rtl] .worship-route-dialog [data-slot=dialog-header]{text-align:right;padding-right:0;padding-left:44px}
 
 /* Curated guide places (history, museums, nature, shopping, nearby help) share the worship row layout */
 :root{--g-history:#9A5B2E;--g-museum:#6B4FA0;--g-nature:#2F7D4F;--g-shopping:#C2417A;--g-emergency:#C0392B}

@@ -2,6 +2,7 @@ import type {WorshipInfo} from './worship';
 import type {GuideInfo} from './guide';
 import type {CityConfig,CategoryConfig,SubcategoryConfig} from './content-config';
 import type {DataSource} from './data-quality';
+import type {Hotel} from './hotels';
 export type Lang='ru'|'tr'|'en'|'de'|'fr'|'es'|'it'|'pt'|'ar'|'zh'|'ja'|'ko';
 export type Localized=Partial<Record<Lang,string>> & {ru:string;tr:string;en:string};
 export const locale:Record<Lang,string>={
@@ -29,10 +30,17 @@ export type VenueLocation={id:string;label:string;address:string;lat:number;lng:
 export function venueLocations(v:Pick<Venue,'locations'|'address'|'lat'|'lng'|'name'>):VenueLocation[]{
  return v.locations?.length?v.locations:[{id:'main',label:v.name,address:v.address,lat:v.lat,lng:v.lng}];
 }
-export type Service={id:string;name:Localized;price:number;duration:number;image:string};
+/** `section` is the menu heading the item stands under ("Soups"), in the same languages as the name. */
+export type Service={id:string;name:Localized;section?:Localized;price:number;duration:number;image:string};
+/** The longest menu one card can hold. */
+export const MENU_MAX=150;
 export type Venue={id:string;name:string;category:Category;subcategory:string;city:string;district:string;address:string;lat:number;lng:number;description:Localized;image:string;gallery:string[];locations?:VenueLocation[];phone:string;website:string;open:string;close:string;price:number;currency:'TRY'|'USD'|'EUR';bookingType:'table'|'rental'|'appointment'|'ticket'|'stay'|'none';capacity:number;alcohol:boolean;barberAudience?:'men'|'both'|'women';status:'draft'|'pending'|'published'|'archived';isDemo:boolean;ownerId:string;updatedAt:string;version:number;discount:number;services:Service[];worship?:WorshipInfo;place?:GuideInfo;guide?:'worship'|'place';
  /** Where the information comes from, when it was last confirmed (YYYY-MM-DD) and who saved it last. */
- source?:DataSource;checkedAt?:string;updatedBy?:string};
+ source?:DataSource;checkedAt?:string;updatedBy?:string;
+ /** When an admin last approved the card; set by the server only. The table menu needs it (lib/hotels-server.ts). */
+ approvedAt?:string;
+ /** Travellers get cards without the menu itself, only its length; the menu loads when it is opened. */
+ menuSize?:number};
 export type Surface='admin'|'partner'|'tourist';
 export type Profile={id:string;name:string;email:string;phone:string;language:Lang;homeAddress:string;role:'admin'|'partner'|'tourist';
  /** Everything newer than this is unread. */ notificationsSeenAt?:string;notifyPrefs?:Partial<NotifyPrefs>};
@@ -47,7 +55,7 @@ export type Review={id:string;venueId:string;bookingId:string;userId:string;auth
 export type Feedback={id:string;userId:string;author:string;kind:'app'|'help';rating:number;text:string;createdAt:string;updatedAt:string;status:'open'|'in_progress'|'resolved';reply:string;version:number};
 /** A business owner's request to become a partner (reviewed by an admin). */
 export type PartnerRequest={userId:string;status:'pending'|'approved'|'rejected';version:number;businessName:string;category:string;district:string;phone:string;website:string;note:string;decisionNote?:string;email?:string;name?:string;createdAt:string;updatedAt:string};
-export type AppState={notifications?:AppNotification[];announcements?:AppNotification[];cities?:CityConfig[];categoryConfig?:CategoryConfig[];subcategoryConfig?:SubcategoryConfig[];hiddenGuide?:string[];partnerRequest?:PartnerRequest|null;partnerRequests?:PartnerRequest[];user:Profile|null;venues:Venue[];bookings:Booking[];favorites:string[];reviews:Review[];mode:'live'|'preview';revision?:string;users?:Profile[];feedback?:Feedback[]};
+export type AppState={/** Admin: hotels with a QR link. */hotels?:Hotel[];/** Staff: does the table menu open without an account? */menuPublic?:boolean;notifications?:AppNotification[];announcements?:AppNotification[];cities?:CityConfig[];categoryConfig?:CategoryConfig[];subcategoryConfig?:SubcategoryConfig[];hiddenGuide?:string[];partnerRequest?:PartnerRequest|null;partnerRequests?:PartnerRequest[];user:Profile|null;venues:Venue[];bookings:Booking[];favorites:string[];reviews:Review[];mode:'live'|'preview';revision?:string;users?:Profile[];feedback?:Feedback[]};
 export const demoDescription:Localized={
  ru:'Демонстрационная карточка City Guide. Фото из предоставленных макетов. Цены, расписание и условия приведены только для показа.',
  tr:'City Guide örnek kaydı. Görseller sağlanan tasarımlardan alınmıştır. Fiyatlar, saatler ve koşullar yalnızca gösterim amaçlıdır.',

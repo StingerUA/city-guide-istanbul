@@ -6,7 +6,13 @@ import type {Map as MapLibreMap,Marker} from 'maplibre-gl';
 import type {VenueLocation,Lang} from '@/lib/model';
 import {ISTANBUL_CENTER,MAP_LAND,MAP_MAX_BOUNDS,parseManifest,type MapManifest,type MapMode} from '@/lib/map-config';
 
+/** A point that is not a catalogue place: the guest's hotel or the guest. */
+export type MapMark={id:string;kind:'home'|'me';label:string;lat:number;lng:number};
+
 type GeoMapProps={
+ marks?:MapMark[];
+ /** Numbers on the pins when they differ from the order of `points`. */
+ badges?:Record<string,string>;
  points:VenueLocation[];
  activeId?:string;
  onPick?:(coordinates:{lat:number;lng:number})=>void;
@@ -79,7 +85,7 @@ function words(lang:Lang){
  return {pick:'Select a location on the map',view:'Venue locations',help:'Click the map to select a point. Drag or use + / − to zoom.',failed:'The map could not be opened on this device.',unavailable:'The map is unavailable right now.',credit:'Map data',loading:'Loading map…'};
 }
 
-export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,lang='tr',center,wheelZoom=false}:GeoMapProps){
+export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,lang='tr',center,wheelZoom=false,marks,badges}:GeoMapProps){
  const ref=useRef<HTMLDivElement>(null);
  const map=useRef<MapLibreMap|null>(null);
  const rt=useRef<Runtime|null>(null);
@@ -206,7 +212,7 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
        markers.current.set(point.id,pin);
      }else pin.setLngLat([point.lng,point.lat]);
      const element=pin.getElement();
-     element.textContent=String(i+1);
+     element.textContent=badges?.[point.id]||String(i+1);
      element.title=point.label;
      element.setAttribute('aria-label',point.label);
      element.classList.toggle('active',point.id===activeId);
@@ -215,6 +221,24 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
  // geo and labels capture the point values even if the array identity changes every render.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[created,geo,labels,activeId]);
+
+ // Hotel and visitor marks: drawn next to the numbered pins and left out of the automatic zoom.
+ const markKey=(marks||[]).map(m=>[m.id,m.kind,m.label,m.lat.toFixed(5),m.lng.toFixed(5)].join(':')).join('|');
+ useEffect(()=>{
+   const instance=map.current,runtimeValue=rt.current;
+   if(!created||!instance||!runtimeValue||!marks?.length)return;
+   const drawn=marks.map(mark=>{
+     const element=document.createElement('span');
+     element.className='venue-map-mark '+mark.kind;
+     element.title=mark.label;
+     element.setAttribute('role','img');
+     element.setAttribute('aria-label',mark.label);
+     return new runtimeValue.ml.Marker({element,anchor:mark.kind==='home'?'bottom':'center'}).setLngLat([mark.lng,mark.lat]).addTo(instance);
+   });
+   return ()=>drawn.forEach(marker=>marker.remove());
+ // markKey stands for the values inside marks.
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[created,markKey]);
 
  // Show every point when viewing several of them.
  useEffect(()=>{

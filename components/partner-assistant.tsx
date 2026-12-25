@@ -2,6 +2,8 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Check,Crosshair,ImagePlus,Loader2,RotateCcw,Send,Trash2,X} from 'lucide-react';
 import {LaleAvatar} from '@/components/lale-avatar';
+import {MenuReview,type MenuCardState} from '@/components/menu-review';
+import {MENU_PHOTOS,inPrintedOrder,joinItems,menuOps,rowsFrom,translationBatches,withTranslation,type MenuRow,type ReadItem,type ReadMenu} from '@/lib/menu-draft';
 import VenueGeoMap from '@/components/venue-geo-map';
 import {currency,translated,venueLocations,type Lang,type Profile,type Venue} from '@/lib/model';
 import {provinceOf} from '@/lib/content-config';
@@ -15,13 +17,13 @@ type Line={title:string;before?:string;after:string;images?:string[]};
 type CardStatus='open'|'saving'|'applied'|'discarded'|'replaced'|'undone';
 type Card={proposal:Proposal;lines:Line[];pins:Record<number,Point>;status:CardStatus;live:boolean;before:Venue|null;savedId?:string};
 type Chip={label:string;run:()=>void;strong?:boolean};
-type Message={id:string;from:'me'|'lale';text:string;photos?:string[];card?:Card;chips?:Chip[]};
+type Message={id:string;from:'me'|'lale';text:string;photos?:string[];card?:Card;menu?:MenuCardState;chips?:Chip[]};
 /** A script step waiting for a typed answer. */
 type Step={name:'menu'|'hours'|'phone'|'discount'|'website'|'branch'|'branchAddress'|'newName'|'newDistrict'|'newAddress'|'newHours'|'newPhone';data:Record<string,string>};
 export type LaleRequest={start?:AgentButton;n:number};
 
 type Props={lang:Lang;t:(key:string)=>string;user:Profile|null;guest:boolean;ready:boolean;busy:boolean;venues:Venue[];categories:readonly string[];city:string;
- open:boolean;setOpen:(open:boolean)=>void;request:LaleRequest;promptAuth:()=>void;navigate:(view:string)=>void;edit:(v?:Venue)=>void;
+ open:boolean;setOpen:(open:boolean)=>void;request:LaleRequest;promptAuth:()=>void;navigate:(view:string)=>void;edit:(v?:Venue)=>void;showQr:(v:Venue)=>void;
  mutate:(action:string,data:unknown,quiet?:boolean)=>Promise<Record<string,any>|undefined>};
 
 const fieldLabels:Record<AgentField,string>={name:'name',phone:'phone',website:'website',district:'district',city:'city',subcategory:'subcategory',open:'opens',close:'closes',price:'price',currency:'currency',discount:'discount',capacity:'capacity',bookingType:'bookingType',alcohol:'alcohol'};
@@ -53,16 +55,18 @@ async function uploadPhoto(file:File):Promise<string>{
 }
 
 /** Lale: chat of the partner panel. Button scripts and the AI both end in the same confirmation card. */
-export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories,city,open,setOpen,request,promptAuth,navigate,edit,mutate}:Props){
+export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories,city,open,setOpen,request,promptAuth,navigate,edit,showQr,mutate}:Props){
  const [messages,setMessages]=useState<Message[]>([]);
  const [text,setText]=useState('');
  const [thinking,setThinking]=useState(false);
  const [step,setStep]=useState<Step|null>(null);
  const [photos,setPhotos]=useState<string[]>([]);
  const [progress,setProgress]=useState<{n:number;total:number}|null>(null);
+ // What Lale is doing with a menu photo right now; the answer can take half a minute.
+ const [work,setWork]=useState('');
  const [activeId,setActiveId]=useState('');
  const [happy,setHappy]=useState(false);
- const scroller=useRef<HTMLDivElement>(null),field=useRef<HTMLTextAreaElement>(null),picker=useRef<HTMLInputElement>(null);
+ const scroller=useRef<HTMLDivElement>(null),field=useRef<HTMLTextAreaElement>(null),picker=useRef<HTMLInputElement>(null),menuPicker=useRef<HTMLInputElement>(null);
  const venue=useMemo(()=>venues.find(v=>v.id===activeId)||venues[0]||null,[venues,activeId]);
  // Buttons keep working after the page state has moved on: they always read the newest values.
  const now=useRef({venues,venue,messages,photos,step});
@@ -83,6 +87,7 @@ export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories
   try{sessionStorage.setItem(storeKey,JSON.stringify(messages.slice(-30).map(m=>({from:m.from,text:plain(m)}))))}catch{}
  },[messages,storeKey]);
  function plain(m:Message){
+  if(m.menu)return m.text+'\n• '+w('menu_count',{n:m.menu.rows.filter(r=>r.keep).length})+(['applied','discarded','undone'].includes(m.menu.status)?' ('+w('st_'+m.menu.status)+')':'');
   if(!m.card)return m.text;
   const state=m.card.status==='open'||m.card.status==='saving'?'':' ('+w('st_'+m.card.status)+')';
   return [m.text,...m.card.lines.map(l=>'• '+l.title+': '+l.after)].filter(Boolean).join('\n')+state;
@@ -90,7 +95,11 @@ export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories
 
  const say=useCallback((message:Omit<Message,'id'|'from'>)=>setMessages(m=>[...m,{id:crypto.randomUUID(),from:'lale',...message}]),[]);
  const cheer=()=>{setHappy(true);window.setTimeout(()=>setHappy(false),2600)};
- useEffect(()=>{const el=scroller.current;if(el&&open)el.scrollTo({top:el.scrollHeight,behavior:messages.length>1?'smooth':'auto'})},[messages.length,thinking,open,progress]);
+ useEffect(()=>{const el=scroller.current;if(!el||!open)return;
+  // A menu to check is taller than the screen: start at its languages and first dishes, not at the buttons below.
+  const menu=el.querySelector<HTMLElement>('.lale-row:last-of-type .menu-review');
+  if(menu&&now.current.messages.at(-1)?.menu?.status==='open'){el.scrollTo({top:menu.offsetTop-el.offsetTop-12,behavior:'smooth'});return}
+  el.scrollTo({top:el.scrollHeight,behavior:messages.length>1?'smooth':'auto'})},[messages.length,thinking,open,progress,work]);
  useEffect(()=>{const el=field.current;if(!el)return;el.style.height='auto';el.style.height=text?Math.min(el.scrollHeight,132)+'px':''},[text]);
 
  /* ---------- Opening and closing (the phone's back button closes the chat) ---------- */
@@ -155,6 +164,8 @@ export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories
  }
  const patchCard=(id:string,change:Partial<Card>)=>setMessages(m=>m.map(x=>x.id===id&&x.card?{...x,card:{...x.card,...change}}:x));
 
+ const patchMenu=(id:string,change:Partial<MenuCardState>)=>setMessages(m=>m.map(x=>x.id===id&&x.menu?{...x,menu:{...x.menu,...change}}:x));
+
  /* ---------- Saving, undo ---------- */
  function failed(error:unknown,id:string){
   patchCard(id,{status:'open'});
@@ -172,22 +183,26 @@ export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories
    if(!saved)throw new Error('failed');
    const id=String(saved.id||next.id);
    patchCard(message.id,{status:'applied',before:base,savedId:id});
-   setActiveId(id);cheer();
-   const result:Venue={...next,id,status:next.status==='published'&&user?.role!=='admin'?'pending':next.status};
-   const tip=venueTips(result).find(x=>!x.done);
-   say({text:w(result.status==='draft'?'saved_draft':result.status==='pending'?'saved_pending':'saved')+(tip?'\n'+w('next',{tip:w('tip_'+tip.key)}):''),
-    chips:[...(tip?[tipChip(tip.key,true)]:[]),{label:w('go_menu'),run:()=>start('menu')},{label:w('go_tips'),run:()=>start('tips')}].filter((c,i,all)=>all.findIndex(x=>x.label===c.label)===i)});
+   setActiveId(id);savedNote({...next,id});
   }catch(error){failed(error,message.id)}
  }
+ function savedNote(next:Venue,first:Chip[]=[]){
+   cheer();
+   const result:Venue={...next,status:next.status==='published'&&user?.role!=='admin'?'pending':next.status};
+   const tip=venueTips(result).find(x=>!x.done);
+   say({text:w(result.status==='draft'?'saved_draft':result.status==='pending'?'saved_pending':'saved')+(tip?'\n'+w('next',{tip:w('tip_'+tip.key)}):''),
+    chips:[...first,...(tip?[tipChip(tip.key,!first.length)]:[]),...(first.length?[]:[{label:w('go_menu'),run:()=>start('menu')}]),{label:w('go_tips'),run:()=>start('tips')}].filter((c,i,all)=>all.findIndex(x=>x.label===c.label)===i)});
+ }
  async function undo(message:Message){
-  const card=message.card,current=now.current.venues.find(v=>v.id===card?.savedId);
+  const card=message.card||message.menu,current=now.current.venues.find(v=>v.id===card?.savedId);
   if(!card?.before||!current)return;
-  patchCard(message.id,{status:'saving'});
+  const patch=(status:'saving'|'undone'|'applied')=>message.menu?patchMenu(message.id,{status}):patchCard(message.id,{status});
+  patch('saving');
   const before=card.before,point=venueLocations(before)[0];
   // Old records without branches keep their single point; saving needs a proper id for it.
   const locations=before.locations?.length?before.locations:[{...point,id:crypto.randomUUID()}];
   const saved=await mutate('saveVenue',{...before,locations,version:current.version},true);
-  patchCard(message.id,{status:saved?'undone':'applied'});
+  patch(saved?'undone':'applied');
   if(!saved)say({text:w('save_failed')});
  }
 
@@ -197,12 +212,12 @@ export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories
  function starters():Chip[]{
   const v=now.current.venue;
   if(!v)return [{label:w('go_new'),run:()=>start('newVenue'),strong:true}];
-  return [{label:w('go_tips'),run:()=>start('tips'),strong:true},...(['menu','photos','branch','hours'] as const).map(k=>({label:w('go_'+k),run:()=>start(k)})),
+  return [{label:w('go_tips'),run:()=>start('tips'),strong:true},{label:w('go_menuPhoto'),run:()=>start('menuPhoto')},...(v.services.length?[{label:w('go_tableQr'),run:()=>start('tableQr')}]:[]),...(['menu','photos','branch','hours'] as const).map(k=>({label:w('go_'+k),run:()=>start(k)})),
    ...(v.status==='draft'?[{label:w('go_publish'),run:()=>start('publish')}]:[]),{label:w('go_new'),run:()=>start('newVenue')}];
  }
  function tipChip(key:TipKey,strong=false):Chip{
-  const scripts:Partial<Record<TipKey,AgentButton>>={cover:'photos',gallery:'photos',phone:'phone',menu:'menu',publish:'publish'};
-  const label:Partial<Record<TipKey,string>>={cover:'go_photos',gallery:'go_photos',phone:'go_phone',menu:'go_menu',publish:'go_publish'};
+  const scripts:Partial<Record<TipKey,AgentButton>>={cover:'photos',gallery:'photos',phone:'phone',menu:'menuPhoto',publish:'publish'};
+  const label:Partial<Record<TipKey,string>>={cover:'go_photos',gallery:'go_photos',phone:'go_phone',menu:'go_menuPhoto',publish:'go_publish'};
   const run=()=>{
    if(guest){promptAuth();return}
    const v=now.current.venue;
@@ -211,7 +226,7 @@ export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories
    else if(!v)start('newVenue');
    else if(key==='description')say({text:w('ask_description')});
    else if(key==='descriptionLangs')void send(w('say_translate_description'));
-   else if(key==='menuLangs')void send(w('say_translate_menu'));
+   else if(key==='menuLangs')void translateMenu(v);
    else if(key==='website')ask('website','ask_website');
    else if(key==='menuPhotos')start('photos');
    else if(key==='location')propose({venueId:v.id,ops:[{type:'branchEdit',id:venueLocations(v)[0].id,move:true}]});
@@ -230,7 +245,9 @@ export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories
    say({text:w('score',{n:venueScore(v)})+(missing.length?' '+w('score_next')+'\n'+missing.map(x=>'• '+w('tip_'+x.key)).join('\n'):'\n'+w('score_done')),
     chips:missing.map((x,i)=>tipChip(x.key,i===0)).filter((c,i,all)=>all.findIndex(x=>x.label===c.label)===i)});
   }
-  else if(what==='menu')ask('menu','ask_menu');
+  else if(what==='menu')ask('menu','ask_menu',{},[{label:w('go_menuPhoto'),run:()=>start('menuPhoto')}]);
+  else if(what==='menuPhoto')say({text:w('ask_menuPhoto'),chips:[{label:w('pick_menuPhoto'),run:()=>menuPicker.current?.click(),strong:true},cancelChip()]});
+  else if(what==='tableQr'){if(v.services.length)showQr(v);else say({text:w('qr_need_menu'),chips:[{label:w('go_menuPhoto'),run:()=>start('menuPhoto'),strong:true},{label:w('go_menu'),run:()=>start('menu')}]})}
   else if(what==='hours')ask('hours','ask_hours');
   else if(what==='phone')ask('phone','ask_phone');
   else if(what==='discount')ask('discount','ask_discount');
@@ -291,7 +308,8 @@ export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories
   const dishes=()=>say({text:w('pick_dish'),chips:[...v.services.slice(0,40).map(s=>({label:list(s.name)||'—',run:()=>use([{type:'menuEdit',id:s.id,photo:urls[0]}])})),cancelChip()]});
   say({text:w('photos_where',{n:urls.length}),chips:[{label:w('to_gallery'),run:()=>use([{type:'photosAdd',urls}]),strong:true},
    {label:w('to_cover'),run:()=>use([...(urls.length>1?[{type:'photosAdd' as const,urls:urls.slice(1)}]:[]),{type:'cover',url:urls[0]}])},
-   ...(v.services.length&&urls.length===1?[{label:w('to_dish'),run:dishes}]:[]),cancelChip()]});
+   ...(v.services.length&&urls.length===1?[{label:w('to_dish'),run:dishes}]:[]),
+   {label:w('go_menuPhoto'),run:()=>{setPhotos([]);void Promise.all(urls.slice(0,MENU_PHOTOS).map(async u=>(await fetch(u)).blob())).then(readMenu).catch(()=>say({text:w('menu_failed'),chips:starters()}))}},cancelChip()]});
  }
  async function pick(e:React.ChangeEvent<HTMLInputElement>){
   const files=Array.from(e.currentTarget.files||[]).slice(0,MAX_PHOTOS-now.current.photos.length);e.currentTarget.value='';
@@ -306,6 +324,83 @@ export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories
   if(!urls.length)return;
   const all=[...now.current.photos,...urls];
   setPhotos(all);askPhotos(all);
+ }
+
+ /* ---------- A menu from photos: read, translate, let the owner check ---------- */
+ async function post<T>(path:string,type:string,body:BodyInit):Promise<T>{
+  const response=await fetch(path,{method:'POST',headers:{'Content-Type':type},body});
+  const data=await response.json() as T&{error?:string};
+  if(data.error==='signin_required'){window.location.assign('/api/auth/refresh?return_to=%2Fpartner');throw new Error(data.error)}
+  if(!response.ok)throw new Error(data.error||'failed');
+  return data;
+ }
+ async function translateRows(rows:MenuRow[]):Promise<{rows:MenuRow[];untranslated:number}>{
+  const batches=translationBatches(rows);
+  let done=0,result=rows;
+  const queue=[...batches];
+  const worker=async()=>{for(let batch=queue.shift();batch;batch=queue.shift()){
+   const body=JSON.stringify(batch);
+   // One more try after a short pause: the free AI plan refuses bursts of requests.
+   for(let attempt=0;attempt<2;attempt++)try{
+    const answer=await post<Parameters<typeof withTranslation>[2]>('/api/partner-menu/translate','application/json',body);
+    result=withTranslation(result,batch,answer);break;
+   }catch{if(!attempt)await new Promise(r=>window.setTimeout(r,4000))}
+   done++;setWork(w('menu_translating',{n:Math.min(done+1,batches.length),total:batches.length}));
+  }};
+  if(batches.length)setWork(w('menu_translating',{n:1,total:batches.length}));
+  await Promise.all([worker(),worker()]);
+  return {rows:result,untranslated:result.filter(r=>r.keep&&r.name.tr&&!r.name.en).length};
+ }
+ async function readMenu(files:Blob[]){
+  const v=now.current.venue;
+  if(!v||!files.length)return;
+  setStep(null);setThinking(true);
+  const pages:ReadItem[][]=[];
+  let unreadable=0,currencyRead:ReadMenu['currency']='',failures=0;
+  try{
+   for(let i=0;i<files.length;i++){
+    setWork(w('menu_reading',{n:i+1,total:files.length}));
+    try{
+     const photo=await shrink(files[i] as File),menu=await post<ReadMenu>('/api/partner-menu/read',photo.type||'image/jpeg',photo);
+     if(menu.isMenu)pages.push(menu.items);
+     unreadable+=menu.unreadable;currencyRead=currencyRead||menu.currency;
+    }catch{failures++}
+   }
+   const items=joinItems(pages);
+   if(!items.length){say({text:w(failures?'menu_failed':'menu_not_menu'),chips:[{label:w('pick_menuPhoto'),run:()=>menuPicker.current?.click(),strong:true},{label:w('go_menu'),run:()=>start('menu')},cancelChip()]});return}
+   const ready=await translateRows(rowsFrom(items));
+   say({text:w('menu_ready')+(unreadable?'\n'+w('menu_unreadable',{n:unreadable}):'')+(failures?'\n'+w('upload_failed'):''),
+    menu:{venueId:v.id,...ready,currency:currencyRead,replace:false,status:'open',before:null,live:v.status==='published'&&user?.role!=='admin'}});
+  }finally{setWork('');setThinking(false)}
+ }
+ /** A menu that was typed by hand: the same check, only without a photo. */
+ async function translateMenu(v:Venue){
+  const filled=(value:Venue['description']|undefined)=>Object.fromEntries(Object.entries(value||{}).filter(([,s])=>!!s?.trim()));
+  setThinking(true);
+  try{
+   const ready=await translateRows(v.services.map(s=>({key:s.id,name:filled(s.name),section:filled(s.section),price:s.price,keep:true})));
+   say({text:w(ready.untranslated===v.services.length?'ai_off':'menu_ready'),...(ready.untranslated===v.services.length?{chips:starters()}:
+    {menu:{venueId:v.id,...ready,currency:'' as const,replace:false,status:'open' as const,before:null,live:v.status==='published'&&user?.role!=='admin'}})});
+  }finally{setWork('');setThinking(false)}
+ }
+ async function translateAgain(message:Message){
+  if(!message.menu)return;
+  patchMenu(message.id,{status:'translating'});
+  try{patchMenu(message.id,{...await translateRows(message.menu.rows),status:'open'})}finally{setWork('')}
+ }
+ async function applyMenu(message:Message){
+  const card=message.menu;
+  if(!card||card.status!=='open')return;
+  const base=now.current.venues.find(v=>v.id===card.venueId)||null;
+  patchMenu(message.id,{status:'saving'});
+  try{
+   if(!base)throw new AgentError('not_found');
+   const next=inPrintedOrder(base,applyOps(base,menuOps(base,card.rows,{replace:card.replace,currency:card.currency})),card.rows);
+   const saved=await mutate('saveVenue',{...next,id:next.id},true);
+   if(!saved)throw new Error('failed');
+   patchMenu(message.id,{status:'applied',before:base,savedId:base.id});
+   setActiveId(base.id);savedNote(next,[{label:w('go_tableQr'),run:()=>start('tableQr'),strong:true}]);
+  }catch(error){patchMenu(message.id,{status:'open'});say({text:w(error instanceof AgentError?'outdated':'save_failed')})}
  }
 
  /* ---------- Sending a message ---------- */
@@ -372,14 +467,18 @@ export function PartnerAssistant({lang,t,user,guest,ready,busy,venues,categories
     {m.card&&<ProposalCard card={m.card} lang={lang} w={w} busy={busy} city={city} venue={m.card.before}
       onPin={(i,p)=>patchCard(m.id,{pins:{...m.card!.pins,[i]:p}})} onGeoFailed={()=>say({text:w('geo_failed')})}
       onApply={()=>void apply(m)} onDiscard={()=>patchCard(m.id,{status:'discarded'})} onUndo={()=>void undo(m)}/>}
+    {m.menu&&<MenuReview card={m.menu} lang={lang} t={t} w={w} busy={busy} venue={m.menu.before||venues.find(v=>v.id===m.menu!.venueId)||null}
+      onChange={change=>patchMenu(m.id,change)} onApply={()=>void applyMenu(m)} onDiscard={()=>patchMenu(m.id,{status:'discarded'})} onUndo={()=>void undo(m)} onTranslate={()=>void translateAgain(m)}/>}
     {m===last&&m.chips&&chipRow(m.chips)}
    </div>)}
    {progress&&<div className="lale-row lale"><div className="lale-bubble"><p>{w('uploading',progress)}</p></div></div>}
+   {work&&<div className="lale-row lale"><div className="lale-bubble" role="status"><p>{work}</p></div></div>}
    {thinking&&<div className="lale-row lale"><div className="lale-bubble lale-typing" role="status"><span className="sr-only">…</span><i/><i/><i/></div></div>}
   </div>
   {photos.length>0&&<div className="lale-attached">{photos.map(p=><span key={p}><img src={p} alt=""/><button type="button" aria-label={t('remove')} onClick={()=>setPhotos(x=>x.filter(u=>u!==p))}><X size={12}/></button></span>)}</div>}
   <form className="lale-composer" onSubmit={e=>{e.preventDefault();void send()}}>
    <input ref={picker} type="file" hidden multiple accept="image/*" onChange={e=>void pick(e)}/>
+   <input ref={menuPicker} type="file" hidden multiple accept="image/*" onChange={e=>{const files=Array.from(e.currentTarget.files||[]).slice(0,MENU_PHOTOS);e.currentTarget.value='';setMessages(m=>m.map(x=>x.chips?{...x,chips:undefined}:x));void readMenu(files)}}/>
    <button type="button" className="lale-attach" disabled={!!progress||photos.length>=MAX_PHOTOS} onClick={()=>guest?promptAuth():picker.current?.click()} aria-label={w('attach')} title={w('attach')}><ImagePlus size={20}/></button>
    <textarea ref={field} rows={1} maxLength={3000} value={text} onChange={e=>setText(e.target.value)} placeholder={w('placeholder')} aria-label={w('placeholder')}
     onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing&&window.matchMedia('(min-width:768px)').matches){e.preventDefault();void send()}}}/>

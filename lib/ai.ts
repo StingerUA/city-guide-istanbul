@@ -64,3 +64,31 @@ export async function reserveBudget():Promise<(actual:number)=>Promise<void>>{
   await dataRequest('/rest/v1/rpc/cg_ai_settle','POST',{},{p_month:month,p_reserved:REQUEST_RESERVE,p_actual:actual});
  };
 }
+
+type GeminiPart={text:string}|{inlineData:{mimeType:string;data:string}};
+/** One question with a JSON answer (null when it is not JSON). Keeps the monthly budget and the usual errors. */
+export async function geminiJson(o:{system:string;parts:GeminiPart[];schema:unknown;maxOutputTokens:number;timeout:number;highDetail?:boolean}):Promise<unknown>{
+ const apiKey=geminiKey(),settle=await reserveBudget();
+ const request=(structured:boolean)=>({
+  system_instruction:{parts:[{text:o.system+(structured?'':'\nJSON schema of the answer: '+JSON.stringify(o.schema))}]},
+  contents:[{role:'user',parts:o.parts}],
+  generationConfig:{temperature:0,maxOutputTokens:o.maxOutputTokens,
+   ...(structured?{responseFormat:{text:{mimeType:'APPLICATION_JSON',schema:o.schema}},...(o.highDetail?{mediaResolution:'MEDIA_RESOLUTION_HIGH'}:{})}:{})}
+ });
+ try{
+  let result:GeminiResult;
+  try{result=await callGemini(apiKey,request(true),o.timeout)}
+  catch(e){
+   // A provider that refuses the schema still answers when the format is only described in the instructions.
+   if(!(e instanceof AppError)||e.code!=='ai_provider_rejected')throw e;
+   result=await callGemini(apiKey,request(false),o.timeout);
+  }
+  await settle(aiCost(result));
+  const start=result.text.indexOf('{'),end=result.text.lastIndexOf('}');
+  if(start<0||end<=start)return null;
+  try{return JSON.parse(result.text.slice(start,end+1))}catch{return null}
+ }catch(e){
+  try{await settle(0)}catch{}
+  throw e;
+ }
+}

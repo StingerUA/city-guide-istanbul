@@ -1,14 +1,13 @@
 'use client';
-import {useState} from 'react';
-import {MapPin,Navigation,Footprints,TriangleAlert,Lightbulb,IdCard,Shirt,Camera,DoorOpen,ChevronRight,Route as RouteIcon,Landmark,CalendarClock,Info,Sun,Heart,ExternalLink} from 'lucide-react';
+import {MapPin,Navigation,Footprints,TriangleAlert,Lightbulb,IdCard,Shirt,Camera,DoorOpen,ChevronRight,Route as RouteIcon,Landmark,CalendarClock,Info,Sun,Heart,ExternalLink,Headphones} from 'lucide-react';
 import {Sheet,SheetContent,SheetHeader,SheetTitle,SheetDescription} from '@/components/ui/sheet';
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs';
-import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import VenueGallery from '@/components/venue-gallery';
 import {VenueVideo} from '@/components/photo-credit';
 import {TabIndicator} from '@/components/motion';
 import type {Lang,Venue} from '@/lib/model';
 import {wt} from '@/lib/worship-i18n';
+import {wk} from '@/lib/walk-i18n';
 import {worshipTypeKey,worshipStatusKey,worshipDirectionsUrl,worshipMapUrl,worshipLinks,leadSentence,type WorshipInfo,type WorshipRoute} from '@/lib/worship';
 
 type Translate=(key:string)=>string;
@@ -80,19 +79,20 @@ function RouteStops({route,venues,current,lang,onOpen}:{route:WorshipRoute;venue
  })}</ol>;
 }
 
-function Nearby({v,routes,venues,lang,onOpen}:{v:Venue;routes:WorshipRoute[];venues:Venue[];lang:Lang;onOpen:(v:Venue)=>void}){
+function Nearby({v,routes,venues,lang,onOpen,onWalk}:{v:Venue;routes:WorshipRoute[];venues:Venue[];lang:Lang;onOpen:(v:Venue)=>void;onWalk?:(r:WorshipRoute)=>void}){
  const mine=routes.filter(r=>v.worship?.routes.includes(r.id));
  if(!mine.length)return null;
  return <section className="worship-nearby"><h3><Footprints size={18} aria-hidden="true"/>{wt('nearby_title',lang)}</h3>
   {mine.map(route=><div className="worship-route" key={route.id}>
    <p className="worship-route-name"><b>{route.name}</b><small>{wt('walk',lang,{n:route.minutes})}</small></p>
    <RouteStops route={route} venues={venues} current={v.id} lang={lang} onOpen={onOpen}/>
+   {onWalk&&<button type="button" className="button walk-open" onClick={()=>onWalk(route)}><Headphones size={17} aria-hidden="true"/>{wk('audio',lang)}</button>}
   </div>)}
  </section>;
 }
 
 /** Detail sheet for a place of worship, following the 5-tab layout of the City Guide worship guide. */
-export function WorshipSheet({v,lang,t,venues,routes,onOpen,onClose,favorite}:{v:Venue;lang:Lang;t:Translate;venues:Venue[];routes:WorshipRoute[];onOpen:(v:Venue)=>void;onClose:()=>void;favorite?:Favorite}){
+export function WorshipSheet({v,lang,t,venues,routes,onOpen,onWalk,onClose,favorite}:{v:Venue;lang:Lang;t:Translate;venues:Venue[];routes:WorshipRoute[];onOpen:(v:Venue)=>void;onWalk?:(r:WorshipRoute)=>void;onClose:()=>void;favorite?:Favorite}){
  const info=v.worship!;
  const status=info.status||wt(worshipStatusKey(v),lang);
  const group=info.kind==='mosque'?wt('group_'+info.group,lang):'';
@@ -122,7 +122,7 @@ export function WorshipSheet({v,lang,t,venues,routes,onOpen,onClose,favorite}:{v
      <Warning info={info} lang={lang}/>
      <Rules info={info} lang={lang}/>
      <div className="worship-tip"><Lightbulb size={18} aria-hidden="true"/><div><b>{wt('tip',lang)}</b><p>{info.tips}</p></div></div>
-     <Nearby v={v} routes={routes} venues={venues} lang={lang} onOpen={onOpen}/>
+     <Nearby v={v} routes={routes} venues={venues} lang={lang} onOpen={onOpen} onWalk={onWalk}/>
      <p className="subtle-note">{wt('check_note',lang)}</p>
     </TabsContent>
     <TabsContent value="history" className="worship-tab">
@@ -155,22 +155,18 @@ export function WorshipSheet({v,lang,t,venues,routes,onOpen,onClose,favorite}:{v
 }
 
 /** The five multi-faith walking routes, shown above the "Places of worship" list. */
-export function WorshipRoutes({routes,venues,lang,onOpen}:{routes:WorshipRoute[];venues:Venue[];lang:Lang;onOpen:(v:Venue)=>void}){
- const [open,setOpen]=useState<WorshipRoute|null>(null);
+export function WorshipRoutes({routes,venues,lang,onWalk}:{routes:WorshipRoute[];venues:Venue[];lang:Lang;onWalk:(r:WorshipRoute)=>void}){
  if(!routes.length)return null;
  return <section className="worship-routes" aria-labelledby="worship-routes-title">
   <div className="worship-routes-heading"><h2 id="worship-routes-title"><RouteIcon size={18} aria-hidden="true"/>{wt('routes_title',lang)}</h2><p>{wt('routes_text',lang)}</p></div>
   <div className="worship-routes-row">{routes.map(route=>{
    const groups=route.stops.map(id=>venues.find(v=>v.id===id)?.worship?.group).filter(Boolean) as string[];
-   return <button type="button" key={route.id} className="worship-route-card" onClick={()=>setOpen(route)}>
+   return <button type="button" key={route.id} className="worship-route-card" onClick={()=>onWalk(route)}>
     <b>{route.name}</b>
     <span className="worship-route-meta"><Footprints size={14} aria-hidden="true"/>{wt('walk',lang,{n:route.minutes})} · {wt('stops',lang,{n:route.stops.length})}</span>
+    <span className="worship-route-audio"><Headphones size={15} aria-hidden="true"/>{wk('audio',lang)}</span>
     <span className="worship-route-dots" aria-hidden="true">{groups.map((g,i)=><i key={i} className={'worship-stop-dot '+g}/>)}</span>
    </button>;
   })}</div>
-  <Dialog open={!!open} onOpenChange={o=>!o&&setOpen(null)}><DialogContent className="worship-route-dialog">
-   {open&&<><DialogHeader><DialogTitle>{open.name}</DialogTitle><DialogDescription>{wt('walk',lang,{n:open.minutes})} · {wt('stops',lang,{n:open.stops.length})}</DialogDescription></DialogHeader>
-   <RouteStops route={open} venues={venues} lang={lang} onOpen={v=>{setOpen(null);onOpen(v)}}/></>}
-  </DialogContent></Dialog>
  </section>;
 }

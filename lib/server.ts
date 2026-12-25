@@ -5,6 +5,7 @@ import {demoVenues,isLang,type Venue,type Profile,type AppState,type Surface,typ
 import {AppError} from './errors';
 import {guideAnchorRows,GUIDE_SEED_KEY} from './guide-anchors';
 import {notificationsFor,announcementList} from './notify';
+import {hotelList,menuIsPublic} from './hotels-server';
 import {cityConfigs,categoryConfigs,subcategoryConfigs,subcategoryEnabled,enabledCategories,cityOpen,type CityRow,type CategoryRow,type SubcategoryRow} from './content-config';
 export {AppError} from './errors';
 export {boundedBody,sameOrigin} from './http-security';
@@ -185,7 +186,9 @@ export async function state(surface?:Surface):Promise<AppState>{
   subcategoryEnabled(v.category,v.subcategory,settings.subcategories);
  const hiddenGuide=tourist?allVenues.filter(v=>v.ownerId==='city-guide'&&v.status!=='published').map(v=>v.id):[];
  // Admins manage everything; partners see their own records and what travellers can see; travellers see open places.
- const visible=allVenues.filter(v=>admin||(partner&&v.ownerId===u.id)||open(v));
+ // A menu in 12 languages is heavy: only the owner and admins get it with the card, others load it when they open it (/api/menu).
+ const visible=allVenues.filter(v=>admin||(partner&&v.ownerId===u.id)||open(v)).map(v=>
+   admin||v.isDemo||v.ownerId===u.id&&partner||!v.services?.length?v:{...v,services:[],menuSize:v.services.length});
  const cities=admin?settings.cities:settings.cities.filter(c=>tourist?c.status==='active':c.status!=='hidden')
    .map(({note,updatedBy,...c})=>({...c,note:'',updatedBy:''}));
  const owned=new Set(visible.filter(v=>v.ownerId===u.id).map(v=>v.id));
@@ -214,13 +217,14 @@ export async function state(surface?:Surface):Promise<AppState>{
    reply:t.payload.reply||''}));
  const partnerRequests=admin?await allPartnerRequests(people):undefined;
  // Travellers get their notifications (bell); admins get the announcements they manage.
- const [notifications,announcements]=await Promise.all([tourist?notificationsFor(u):undefined,admin?announcementList():undefined]);
+ const [notifications,announcements,hotels,menuPublic]=await Promise.all([tourist?notificationsFor(u):undefined,admin?announcementList():undefined,
+   admin?hotelList():undefined,tourist?undefined:menuIsPublic()]);
  return {user:u,venues:visible,
    bookings:br.map(x=>x.payload).filter(b=>admin||b.userId===u.id||partner&&owned.has(b.venueId)),
    favorites:fr.map(x=>x.venue_id),reviews,feedback,
    ...(admin?{users:people.map(x=>({...x.payload,id:x.id,email:x.email,role:accountRole(x.email,x.role)}))}:{}),
    ...(partnerRequests?{partnerRequests}:{}),
-   cities,categoryConfig,subcategoryConfig,...(tourist?{hiddenGuide,notifications}:{}),...(announcements?{announcements}:{}),
+   cities,categoryConfig,subcategoryConfig,...(tourist?{hiddenGuide,notifications}:{}),...(announcements?{announcements}:{}),...(hotels?{hotels}:{}),...(menuPublic===undefined?{}:{menuPublic}),
    mode:'live',revision:new Date().toISOString()};
 }
 type PartnerRequestRow={user_id:string;status:PartnerRequest['status'];version:number;payload:Partial<PartnerRequest>;created_at:string;updated_at:string};

@@ -54,7 +54,7 @@ export function safeReturnPath(value:string|null|undefined) {
   if (!value || value.length>512 || !value.startsWith('/') || value.startsWith('//') || /[\\\x00-\x20\x7f]/.test(value)) return '/tourist';
   try {
     const url = new URL(value,'https://app.local');
-    return url.origin === 'https://app.local' && ['/tourist','/admin','/partner','/investors/index.html'].includes(url.pathname)
+    return url.origin === 'https://app.local' && (['/tourist','/admin','/partner','/investors/index.html'].includes(url.pathname)||/^\/(h\/[a-z0-9]{6}|m\/[A-Za-z0-9-]{3,100})$/.test(url.pathname))
       ? url.pathname + url.search + url.hash : '/tourist';
   } catch { return '/tourist'; }
 }

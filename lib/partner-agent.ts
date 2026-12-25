@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {categories,languageOptions,venueLocations,type Category,type Lang,type Service,type Venue,type VenueLocation} from './model';
+import {categories,languageOptions,venueLocations,MENU_MAX,type Category,type Lang,type Service,type Venue,type VenueLocation} from './model';
 import {provinceOf} from './content-config';
 import {venueInput,image} from './validation';
 
@@ -43,8 +43,8 @@ export const opSchema=z.discriminatedUnion('type',[
  z.object({type:z.literal('create'),name:fieldSchemas.name,category:z.enum(categories),locationId:z.string().uuid(),address:z.string().trim().max(500),lat:lat.optional(),lng:lng.optional()}),
  z.object({type:z.literal('set'),field:z.enum(agentFields as [AgentField,...AgentField[]]),value:z.union([z.string(),z.number(),z.boolean()])}),
  z.object({type:z.literal('describe'),text:texts(4000)}),
- z.object({type:z.literal('menuAdd'),id:z.string().uuid(),name:texts(200),price,duration:z.number().int().min(1).max(1440).optional(),photo:uploaded.optional()}),
- z.object({type:z.literal('menuEdit'),id:itemId,name:texts(200).optional(),price:price.optional(),photo:uploaded.optional()}),
+ z.object({type:z.literal('menuAdd'),id:z.string().uuid(),name:texts(200),section:texts(120).optional(),price,duration:z.number().int().min(1).max(1440).optional(),photo:uploaded.optional()}),
+ z.object({type:z.literal('menuEdit'),id:itemId,name:texts(200).optional(),section:texts(120).optional(),price:price.optional(),photo:uploaded.optional()}),
  z.object({type:z.literal('menuRemove'),id:itemId}),
  z.object({type:z.literal('photosAdd'),urls:z.array(uploaded).min(1).max(60)}),
  z.object({type:z.literal('cover'),url:uploaded}),
@@ -71,6 +71,9 @@ function named(base:Venue['description'],add:Texts|undefined):Venue['description
  if(!next.tr)next.tr=next.en||next.ru||Object.values(clean(add))[0]||'';
  return next;
 }
+
+/** The heading a dish stands under; a card without headings stays without them. */
+const sectionOf=(base:Service['section'],add:Texts|undefined)=>Object.keys(clean(add)).length?{section:named(base||emptyTexts(),add)}:{};
 
 export class AgentError extends Error{constructor(public code:'not_found'|'pin_missing'|'too_many'|'invalid'){super(code)}}
 
@@ -101,11 +104,11 @@ export function applyOps(base:Venue|null,ops:AgentOp[]):Venue{
   }else if(op.type==='describe')v={...current,description:named(current.description,op.text)};
   else if(op.type==='menuAdd'){
    if(!Object.keys(clean(op.name)).length)throw new AgentError('invalid');
-   if(current.services.length>=100)throw new AgentError('too_many');
-   v={...current,services:[...current.services,{id:op.id,name:named(emptyTexts(),op.name),price:op.price,duration:op.duration||60,image:op.photo||''}]};
+   if(current.services.length>=MENU_MAX)throw new AgentError('too_many');
+   v={...current,services:[...current.services,{id:op.id,name:named(emptyTexts(),op.name),...sectionOf(undefined,op.section),price:op.price,duration:op.duration||60,image:op.photo||''}]};
   }else if(op.type==='menuEdit'){
    if(!current.services.some(s=>s.id===op.id))throw new AgentError('not_found');
-   v={...current,services:current.services.map((s):Service=>s.id!==op.id?s:{...s,name:named(s.name,op.name),price:op.price??s.price,image:op.photo||s.image})};
+   v={...current,services:current.services.map((s):Service=>s.id!==op.id?s:{...s,name:named(s.name,op.name),...sectionOf(s.section,op.section),price:op.price??s.price,image:op.photo||s.image})};
   }else if(op.type==='menuRemove'){
    if(!current.services.some(s=>s.id===op.id))throw new AgentError('not_found');
    v={...current,services:current.services.filter(s=>s.id!==op.id)};
@@ -221,7 +224,7 @@ export function parsePoint(text:string):{lat:number;lng:number}|'short'|null{
 
 /* ---------- AI side: short references instead of ids, one flat shape per operation ---------- */
 /** Scripts and pages the AI may offer as buttons under its answer. */
-export const agentButtons=['menu','photos','branch','hours','phone','discount','newVenue','tips','publish','bookings','reviews','venues','settings','help'] as const;
+export const agentButtons=['menuPhoto','tableQr','menu','photos','branch','hours','phone','discount','newVenue','tips','publish','bookings','reviews','venues','settings','help'] as const;
 export type AgentButton=typeof agentButtons[number];
 
 const textProps=Object.fromEntries(langs.map(l=>[l,{type:'string'}]));

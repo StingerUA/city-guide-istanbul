@@ -28,7 +28,7 @@ export default function SecurityPage(){
   confirmDisable:translate('security_confirmDisable',lang)||base.confirmDisable,
   cancel:translate('security_cancel',lang)||base.cancel
  };
- function next(){const v=new URLSearchParams(location.search).get('return_to');return v&&(v==='/investors/index.html'||/^\/(admin|partner|tourist)(#settings)?$/.test(v))?v:'/tourist#settings'}
+ function next(){const v=new URLSearchParams(location.search).get('return_to');return v&&(v==='/investors/index.html'||/^\/((admin|partner|tourist)(#settings)?|h\/[a-z0-9]{6}|m\/[A-Za-z0-9-]{3,100})$/.test(v))?v:'/tourist#settings'}
  useEffect(()=>{
   try{const l=localStorage.getItem('city-guide-language')||localStorage.getItem('city-guide-signin-language');if(isLang(l))setLang(l)}catch{}
   fetch('/api/auth/mfa',{cache:'no-store'}).then(async r=>{

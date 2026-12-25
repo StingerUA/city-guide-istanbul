@@ -8,6 +8,7 @@ import {notify} from '@/lib/notify';
 import {provinceOf,provinceBySlug,enabledCategories,cityOpen,subcategoryEnabled} from '@/lib/content-config';
 import {subcategories as defaultSubcategories} from '@/lib/catalog-design';
 import {isAdminEmail} from '@/lib/access-policy';
+import {saveHotel,setMenuPublic} from '@/lib/hotels-server';
 import {categories,languageOptions,istanbulDate,venueLocations,type Venue,type Booking,type Review,type Profile} from '@/lib/model';
 export const dynamic='force-dynamic';
 
@@ -21,9 +22,9 @@ export async function POST(req:Request){try{
  const u=await profile();
  await enforceLimit(env.USER_WRITE_RATE_LIMITER,u.id);
  const input=z.object({
-  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','notificationsSeen','notificationPrefs','announce','deleteAnnouncement']),
+  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','notificationsSeen','notificationPrefs','announce','deleteAnnouncement','saveHotel','menuAccess']),
   surface:z.enum(['admin','partner','tourist']).optional(),data:z.unknown()
- }).parse(await jsonBody(req,200000));
+ }).parse(await jsonBody(req,400000));
  await seed();const now=new Date().toISOString();let result:unknown=null;
  // Visitors may use the partner site only to send their partner application.
  if(input.surface==='admin'&&u.role!=='admin'||input.surface==='partner'&&u.role==='tourist'&&input.action!=='partnerRequest')throw new AppError('forbidden',403);
@@ -47,9 +48,11 @@ export async function POST(req:Request){try{
   // Admins record the source and check date; a partner's own edit is the business confirming its details today.
   const source=u.role==='admin'?p.source||old?.source:{kind:'partner' as const,name:old?.source?.kind==='partner'?old.source.name:'',url:p.website||''};
   const checkedAt=u.role==='admin'?(p.checkedAt??old?.checkedAt??''):now.slice(0,10);
+  // The table menu stays on while a later edit of an approved card waits for review (lib/hotels-server.ts).
+  const approvedAt=status==='published'?now:old?.approvedAt||(old?.status==='published'?now:'');
   const v:Venue={...p,city:province.name,id:old?.id||crypto.randomUUID(),ownerId:old?.ownerId||u.id,
    isDemo:old?.isDemo||false,version:(old?.version||0)+1,status,updatedAt:now,updatedBy:u.id,
-   ...(source?{source}:{}),checkedAt,...(old?.guide?{guide:old.guide}:{})};
+   ...(source?{source}:{}),checkedAt,...(approvedAt?{approvedAt}:{}),...(old?.guide?{guide:old.guide}:{})};
   const row={owner_id:v.ownerId,status:v.status,city:v.city,category:v.category,
    is_demo:v.isDemo,version:v.version,payload:v,updated_at:now};
   if(old){
@@ -147,7 +150,9 @@ export async function POST(req:Request){try{
   const p=z.object({id:z.string().max(100),status:z.enum(['draft','pending','published','archived']),
    version:z.number().int().min(1)}).parse(input.data);
   const v=await venue(p.id);if(v.version!==p.version)throw new AppError('conflict',409);
-  const updated={...v,status:p.status,version:v.version+1,updatedAt:now,updatedBy:u.id};
+  const updated={...v,status:p.status,version:v.version+1,updatedAt:now,updatedBy:u.id,
+   // Taking a card offline also switches its table menu off until the next approval.
+   approvedAt:p.status==='published'?now:p.status==='pending'?v.approvedAt:undefined};
   failConflict(await patch('cg_venues',{id:'eq.'+p.id,version:'eq.'+p.version},
    {status:p.status,version:updated.version,payload:updated,updated_at:now}));
 
@@ -348,8 +353,22 @@ export async function POST(req:Request){try{
   for(const key of p.keys.filter(k=>stored.has(k)))
    await patch('cg_categories',{key:'eq.'+key},{position:p.keys.indexOf(key),updated_at:now,updated_by:u.id});
 
+ }else if(input.action==='saveHotel'){
+  // A hotel for the QR code at its reception. It is not a catalogue place.
+  if(u.role!=='admin')throw new AppError('forbidden',403);
+  const p=z.object({id:z.string().uuid().optional(),version:z.number().int().min(0),active:z.boolean(),
+   name:z.string().trim().min(2).max(120),address:z.string().trim().min(5).max(300),district:z.string().trim().max(80),
+   lat:z.number().min(35).max(43),lng:z.number().min(25).max(45.5),
+   phone:z.string().trim().max(40).regex(/^[+0-9 ()-]*$/),note:z.string().trim().max(500)}).parse(input.data);
+  result=await saveHotel(p,u.id,now);
+
+ }else if(input.action==='menuAccess'){
+  // Whether the QR code on a restaurant table opens the menu without an account.
+  if(u.role!=='admin')throw new AppError('forbidden',403);
+  await setMenuPublic(z.object({open:z.boolean()}).parse(input.data).open);
+
  }else throw new AppError('invalid_action');
- if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','announce','deleteAnnouncement'].includes(input.action))
+ if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','announce','deleteAnnouncement','saveHotel','menuAccess'].includes(input.action))
    console.info(JSON.stringify({event:'security_action',action:input.action,actorId:u.id}));
  return Response.json({state:await state(input.surface),result},{headers:{'Cache-Control':'no-store'}});
 }catch(e){if(e instanceof z.ZodError||e instanceof SyntaxError||e instanceof RangeError)

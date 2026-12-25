@@ -81,7 +81,8 @@ export function routeForSite(site:SiteMode,url:URL,sites:SiteOrigins):SiteDecisi
   const next=new URLSearchParams(url.searchParams);next.set('return_to','/'+site);
   return {redirect:'/signin?'+next.toString()};
  }
- if(surface==='tourist')return {redirect:siteAddress(sites.tourist,url.origin)+path+query};
+ // Hotel pages and table menus are for travellers.
+ if(surface==='tourist'||/^\/[hm]\//.test(path))return {redirect:siteAddress(sites.tourist,url.origin)+path+query};
  if(surface&&surface!==site)return {redirect:'/'+site};
  return null;
 }

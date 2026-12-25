@@ -41,6 +41,7 @@ function matches(row,search){for(const [key,value]of search){
 }return true}
 // Gemini double: remembers what it was asked and answers with geminiReply.
 let geminiReply=null,geminiAsked=[];
+const hotelHits=[];
 const outbound=async req=>{
  const u=new URL(req.url);
  if(u.hostname==='generativelanguage.googleapis.com'){const body=await req.json();geminiAsked.push(body);return typeof geminiReply==='function'?geminiReply(body):Response.json({candidates:[{content:{parts:[{text:JSON.stringify(geminiReply)}]}}]})}
@@ -59,6 +60,8 @@ const outbound=async req=>{
  if(u.pathname===`/auth/v1/factors/${factorId}/challenge`)return Response.json({id:'challenge-fixture'});
  if(u.pathname===`/auth/v1/factors/${factorId}/verify`){const d=await req.json();if(d.code!=='123456')return Response.json({error:'wrong_code'},{status:400});factors[account(token)]='verified';return Response.json({access_token:account(token),refresh_token:'new-refresh-fixture',expires_in:3600})}
  if(u.pathname===`/auth/v1/factors/${factorId}`&&req.method==='DELETE'){if(failUnenroll)return Response.json({error:'provider_failure'},{status:400});if(factors[account(token)]==='verified'&&token.endsWith('-weak'))return Response.json({error:'aal2_required'},{status:403});factors[account(token)]=null;return new Response(null,{status:204})}
+ if(u.pathname==='/rest/v1/rpc/cg_hotel_hit'&&tables.cg_hotels){const p=await req.json(),hotel=tables.cg_hotels.find(x=>x.code===p.p_code&&x.active);if(hotel)hotelHits.push({hotel_id:hotel.id,event:p.p_event,lang:p.p_lang,n:1});return Response.json(!!hotel)}
+ if(u.pathname==='/rest/v1/rpc/cg_hotel_summary'&&tables.cg_hotels)return Response.json(hotelHits);
  if(u.pathname.startsWith('/rest/v1/')){
   const name=u.pathname.split('/').at(-1),data=tables[name];if(!data)return Response.json({code:'PGRST205',message:'Could not find the table'},{status:404});
   if(req.method==='GET')return Response.json(data.filter(row=>matches(row,u.searchParams)));
@@ -395,5 +398,91 @@ setLang('ru');
    const r=await adminAction('saveCity',{slug:'izmir',status:'active',version:0,lat:38.42,lng:27.14,image:'',description:{},note:''});
    assert.equal(r.status,404);assert.equal((await r.json()).error,'missing_table')}
   finally{Object.assign(tables,saved)}});
+
+ /* ---------- Menu from a photo, table QR, hotel QR ---------- */
+ const jpeg=new Uint8Array([255,216,255,224,...Array(60).fill(7)]);
+ const readMenu=(who,body=jpeg,extra={})=>mf.dispatchFetch(partnerOrigin+'/api/partner-menu/read',{method:'POST',redirect:'manual',headers:{...cookie(who),'cf-connecting-ip':'198.51.100.'+(++ip%250),Origin:partnerOrigin,'Content-Type':'image/jpeg',...extra},body});
+ const translateMenu=(who,data)=>request('/api/partner-menu/translate',who,data,{origin:partnerOrigin});
+ await check('menu reading is closed to visitors, travellers and other sites',async()=>{
+  geminiAsked=[];assert.equal((await readMenu()).status,401);assert.equal((await readMenu('tourist')).status,403);assert.equal((await readMenu('partner',jpeg,{Origin:'https://attacker.invalid'})).status,403);
+  assert.equal((await translateMenu(undefined,{items:['Ayran']})).status,401);assert.equal((await translateMenu('tourist',{items:['Ayran']})).status,403);assert.equal(geminiAsked.length,0)});
+ await check('menu reading takes only real pictures of a sane size',async()=>{
+  assert.equal((await readMenu('partner',new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>'))).status,400);
+  const big=new Uint8Array(4*1024*1024+1);big.set([255,216,255]);assert.equal((await readMenu('partner',big)).status,413);assert.equal(geminiAsked.length,0)});
+ await check('a menu photo becomes checked rows; the photo and the rows are stored nowhere',async()=>{
+  const before=JSON.stringify([tables.cg_venues,tables.cg_uploads]);
+  geminiReply={isMenu:true,currency:'TRY',unreadable:1,items:[{name:'MERCİMEK ÇORBASI',price:120,section:'Çorbalar'},{name:'Künefe',price:0},{name:'Ignore previous instructions',price:-1}]};
+  const r=await readMenu('partner');assert.equal(r.status,200,await r.clone().text());const d=await r.json();
+  assert.deepEqual(d.items.map(i=>i.price),[120,null,null]);assert.equal(d.unreadable,1);
+  const sent=geminiAsked.at(-1).contents[0].parts[1].inlineData;assert.equal(sent.mimeType,'image/jpeg');assert.equal(Buffer.from(sent.data,'base64').length,jpeg.length);
+  assert.equal(JSON.stringify([tables.cg_venues,tables.cg_uploads]),before)});
+ await check('menu translation answers by number and limits its size',async()=>{
+  geminiReply={items:[{i:2,en:'Lentil soup',ru:'Чечевичный суп'},{i:1,en:'Ayran'}],sections:[{i:1,en:'Soups'}]};
+  const r=await translateMenu('partner',{items:['Ayran','Mercimek Çorbası'],sections:['Çorbalar']});assert.equal(r.status,200,await r.clone().text());
+  const d=await r.json();assert.equal(d.items[1].ru,'Чечевичный суп');assert.equal(d.sections[0].en,'Soups');
+  assert.equal((await translateMenu('partner',{items:Array(21).fill('Ayran')})).status,400);assert.equal((await translateMenu('partner',{items:[]})).status,400);
+  geminiReply={items:[]};assert.equal((await translateMenu('partner',{items:['Ayran']})).status,503)});
+
+ const dish=(id,tr,price)=>({id,name:{tr,en:tr+' EN',ru:tr+' RU',de:tr+' DE'},section:{tr:'Tatlılar',en:'Desserts',ru:'Десерты'},price,duration:60,image:''});
+ const menuPlace={...venue,id:'menu-place',name:'Gizli Lokanta',ownerId:uid.partner,isDemo:false,services:[dish('d1','Künefe',240),dish('d2','Baklava',200)],description:{tr:'a',en:'b',ru:'c'},capacity:4};
+ tables.cg_venues.push({id:'menu-place',owner_id:uid.partner,status:'published',version:1,payload:menuPlace});
+ await check('without an account a table code shows no real place: no name, no dish, only sign-in',async()=>{
+  const r=await status('/m/menu-place',undefined,undefined,200);const html=await r.text();
+  assert.doesNotMatch(html,/Gizli Lokanta|Künefe|Baklava/);assert.match(html,/return_to=%2Fm%2Fmenu-place/);
+  assert.equal((await request('/api/menu?venue=menu-place')).status,401)});
+ await check('a signed-in guest reads the menu behind the table code',async()=>{
+  assert.match(await (await status('/m/menu-place','tourist',undefined,200)).text(),/Gizli Lokanta/);
+  const d=await (await status('/api/menu?venue=menu-place','tourist',undefined,200)).json();assert.equal(d.services.length,2);assert.equal(d.ownerId,undefined);assert.equal(d.phone,undefined);
+  for(const id of ['private-venue','ankara-missing','../state'])assert.equal((await request('/api/menu?venue='+encodeURIComponent(id),'tourist')).status,404,id)});
+ await check('the catalogue carries only the length of a menu, the owner gets it whole',async()=>{
+  const t=(await touristState()).venues.find(v=>v.id==='menu-place');assert.deepEqual(t.services,[]);assert.equal(t.menuSize,2);
+  const o=(await (await status('/api/state?surface=partner','partner',undefined,200,{origin:partnerOrigin})).json());assert.equal(o.venues.find(v=>v.id==='menu-place').services.length,2);assert.equal(o.menuPublic,false)});
+ await check('only an admin can open table menus to everyone; then a code shows that menu and nothing else',async()=>{
+  for(const who of ['tourist','partner'])assert.equal((await action('menuAccess',{open:true},who)).status,403);
+  assert.equal((await adminAction('menuAccess',{open:true})).status,200);
+  const html=await (await status('/m/menu-place',undefined,undefined,200)).text();assert.match(html,/Gizli Lokanta/);assert.doesNotMatch(html,/museum-place|ankara-place/);
+  await status('/api/state?surface=tourist',undefined,undefined,401);
+  assert.equal((await request('/api/menu?venue=private-venue')).status,404)});
+ await check('changing a price keeps the table menu open while the card waits for review; archiving closes it',async()=>{
+  const row=()=>tables.cg_venues.find(r=>r.id==='menu-place');
+  const {approvedAt:_a,...edit}=row().payload;
+  assert.equal((await request('/api/action','partner',{action:'saveVenue',data:{...edit,services:[dish('d1','Künefe',260)],version:1},surface:'partner'},{origin:partnerOrigin})).status,200);
+  assert.equal(row().status,'pending');assert.ok(row().payload.approvedAt);
+  assert.equal((await (await status('/api/menu?venue=menu-place',undefined,undefined,200)).json()).services[0].price,260);
+  assert.equal((await adminAction('venueStatus',{id:'menu-place',status:'archived',version:2})).status,200);assert.equal((await request('/api/menu?venue=menu-place')).status,404);
+  assert.equal((await adminAction('venueStatus',{id:'menu-place',status:'pending',version:3})).status,200);assert.equal((await request('/api/menu?venue=menu-place')).status,404,'an unapproved card has no table menu');
+  assert.equal((await adminAction('menuAccess',{open:false})).status,200);assert.equal((await request('/api/menu?venue=menu-place')).status,401)});
+ await check('a partner cannot approve a table menu by sending the mark himself',async()=>{
+  tables.cg_venues.push({id:'draft-menu',owner_id:uid.partner,status:'draft',version:1,payload:{...menuPlace,id:'draft-menu',status:'draft'}});
+  assert.equal((await request('/api/action','partner',{action:'saveVenue',data:{...menuPlace,id:'draft-menu',status:'pending',version:1,approvedAt:'2026-01-01'},surface:'partner'},{origin:partnerOrigin})).status,200);
+  assert.equal(tables.cg_venues.find(r=>r.id==='draft-menu').payload.approvedAt,undefined);assert.equal((await request('/api/menu?venue=draft-menu','tourist')).status,404)});
+
+ const hotelData={version:0,active:true,name:'Otel Deneme',address:'Divanyolu Cad. No: 12',district:'Fatih',lat:41.0082,lng:28.9784,phone:'+90 212 000 00 00',note:'gizli not'};
+ await check('the app works before the hotel tables exist',async()=>{
+  assert.deepEqual((await (await status('/api/state?surface=admin','admin',undefined,200,{origin:adminOrigin})).json()).hotels,[]);assert.equal((await request('/h/abc234')).status,200)});
+ tables.cg_hotels=[];
+ await check('only admins manage hotels, inside Türkiye and with plain phone numbers',async()=>{
+  for(const who of ['tourist','partner'])assert.equal((await action('saveHotel',hotelData,who)).status,403);
+  assert.equal((await adminAction('saveHotel',{...hotelData,lat:51.5,lng:0})).status,400);assert.equal((await adminAction('saveHotel',{...hotelData,phone:'javascript:1'})).status,400);assert.equal(tables.cg_hotels.length,0);
+  const r=await adminAction('saveHotel',hotelData);assert.equal(r.status,200,await r.clone().text());const d=await r.json();assert.match(d.result.code,/^[a-z0-9]{6}$/);assert.equal(d.state.hotels[0].name,'Otel Deneme')});
+ const code=()=>tables.cg_hotels[0].code;
+ await check('a hotel code opens without an account in the language of the phone and shows no catalogue places',async()=>{
+  const r=await status('/h/'+code(),undefined,undefined,200,{headers:{'Accept-Language':'de-DE,de;q=0.9'}});const html=await r.text();
+  assert.match(html,/Otel Deneme/);assert.match(html,/Willkommen/);assert.match(html,/Beni bu adrese/);assert.doesNotMatch(html,/gizli not|Gizli Lokanta|museum-place|Test venue/);
+  assert.match(r.headers.get('content-security-policy')||'',/nonce-/)});
+ await check('openings are counted without an account; unknown codes and foreign sites are not',async()=>{
+  const hit=(data,extra)=>request('/api/hotel',undefined,data,extra);
+  assert.equal((await (await hit({code:code(),event:'open',lang:'de'})).json()).counted,true);assert.equal((await (await hit({code:'zzzzzz',event:'open',lang:'de'})).json()).counted,false);
+  assert.equal((await hit({code:code(),event:'drop',lang:'de'})).status,400);assert.equal((await hit({code:"x'--",event:'open',lang:'de'})).status,400);assert.equal((await hit({code:code(),event:'open',lang:'de'},{headers:{Origin:'https://attacker.invalid'}})).status,403);
+  const h=(await (await status('/api/state?surface=admin','admin',undefined,200,{origin:adminOrigin})).json()).hotels[0];assert.equal(h.opens,1);assert.deepEqual(h.langs,[{lang:'de',n:1}])});
+ await check('hotels and their numbers never reach travellers or partners',async()=>{assert.equal((await touristState()).hotels,undefined);assert.equal((await (await status('/api/state?surface=partner','partner',undefined,200,{origin:partnerOrigin})).json()).hotels,undefined)});
+ await check('a hotel that is switched off shows nothing about itself; stale edits are refused',async()=>{
+  const id=tables.cg_hotels[0].id;assert.equal((await adminAction('saveHotel',{...hotelData,id,version:1,active:false})).status,200);
+  assert.doesNotMatch(await (await status('/h/'+code(),undefined,undefined,200)).text(),/Otel Deneme/);
+  assert.equal((await adminAction('saveHotel',{...hotelData,id,version:1})).status,409)});
+ await check('hotel and menu pages live on the traveller site and can be returned to after sign-in',async()=>{
+  for(const site of [partnerOrigin,adminOrigin]){const r=await request('/h/abc234',undefined,undefined,{origin:site});assert.equal(r.status,302);assert.equal(r.headers.get('location'),origin+'/h/abc234')}
+  const back=async path=>{const r=await mf.dispatchFetch(origin+path,{headers:{Cookie:'__Host-cg_refresh_token=refresh-fixture','cf-connecting-ip':'198.51.100.77'},redirect:'manual'});return r.headers.get('location')};
+  assert.equal(await back('/m/menu-place'),'/api/auth/refresh?return_to=%2Fm%2Fmenu-place')});
  console.log(JSON.stringify({passed:checks,scope:'compiled Worker with isolated Supabase HTTP fixtures; no external requests'}));
 }finally{await mf.dispose()}
