@@ -3,6 +3,9 @@ import type {Lang} from './model';
 /** Strings for the admin content tools (cities, categories, data quality, sources). Staff languages: TR, RU, EN; others use English. */
 type Row=[string,string,string];
 const rows:Record<string,Row>={
+ photo_limit:['Bugünlük fotoğraf sınırına ulaştın. Yarın tekrar dene.','На сегодня лимит фотографий исчерпан. Попробуйте завтра.','You have reached today’s photo limit. Try again tomorrow.'],
+ own_place:['Kendi işletmenizi değerlendiremezsiniz.','Своё заведение оценивать нельзя.','You cannot review your own place.'],
+ unanswered:['Yanıt bekleyenler','Без ответа','Unanswered'],
  banners:['Ana sayfa afişleri','Баннеры на главной','Home page banners'],
  banners_text:['Kampanyanızı uygulamanın ana sayfasında gösterin. Yönetici onayladıktan sonra seçtiğiniz tarihlerde yayınlanır.','Покажите свою акцию на главной странице приложения. Баннер выйдет в выбранные даты после проверки администратором.','Show your offer on the home page of the app. It runs on the chosen dates once an admin has approved it.'],
  banners_admin_text:['İş ortaklarının afişlerini onaylayın ya da herhangi bir mekan için yenisini ekleyin.','Проверяйте баннеры партнёров или добавьте новый для любого места.','Approve partners’ banners or add one for any place.'],

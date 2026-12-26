@@ -5,6 +5,7 @@ import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs';
 import VenueGallery from '@/components/venue-gallery';
 import {VenueVideo} from '@/components/photo-credit';
 import {TabIndicator} from '@/components/motion';
+import {RatingBadge,ReviewLine,ReviewsPanel} from '@/components/reviews';
 import {FavoriteButton,type Favorite} from '@/components/worship-card';
 import type {Lang,Venue} from '@/lib/model';
 import {wt} from '@/lib/worship-i18n';
@@ -46,7 +47,7 @@ export function GuidePlaceCard({v,lang,t,onOpen,favorite}:{v:Venue;lang:Lang;t:T
    <span className="worship-row-body">
     <GuideTypeBadge v={v} lang={lang} t={t} className="small"/>
     <b className="worship-row-name">{v.name}</b>
-    <span className="worship-row-meta"><span>{v.district}</span>{chip&&<span className={'worship-row-entry '+chip.cls}>{chip.text}</span>}{info.phone&&<span className="worship-row-entry phone">{phoneLabel(info.phone)}</span>}</span>
+    <span className="worship-row-meta"><RatingBadge id={v.id}/><span>{v.district}</span>{chip&&<span className={'worship-row-entry '+chip.cls}>{chip.text}</span>}{info.phone&&<span className="worship-row-entry phone">{phoneLabel(info.phone)}</span>}</span>
     <span className="worship-row-lead">{lead(info.about)}</span>
    </span>
   </button>
@@ -69,6 +70,7 @@ export function GuideSheet({v,lang,t,onClose,favorite,onOpenRelated}:{v:Venue;la
    <div className="worship-gallery"><VenueGallery venue={v}/><GuideTypeBadge v={v} lang={lang} t={t} className="on-photo"/></div>
    <VenueVideo v={v}/>
    <div className="detail-heading"><div><h2>{v.name}</h2><p><MapPin size={14}/>{info.address||v.district+(located?' · '+v.city:'')}</p></div><FavoriteButton favorite={favorite} lang={lang} name={v.name}/></div>
+   <ReviewLine v={v}/>
    {note&&<p className="worship-lang-note"><Info size={15} aria-hidden="true"/>{note}</p>}
    <Tabs defaultValue="overview" key={v.id}>
     <TabsList className="detail-tabs worship-tabs">
@@ -94,7 +96,7 @@ export function GuideSheet({v,lang,t,onClose,favorite,onOpenRelated}:{v:Venue;la
      {!(v.lat||v.lng)&&<p className="subtle-note">{wt('coords_note',lang)}</p>}
     </TabsContent>}
     <TabsContent value="reviews" className="worship-tab">
-     <div className="empty-state"><h3>{t('noReviews')}</h3></div>
+     <ReviewsPanel v={v}/>
     </TabsContent>
    </Tabs>
   </div>

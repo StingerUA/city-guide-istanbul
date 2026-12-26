@@ -5,6 +5,7 @@ import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs';
 import VenueGallery from '@/components/venue-gallery';
 import {VenueVideo} from '@/components/photo-credit';
 import {TabIndicator} from '@/components/motion';
+import {RatingBadge,ReviewLine,ReviewsPanel} from '@/components/reviews';
 import type {Lang,Venue} from '@/lib/model';
 import {wt} from '@/lib/worship-i18n';
 import {wk} from '@/lib/walk-i18n';
@@ -37,7 +38,7 @@ export function WorshipPlaceCard({v,lang,onOpen,favorite}:{v:Venue;lang:Lang;onO
    <span className="worship-row-body">
     <WorshipTypeBadge info={info} lang={lang} className="small"/>
     <b className="worship-row-name">{v.name}</b>
-    <span className="worship-row-meta"><span>{v.district}</span><span className={'worship-row-entry '+info.entry}>{wt(entryKey(info),lang)}</span></span>
+    <span className="worship-row-meta"><RatingBadge id={v.id}/><span>{v.district}</span><span className={'worship-row-entry '+info.entry}>{wt(entryKey(info),lang)}</span></span>
     <span className="worship-row-lead">{lead(info.history)}</span>
    </span>
   </button>
@@ -103,6 +104,7 @@ export function WorshipSheet({v,lang,t,venues,routes,onOpen,onWalk,onClose,favor
    <div className="worship-gallery"><VenueGallery venue={v}/><WorshipTypeBadge info={info} lang={lang} className="on-photo"/></div>
    <VenueVideo v={v}/>
    <div className="detail-heading"><div><h2>{v.name}</h2><p><MapPin size={14}/>{v.district} · {v.city}</p></div><FavoriteButton favorite={favorite} lang={lang} name={v.name}/></div>
+   <ReviewLine v={v}/>
    {note&&<p className="worship-lang-note"><Info size={15} aria-hidden="true"/>{note}</p>}
    <Tabs defaultValue="overview" key={v.id}>
     <TabsList className="detail-tabs worship-tabs"><TabIndicator/>
@@ -140,7 +142,7 @@ export function WorshipSheet({v,lang,t,venues,routes,onOpen,onWalk,onClose,favor
      <p className="subtle-note">{wt('coords_note',lang)}</p>
     </TabsContent>
     <TabsContent value="reviews" className="worship-tab">
-     <div className="empty-state"><h3>{t('noReviews')}</h3></div>
+     <ReviewsPanel v={v}/>
     </TabsContent>
    </Tabs>
   </div>

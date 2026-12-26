@@ -5,6 +5,7 @@ import {demoVenues,isLang,type Venue,type Profile,type AppState,type Surface,typ
 import {AppError} from './errors';
 import {guideAnchorRows,GUIDE_SEED_KEY} from './guide-anchors';
 import {notificationsFor,announcementList} from './notify';
+import {reviewPhoto} from './reviews-server';
 import {bannerImage,liveBanners,managedBanners} from './banners-server';
 import {hotelList,menuIsPublic} from './hotels-server';
 import {cityConfigs,categoryConfigs,subcategoryConfigs,subcategoryEnabled,enabledCategories,cityOpen,type CityRow,type CategoryRow,type SubcategoryRow} from './content-config';
@@ -136,7 +137,7 @@ export async function linkedMedia(url:string,ownerId?:string){
   optionalRows<{payload:{icon?:string}}>('cg_subcategories')
  ]);
  return categoryRows.some(row=>row.payload?.image===url)||
-  subcategoryRows.some(row=>row.payload?.icon===url)||await bannerImage(url);
+  subcategoryRows.some(row=>row.payload?.icon===url)||await bannerImage(url)||await reviewPhoto(url);
 }
 export async function checkVenueMedia(u:Profile,v:{image:string;gallery:string[];services:{image:string}[]}){
  const refs=[...new Set([v.image,...v.gallery,...v.services.map(s=>s.image)].filter(s=>s.startsWith('/api/media/')))];

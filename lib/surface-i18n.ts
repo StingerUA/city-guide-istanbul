@@ -36,7 +36,7 @@ export const surfaceWords:Record<string,[string,string,string]>={
  ownerLocked:['Владелец проекта','Proje sahibi','Project owner'],
  owner_locked:['Права владельца проекта нельзя изменить.','Proje sahibinin yetkileri değiştirilemez.','The project owner’s access cannot be changed.'],
  reviewManagement:['Управление отзывами','Yorum yönetimi','Review management'],
- reviewManagementText:['Отзывы после завершённых бронирований и ответы заведений.','Tamamlanan rezervasyonların yorumları ve işletme yanıtları.','Reviews from completed bookings and business replies.'],
+ reviewManagementText:['Отзывы гостей и ответы заведений.','Misafir yorumları ve işletme yanıtları.','Guest reviews and answers from businesses.'],
  hidden:['Скрыт','Gizli','Hidden'],
  hideReview:['Скрыть отзыв','Yorumu gizle','Hide review'],
  restoreReview:['Опубликовать отзыв','Yorumu yayınla','Publish review'],

@@ -1,13 +1,14 @@
 import {profile,boundedBody,AppError,handleError,sameOrigin} from '@/lib/server';
-import {insert,storageRequest} from '@/lib/supabase/data';
+import {insert,list,storageRequest} from '@/lib/supabase/data';
 import {env} from 'cloudflare:workers';
 import {enforceLimit} from '@/lib/http-security';
 
 export async function POST(req:Request){
  try {
   sameOrigin(req);const u=await profile();
-  if(u.role==='tourist')throw new AppError('forbidden',403);
   await enforceLimit(env.USER_WRITE_RATE_LIMITER,u.id);
+  // Travellers upload only for their reviews: thirty photos a day are plenty.
+  if(u.role==='tourist'&&(await list('cg_uploads',{user_id:'eq.'+u.id,created_at:'gte.'+new Date(Date.now()-86400000).toISOString(),limit:'31'},'id')).length>=30)throw new AppError('photo_limit',429);
   const body=await boundedBody(req,4500000,'image_too_large');
   let form:FormData;
   try{form=await new Request(req.url,{method:'POST',headers:req.headers,body}).formData()}

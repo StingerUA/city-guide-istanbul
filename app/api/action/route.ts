@@ -11,6 +11,8 @@ import {isAdminEmail} from '@/lib/access-policy';
 import {saveHotel,setMenuPublic} from '@/lib/hotels-server';
 import {saveTariff} from '@/lib/taxi-server';
 import {tariffInput} from '@/lib/taxi-input';
+import {reviewInput} from '@/lib/review-input';
+import {deleteReview,saveReview} from '@/lib/reviews-server';
 import {bannerInput} from '@/lib/banner-input';
 import {deleteBanner,saveBanner,setBannerStatus} from '@/lib/banners-server';
 import {categories,languageOptions,istanbulDate,venueLocations,type Venue,type Booking,type Review,type Profile} from '@/lib/model';
@@ -26,7 +28,7 @@ export async function POST(req:Request){try{
  const u=await profile();
  await enforceLimit(env.USER_WRITE_RATE_LIMITER,u.id);
  const input=z.object({
-  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','notificationsSeen','notificationPrefs','announce','deleteAnnouncement','saveHotel','menuAccess','saveTaxi','saveBanner','bannerStatus','deleteBanner']),
+  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','deleteReview','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','notificationsSeen','notificationPrefs','announce','deleteAnnouncement','saveHotel','menuAccess','saveTaxi','saveBanner','bannerStatus','deleteBanner']),
   surface:z.enum(['admin','partner','tourist']).optional(),data:z.unknown()
  }).parse(await jsonBody(req,400000));
  await seed();const now=new Date().toISOString();let result:unknown=null;
@@ -124,19 +126,14 @@ export async function POST(req:Request){try{
   if(b.userId&&b.userId!==u.id)await notify(b.userId,'booking',{event:'booking_'+p.status,bookingId:b.id,venueId:b.venueId,venueName:b.venueName||v.name,date:b.date,time:b.time});
 
  }else if(input.action==='review'){
-  const p=z.object({bookingId:z.string().uuid(),rating:z.number().int().min(1).max(5),
-    text:z.string().trim().min(3).max(2000)}).parse(input.data);
-  const rows=await list<{payload:Booking}>('cg_bookings',
-    {id:'eq.'+p.bookingId,user_id:'eq.'+u.id,status:'eq.completed'});
-  if(!rows.length)throw new AppError('visit_required');
-  const b=rows[0].payload;
-  const existing=await list('cg_reviews',{booking_id:'eq.'+p.bookingId},'id');
-  if(existing.length)throw new AppError('already_reviewed');
-  const r:Review={id:crypto.randomUUID(),venueId:b.venueId,bookingId:b.id,userId:u.id,
-   author:u.name,rating:p.rating,text:p.text,createdAt:now,isDemo:b.isDemo};
-  try{await insert('cg_reviews',[{id:r.id,user_id:u.id,venue_id:r.venueId,
-    booking_id:b.id,payload:r,created_at:now}])}
-  catch(e){if(e instanceof DataError&&e.status===409)throw new AppError('already_reviewed');throw e}
+  // Any signed-in traveller may rate a place they can open, with or without a booking.
+  const p=reviewInput.parse(input.data),v=await venue(p.venueId),settings=await contentSettings();
+  if(v.status!=='published'||!enabledCategories(settings.categories).includes(v.category)||!cityOpen(v.city,settings.cities)||
+     !subcategoryEnabled(v.category,v.subcategory,settings.subcategories))throw new AppError('unavailable');
+  result=await saveReview(p,u,v,now);
+
+ }else if(input.action==='deleteReview'){
+  await deleteReview(z.object({id:z.string().uuid()}).parse(input.data).id,u);
 
  }else if(input.action==='profile'){
   const p=z.object({name:z.string().trim().min(2).max(150),phone:z.string().max(40),
