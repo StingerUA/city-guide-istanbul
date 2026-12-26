@@ -457,6 +457,16 @@ setLang('ru');
   assert.equal((await request('/api/action','partner',{action:'saveVenue',data:{...menuPlace,id:'draft-menu',status:'pending',version:1,approvedAt:'2026-01-01'},surface:'partner'},{origin:partnerOrigin})).status,200);
   assert.equal(tables.cg_venues.find(r=>r.id==='draft-menu').payload.approvedAt,undefined);assert.equal((await request('/api/menu?venue=draft-menu','tourist')).status,404)});
 
+ const tariff=async()=>(await (await status('/api/taxi',undefined,undefined,200)).json());
+ await check('the taxi tariff is public; only an admin changes it, with plain amounts and a YouTube film',async()=>{
+  const old=await tariff();assert.equal(old.rates.yellow.open,71.94);assert.equal(old.version,0);
+  const next={...old,rates:{...old.rates,yellow:{...old.rates.yellow,open:80.5}},video:'https://youtu.be/abcdefghijk'};
+  for(const who of ['tourist','partner'])assert.equal((await action('saveTaxi',next,who)).status,403);
+  assert.equal((await adminAction('saveTaxi',{...next,video:'https://attacker.invalid/watch?v=abcdefghijk'},'admin2')).status,400);
+  assert.equal((await tariff()).version,0);
+  assert.equal((await adminAction('saveTaxi',next,'admin2')).status,200);const saved=await tariff();assert.equal(saved.rates.yellow.open,80.5);assert.equal(saved.version,1);
+  assert.equal((await adminAction('saveTaxi',next,'admin2')).status,409,'an old page cannot overwrite newer amounts')});
+
  const hotelData={version:0,active:true,name:'Otel Deneme',address:'Divanyolu Cad. No: 12',district:'Fatih',lat:41.0082,lng:28.9784,phone:'+90 212 000 00 00',note:'gizli not'};
  await check('the app works before the hotel tables exist',async()=>{
   assert.deepEqual((await (await status('/api/state?surface=admin','admin',undefined,200,{origin:adminOrigin})).json()).hotels,[]);assert.equal((await request('/h/abc234')).status,200)});

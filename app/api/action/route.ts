@@ -9,6 +9,8 @@ import {provinceOf,provinceBySlug,enabledCategories,cityOpen,subcategoryEnabled}
 import {subcategories as defaultSubcategories} from '@/lib/catalog-design';
 import {isAdminEmail} from '@/lib/access-policy';
 import {saveHotel,setMenuPublic} from '@/lib/hotels-server';
+import {saveTariff} from '@/lib/taxi-server';
+import {tariffInput} from '@/lib/taxi-input';
 import {categories,languageOptions,istanbulDate,venueLocations,type Venue,type Booking,type Review,type Profile} from '@/lib/model';
 export const dynamic='force-dynamic';
 
@@ -22,7 +24,7 @@ export async function POST(req:Request){try{
  const u=await profile();
  await enforceLimit(env.USER_WRITE_RATE_LIMITER,u.id);
  const input=z.object({
-  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','notificationsSeen','notificationPrefs','announce','deleteAnnouncement','saveHotel','menuAccess']),
+  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','notificationsSeen','notificationPrefs','announce','deleteAnnouncement','saveHotel','menuAccess','saveTaxi']),
   surface:z.enum(['admin','partner','tourist']).optional(),data:z.unknown()
  }).parse(await jsonBody(req,400000));
  await seed();const now=new Date().toISOString();let result:unknown=null;
@@ -367,8 +369,13 @@ export async function POST(req:Request){try{
   if(u.role!=='admin')throw new AppError('forbidden',403);
   await setMenuPublic(z.object({open:z.boolean()}).parse(input.data).open);
 
+ }else if(input.action==='saveTaxi'){
+  // The official taxi tariff and the tolls behind the price estimate.
+  if(u.role!=='admin')throw new AppError('forbidden',403);
+  await saveTariff(tariffInput.parse(input.data));
+
  }else throw new AppError('invalid_action');
- if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','announce','deleteAnnouncement','saveHotel','menuAccess'].includes(input.action))
+ if(['userRole','venueStatus','moderateReview','feedbackStatus','bookingStatus','saveVenue','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','announce','deleteAnnouncement','saveHotel','menuAccess','saveTaxi'].includes(input.action))
    console.info(JSON.stringify({event:'security_action',action:input.action,actorId:u.id}));
  return Response.json({state:await state(input.surface),result},{headers:{'Cache-Control':'no-store'}});
 }catch(e){if(e instanceof z.ZodError||e instanceof SyntaxError||e instanceof RangeError)

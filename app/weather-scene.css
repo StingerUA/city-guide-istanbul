@@ -1,18 +1,5 @@
-/* City Guide · weather card with Hagia Sophia and animated weather (December 2026).
+/* City Guide · Hagia Sophia with the animated weather behind the weather page (December 2026).
    See components/weather-scene.tsx. Loaded after hero.css. */
-
-.reference-guide .weather-card.has-scene{
- background:#1f2638;color:#fff;align-items:stretch;
- min-height:clamp(152px,34vw + 20px,210px);padding:16px 20px 13px
-}
-.reference-guide .has-scene .weather-content{position:relative;z-index:1;align-items:flex-start;justify-content:space-between;text-shadow:0 1px 10px rgba(6,10,24,.5)}
-.reference-guide .has-scene .weather-content h2,.reference-guide .has-scene .weather-city select{color:#fff}
-.reference-guide .has-scene .weather-city option{color:#1d1d1f}
-.reference-guide .has-scene .weather-value{flex-direction:row;align-items:center;gap:10px;min-height:0}
-.reference-guide .has-scene .weather-value strong{color:#fff;text-shadow:0 2px 16px rgba(6,10,24,.55)}
-.reference-guide .has-scene .weather-credit,.reference-guide .has-scene .weather-error{color:rgba(255,255,255,.84)}
-.reference-guide .has-scene .weather-icon{width:30px;height:30px;flex:0 0 30px;color:#fff;filter:drop-shadow(0 1px 6px rgba(6,10,24,.5))}
-.reference-guide .has-scene .reference-weather-retry{text-shadow:none}
 
 .wx-scene{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none;--wx-pos:100% 50%}
 .wx-scene>*{position:absolute;inset:0}

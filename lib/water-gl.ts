@@ -13,6 +13,8 @@ import {bind,FULLSCREEN,imageTexture,openGL,program,target,type Scene,type View}
 export const HORIZON=.646,SHORE=.674;
 
 const TILE=128,WAVES=30;
+/** Pace of the water: 1 is the speed of real waves, half of it reads calmer behind the text of the home page. */
+const PACE=.5;
 
 const SEA=`#version 300 es
 precision highp float;in vec2 v;out vec4 o;
@@ -123,11 +125,11 @@ export function createWater(canvas:HTMLCanvasElement):Water|null{
    if(!to||gl.isContextLost())return false;
    if(mix<1){if(mixFrom<0)mixFrom=t;mix=Math.min(1,(t-mixFrom)/.8)}
    gl.bindFramebuffer(gl.FRAMEBUFFER,tile.fbo);gl.viewport(0,0,TILE,TILE);
-   sea.use({uTime:t});gl.drawArrays(gl.TRIANGLES,0,3);
+   sea.use({uTime:t*PACE});gl.drawArrays(gl.TRIANGLES,0,3);
    bind(gl,0,tile.texture);gl.generateMipmap(gl.TEXTURE_2D);
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
    bind(gl,1,from||to);bind(gl,2,to);
-   water.use({uTime:t,uMix:mix*mix*(3-2*mix),uAspect:aspect,uNight:night,uView:view});
+   water.use({uTime:t*PACE,uMix:mix*mix*(3-2*mix),uAspect:aspect,uNight:night,uView:view});
    gl.drawArrays(gl.TRIANGLES,0,3);
    if(mix===1&&from){gl.deleteTexture(from);from=null}
    return true;

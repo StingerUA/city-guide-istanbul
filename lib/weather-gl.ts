@@ -58,6 +58,8 @@ const CYCLE=.5,STRIPS=6;// a fresh cloud picture twice a second, drawn in six li
 const PAD=.05;// the cloud picture is a little wider on the side the wind comes from
 const WARM=6;// pictures averaged before the scene is shown
 const SEGMENTS=64;
+/** Pace of the rain drops and their splashes: half the speed of the first version. */
+const RAIN_PACE=.5;
 
 export type Weather=Scene&{set:(fx:WeatherEffect,instantly?:boolean)=>void};
 
@@ -154,7 +156,7 @@ export function createWeather(canvas:HTMLCanvasElement,{photo,mask,phase,date=ne
    const falling=look.rain>.01||look.snow>.01;
    if(falling||flash>0){
     gl.enable(gl.BLEND);
-    const u=h/150,area=Math.max(.6,w*h/52000),common={uSize:[w,h],uTime:t+37,uView:view,uUnit:u};
+    const u=Math.min(h/150,1.9),area=Math.max(.6,w*h/52000),common={uSize:[w,h],uTime:t+37,uView:view,uUnit:u};
     if(flash>0){
      gl.blendFunc(gl.ONE,gl.ONE);gl.blendEquation(gl.MAX);
      bolt.use({uSize:[w,h],uView:view,uLight:flash,uWide:1.05*u,uFirst:0});gl.drawArraysInstanced(gl.TRIANGLES,0,6,split);
@@ -164,8 +166,8 @@ export function createWeather(canvas:HTMLCanvasElement,{photo,mask,phase,date=ne
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     if(look.rain>.01){
      const n=Math.min(700,(60+400*look.rain*look.rain)*area),tone=night?[.70,.74,.84]:[.93,.95,1],slant=.10+.10*look.gust;
-     instances(splash,n,{...common,uWind:slant,uAmount:.55+.35*look.rain,uTone:tone});
-     instances(rain,n,{...common,uWind:slant,uAmount:.62+.38*look.rain,uTone:tone});
+     instances(splash,n,{...common,uTime:(t+37)*RAIN_PACE,uWind:slant,uAmount:.55+.35*look.rain,uTone:tone});
+     instances(rain,n,{...common,uTime:(t+37)*RAIN_PACE,uWind:slant,uAmount:.62+.38*look.rain,uTone:tone});
     }
     if(look.snow>.01)instances(snow,Math.min(640,(70+330*look.snow)*area),{...common,uWind:.16+.14*look.gust,uAmount:1,uTone:night?[.86,.88,.94]:[1,1,1]});
     gl.disable(gl.BLEND);

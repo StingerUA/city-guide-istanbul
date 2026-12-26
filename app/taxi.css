@@ -1,0 +1,126 @@
+/* City Guide · fair taxi (December 2026). See components/taxi-page.tsx and components/admin-taxi.tsx. */
+.taxi-page{display:flex;flex-direction:column;gap:16px}
+.taxi-page h1,.taxi-page h2,.taxi-page p{margin:0}
+.taxi-bar{display:flex;align-items:center;gap:4px;margin-inline:-10px}
+.taxi-bar button{width:46px;height:46px;display:grid;place-items:center;border:0;border-radius:23px;background:none;color:var(--ui-ink);cursor:pointer}
+.taxi-bar button:hover{background:var(--ui-soft)}
+[dir=rtl] .taxi-bar button svg,[dir=rtl] .wxp-bar>button svg{transform:scaleX(-1)}
+.taxi-bar h1{font-size:25px;font-weight:800;letter-spacing:-.02em}
+.taxi-main,.taxi-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+.taxi-route{position:relative;border-radius:22px;background:var(--ui-soft);padding:4px 62px 4px 16px}
+[dir=rtl] .taxi-route{padding:4px 16px 4px 62px}
+.taxi-route>button:not(.taxi-swap){width:100%;min-height:60px;display:flex;align-items:center;gap:14px;padding:6px 0;border:0;background:none;color:var(--ui-ink);font:inherit;text-align:start;cursor:pointer}
+.taxi-route>button:first-child{border-bottom:1px solid color-mix(in srgb,var(--ui-ink) 12%,transparent)}
+.taxi-route span{display:flex;flex-direction:column;min-width:0}
+.taxi-route small{font-size:13px;font-weight:600;color:var(--ui-muted)}
+.taxi-route b{font-size:16.5px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+.taxi-start,.taxi-end{flex:none;width:16px;height:16px;border-radius:50%}
+.taxi-start{border:4px solid var(--ui-ink)}
+.taxi-end{background:var(--cg-deep)}
+.taxi-swap{position:absolute;inset-inline-end:10px;top:50%;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;border:0;border-radius:22px;background:var(--ui-card);color:var(--ui-ink);box-shadow:0 2px 8px rgba(30,20,40,.12);cursor:pointer}
+.taxi-swap:active svg{transform:rotate(180deg)}.taxi-swap svg{transition:transform .25s var(--ease-out,ease)}
+.taxi-sample{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:20px;background:var(--cg-tint)}
+.taxi-sample p{font-size:14.5px;line-height:1.45;font-weight:600}
+
+.taxi-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.taxi-types button{min-height:48px;display:flex;align-items:center;justify-content:center;gap:7px;padding:4px;border:2px solid var(--ui-line);border-radius:16px;background:var(--ui-card);color:var(--ui-ink);font:inherit;font-size:clamp(12.5px,3.5vw,15px);line-height:1.15;font-weight:700;cursor:pointer}
+.taxi-types button[aria-pressed=true]{border-color:var(--cg-deep);background:var(--cg-tint)}
+.taxi-dot{flex:none;width:15px;height:15px;border-radius:5px;border:1px solid rgba(29,27,34,.3)}
+.taxi-dot.yellow{background:#F5C518}.taxi-dot.turquoise{background:#2BB3B1}.taxi-dot.black{background:#1D1B22}
+html[data-mode=dark] .taxi-dot.black{border-color:rgba(255,255,255,.6)}
+
+.taxi-price{display:flex;flex-direction:column;min-height:236px}
+.taxi-price h2{font-size:15px;font-weight:600;color:var(--ui-muted)}
+.taxi-sum{font-size:clamp(46px,14vw,64px);line-height:1.08;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+[dir=rtl] .taxi-sum{text-align:right}
+.taxi-price>small{font-size:14px;color:var(--ui-muted)}
+.taxi-price dl{margin:14px 0 0;font-size:15px;font-weight:600}
+.taxi-price dl div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid var(--ui-line)}
+.taxi-price dl div:last-child{border-bottom:1px solid var(--ui-line)}
+.taxi-price dt{color:var(--ui-muted)}
+.taxi-price dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
+.taxi-toll dt,.taxi-toll dd{color:var(--ui-ink)!important;font-weight:700}
+.taxi-note{padding-top:10px;font-size:14px;line-height:1.5;color:var(--ui-muted)}
+.taxi-state{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:24px 0;font-size:16px;line-height:1.5;font-weight:600}
+p.taxi-state{flex-direction:row;align-items:center}
+
+.taxi-driver{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:26px;background:#1D1B22;color:#fff}
+html[data-mode=dark] .taxi-driver{background:#2B2731}
+.taxi-driver h2{font-size:15px;font-weight:600;color:#D9D3DF}
+.taxi-phrase{font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.taxi-meaning{font-size:15px;line-height:1.45;color:#D9D3DF}
+.taxi-driver>div{display:flex;flex-wrap:wrap;gap:10px;padding-top:4px}
+.taxi-driver button{flex:1 1 auto;min-height:50px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 14px;border:1.5px solid #8A8292;border-radius:999px;background:none;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.taxi-driver .solid{border-color:#fff;background:#fff;color:#1D1B22}
+.taxi-driver button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.driver-screen .taxi-to{white-space:pre-line}
+.driver-screen .taxi-please{padding-top:clamp(14px,3vh,28px);border-top:2px solid #DAD3DC}
+.taxi-video{display:flex;align-items:center;gap:14px;min-height:64px;color:var(--ui-ink);text-decoration:none}
+.taxi-video i{width:60px;height:60px;display:grid;place-items:center;border-radius:18px;background:var(--cg-tint);color:var(--cg-text)}
+.taxi-video b{flex:1;font-size:16px;line-height:1.3}
+.taxi-complain{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px}
+.taxi-foot{font-size:13px;line-height:1.55;color:var(--ui-muted)}
+.taxi-foot a{color:inherit;white-space:nowrap}
+
+/* Where from, where to */
+.taxi-picker,.taxi-complaint{width:min(560px,calc(100vw - 20px))!important;max-width:none!important;max-height:calc(100dvh - 24px);display:flex!important;flex-direction:column;gap:14px;padding:20px!important;border-radius:26px!important}
+.taxi-search{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px 0 16px;border:1.5px solid transparent;border-radius:26px;background:var(--ui-soft);color:var(--ui-muted)}
+.taxi-search:focus-within{border-color:var(--cg-deep);background:var(--ui-card)}
+.taxi-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--ui-ink);font:inherit;font-size:16px}
+.taxi-search button{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:18px;background:none;color:inherit;cursor:pointer}
+.taxi-places{flex:1;min-height:0;overflow-y:auto;margin-inline:-8px;padding-inline:8px;overscroll-behavior:contain}
+.taxi-places h3{margin:16px 0 4px;font-size:14px;font-weight:700;color:var(--ui-muted)}
+.taxi-place{width:100%;min-height:56px;display:flex;align-items:center;gap:13px;padding:6px 8px;border:0;border-radius:16px;background:none;color:var(--ui-ink);font:inherit;text-align:start;cursor:pointer}
+.taxi-place:hover{background:var(--ui-soft)}
+.taxi-place i{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:14px;background:var(--cg-tint);color:var(--cg-text)}
+.taxi-place span{display:flex;flex-direction:column;min-width:0}
+.taxi-place b{font-size:16px;line-height:1.3;font-weight:700}
+.taxi-place small{font-size:13.5px;line-height:1.35;color:var(--ui-muted)}
+.taxi-none{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px 8px}
+.taxi-none .button{display:inline-flex;align-items:center;gap:8px}
+.taxi-map{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto}
+.taxi-map p{margin:0;font-size:15px;color:var(--ui-muted)}
+.taxi-map-actions{display:grid;grid-template-columns:auto 1fr;gap:10px}
+
+/* Complaint */
+.taxi-form{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;margin-inline:-4px;padding-inline:4px}
+.taxi-form .field input{width:100%;min-height:50px;padding:0 15px;border:1.5px solid var(--ui-line);border-radius:15px;background:var(--ui-card);color:var(--ui-ink);font:inherit;font-size:17px}
+.taxi-form .field input:focus{outline:0;border-color:var(--cg-deep)}
+.taxi-form .field input[aria-invalid=true]{border-color:#C4502E}
+.taxi-form .field small{font-size:13.5px;line-height:1.4;color:#B0431F}
+html[data-mode=dark] .taxi-form .field small{color:#FFA98B}
+.taxi-form fieldset{margin:0;padding:0;border:0;min-width:0}
+.taxi-form legend{padding:0 0 8px;font-size:14px;font-weight:700}
+.taxi-reasons{display:flex;flex-wrap:wrap;gap:8px}
+.taxi-reasons button{min-height:44px;padding:8px 15px;border:1.5px solid var(--ui-line);border-radius:999px;background:var(--ui-card);color:var(--ui-ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.taxi-reasons button[aria-pressed=true]{border-color:var(--cg-deep);background:var(--cg-tint);color:var(--cg-on-tint);font-weight:700}
+.taxi-form-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.taxi-form details summary{display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:14.5px;font-weight:700;color:var(--cg-text);cursor:pointer;list-style:none}
+.taxi-form details summary::-webkit-details-marker{display:none}
+.taxi-form details[open] summary svg{transform:rotate(90deg)}
+.taxi-form pre{margin:6px 0 0;padding:14px;border-radius:16px;background:var(--ui-soft);font:inherit;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.taxi-send{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.taxi-send .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding-inline:12px;line-height:1.2;text-align:center;text-decoration:none}
+.taxi-send .button.primary{grid-column:1/-1}
+.taxi-send .off{opacity:.5;pointer-events:none}
+
+/* Phones: the page has its own bar with a way back */
+@media (max-width:1099px){.view-taxi>.tourist-header{display:none}.reference-guide.view-taxi .tourist-content{padding-top:calc(8px + env(safe-area-inset-top))}}
+@media (min-width:900px){
+ .taxi-page{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+ .taxi-bar{grid-column:1/-1}
+ .taxi-price dl{font-size:16px}
+}
+
+/* Admin */
+.taxi-admin{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.taxi-admin>.panel{width:100%}
+.taxi-admin h2{margin:0 0 12px;font-size:18px;font-weight:800}
+.taxi-admin fieldset{margin:18px 0 0;padding:0;border:0;min-width:0}
+.taxi-admin legend{display:flex;align-items:center;gap:9px;padding:0 0 8px;font-size:16px;font-weight:800}
+.taxi-admin fieldset>div,.taxi-admin-tolls{align-items:end;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.taxi-admin-tolls{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:14px}
+.taxi-admin .taxi-admin-date{max-width:260px}
+.taxi-admin-warn{margin:0 0 14px;padding:11px 14px;border-radius:14px;background:var(--warn-bg);color:var(--warn-ink);font-weight:700}
+.taxi-admin>.button{display:inline-flex;align-items:center;gap:8px}

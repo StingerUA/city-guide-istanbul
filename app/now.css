@@ -1,0 +1,133 @@
+/* City Guide · "Now" home page (December 2026): headline and degrees over the bridge, three ideas for this
+   hour, quick actions, bottom menu with labels. Loaded after hero.css and responsive.css. */
+
+/* ---------- Header over the bridge ---------- */
+.reference-guide.reference-home .tourist-header.has-hero{
+ display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;align-content:space-between;gap:12px;
+ min-height:clamp(272px,34vw + 142px,360px);padding-bottom:42px
+}
+.has-hero>.tourist-brand{margin-inline-end:auto}
+.has-hero>.tourist-header-actions{gap:8px}
+.reference-guide .has-hero .tourist-wordmark{font-size:40px}
+/* the lower part of the photo gets darker, so the headline reads on bright water too */
+.bridge-backdrop::before{content:'';position:absolute;z-index:2;inset:0;background:linear-gradient(180deg,rgba(12,12,34,0) 38%,rgba(12,12,34,.30) 60%,rgba(12,12,34,.66) 100%)}
+.now-degrees{min-width:60px;height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:22px;background:rgba(18,18,44,.42);color:#fff;font:inherit;font-size:19px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s,transform .2s}
+.now-degrees:hover{background:rgba(18,18,44,.6)}
+.now-degrees:active{transform:scale(.95)}
+.now-degrees:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.now-headline{flex:1 0 100%;min-height:62px;color:#fff;text-shadow:0 1px 14px rgba(8,8,28,.55)}
+.now-headline h1{margin:0;font-size:clamp(27px,7.6vw,38px);line-height:1.12;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.now-headline p{margin:6px 0 0;font-size:14.5px;line-height:1.35;font-weight:600}
+
+/* ---------- Ideas ---------- */
+.reference-guide.reference-home .tourist-content{gap:20px;padding-top:4px}
+.now-ideas{display:flex;flex-direction:column;gap:12px;min-width:0}
+.now-ideas h2{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--ui-ink)}
+.now-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.now-head button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 4px;border:0;background:none;color:var(--cg-text);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.now-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+.now-cards>button{border:0;padding:0;background:none;color:var(--ui-ink);font:inherit;text-align:start;cursor:pointer;min-width:0}
+.now-cards>button:focus-visible{outline:3px solid var(--cg-pale);outline-offset:4px;border-radius:18px}
+.now-main{grid-column:1/-1}
+.now-cards>.now-main{display:flex;align-items:center;gap:15px;padding:10px;border-radius:24px;background:var(--cg-tint)}
+.now-cards>.now-small{display:flex;flex-direction:column;gap:9px}
+.now-photo{position:relative;display:grid;place-items:center;overflow:hidden;background:var(--ui-soft);color:var(--ui-muted)}
+.now-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease-out,ease)}
+.now-photo em{position:absolute;inset-inline-start:7px;top:7px;padding:3px 8px;border-radius:9px;background:rgba(20,16,30,.72);color:#fff;font-size:11px;line-height:1.3;font-style:normal;font-weight:700}
+.now-main .now-photo{flex:0 0 38%;max-width:220px;height:142px;border-radius:17px}
+.now-small .now-photo{height:112px;border-radius:17px}
+.now-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.now-text small{font-size:13px;line-height:1.35;font-weight:600;color:var(--ui-muted)}
+.now-text b{font-size:15.5px;line-height:1.25;font-weight:800;letter-spacing:-.01em;overflow-wrap:break-word}
+.now-text span{font-size:13.5px;line-height:1.4;font-weight:500;color:var(--ui-muted)}
+.now-main .now-text{gap:6px;padding-inline-end:6px}
+.now-main .now-text small{font-weight:700;color:var(--cg-on-tint)}
+.now-main .now-text b{font-size:20px;line-height:1.2;letter-spacing:-.02em}
+.now-main .now-text span{font-size:14.5px;color:var(--ui-ink);opacity:.8}
+.now-locate{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--cg-text);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.now-credit{display:flex;align-items:center;gap:5px;margin:0;font-size:11.5px;line-height:1.4;color:var(--ui-muted)}
+.now-credit svg{flex:none}
+.now-main.ghost,.now-small.ghost{border-radius:24px;background:var(--ui-soft);animation:now-wait 1.4s ease-in-out infinite alternate}
+.now-main.ghost{height:162px}.now-small.ghost{height:186px;border-radius:17px}
+@keyframes now-wait{to{opacity:.55}}
+@media (hover:hover){.now-cards>button:hover .now-photo img{transform:scale(1.035)}}
+@media (prefers-reduced-motion:no-preference){.now-cards>button{animation:cg-fade .35s var(--ease-out,ease) backwards}.now-cards>button:nth-child(2){animation-delay:.05s}.now-cards>button:nth-child(3){animation-delay:.1s}}
+
+/* ---------- Quick actions: one row that scrolls sideways ---------- */
+.now-quick{display:flex;gap:9px;margin-inline:-20px;padding:2px 20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.now-quick::-webkit-scrollbar{display:none}
+.now-quick button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 17px;border:1px solid var(--ui-line);border-radius:999px;background:var(--ui-card);color:var(--ui-ink);font:inherit;font-size:14.5px;font-weight:700;white-space:nowrap;cursor:pointer;transition:background .2s,transform .2s}
+.now-quick button:first-child{border-color:transparent;background:var(--cg-deep);color:#fff}
+.now-quick button:not(:first-child) svg{color:var(--cg-text)}
+.now-quick button:hover{background:var(--ui-soft)}
+.now-quick button:first-child:hover{background:var(--cg-deep);filter:brightness(1.07)}
+.now-quick button:active{transform:scale(.97)}
+
+/* ---------- Bottom menu with labels ---------- */
+.reference-guide .reference-navigation.tourist-navigation{height:72px;padding:0 8px;gap:0;border-radius:26px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.reference-guide .reference-navigation>button,.reference-guide .reference-navigation>button.active,.reference-guide .reference-navigation>button[aria-current=page]:not(.reference-home-pin){width:auto;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:20px;background:none}
+.reference-guide .reference-navigation>button.active{color:var(--cg-text)}
+.reference-guide .reference-navigation>button>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;line-height:1.2;font-weight:700}
+.reference-guide .reference-navigation>button.active>span{font-weight:800}
+.reference-guide .reference-navigation>button.active>svg{stroke-width:2.4}
+.reference-guide .reference-navigation>.reference-home-pin,.reference-guide .reference-navigation.tourist-navigation[data-compact]>.reference-home-pin{width:auto;height:64px;flex:none;margin:0;border:0;border-radius:20px;background:none;box-shadow:none;justify-content:flex-end;padding-bottom:9px;transform:none}
+.reference-guide .reference-navigation>.reference-home-pin>i{width:54px;height:54px;flex:none;margin-top:-26px;display:grid;place-items:center;border:4px solid var(--ui-bg);border-radius:50%;background:var(--cg-deep);box-shadow:0 6px 16px color-mix(in srgb,var(--cg-deep) 34%,transparent)}
+.reference-guide .reference-navigation>.reference-home-pin>i img{width:26px;height:26px;object-fit:contain}
+.reference-guide .reference-navigation>.reference-home-pin[aria-current=page]{box-shadow:none;color:var(--cg-text)}
+.reference-guide .reference-navigation>.reference-home-pin:active{transform:none}
+.reference-guide .reference-navigation>.reference-home-pin:active>i{transform:scale(.93)}
+
+/* ---------- Map and walks tabs ---------- */
+.view-map .map-layout .venue-geo-map-frame,.view-map .map-frame .venue-geo-map{min-height:0}
+.routes-page{display:flex;flex-direction:column;gap:18px}
+.routes-page>h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.routes-page .worship-routes-heading h2{display:none}
+.routes-page .worship-routes-row{display:grid;grid-template-columns:1fr;gap:12px;overflow:visible;margin:0;padding:0}
+.routes-page .worship-route-card{width:auto;max-width:none;min-width:0}
+.routes-locked{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:22px;border-radius:26px;background:var(--cg-tint);color:var(--ui-ink)}
+.routes-locked svg{color:var(--cg-text)}
+.routes-locked p{margin:0;font-size:17px;line-height:1.5;font-weight:600}
+@media (min-width:640px){.routes-page .worship-routes-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- Small phones ---------- */
+@media (max-width:359px){
+ .now-main .now-photo{flex-basis:34%;height:128px}
+ .reference-guide .has-hero .tourist-brand-mark{display:none}
+ .reference-guide .reference-navigation>button>span{font-size:10.5px}
+}
+
+/* ---------- Computers ---------- */
+@media (min-width:1100px){
+ .reference-guide .reference-navigation.tourist-navigation{display:none}
+ .tourist-header>.tourist-desktop-nav{gap:2px}
+ .reference-guide.reference-home .tourist-header.has-hero{flex-wrap:wrap;column-gap:18px;padding-inline:max(40px,calc((100vw - 1200px)/2 + 40px));min-height:clamp(400px,29vw,580px);padding-bottom:58px;row-gap:0}
+ .has-hero>.tourist-desktop-nav{margin-inline-end:auto}
+ .has-hero>.tourist-brand{margin-inline-end:0}
+ .now-headline h1{font-size:clamp(44px,4vw,64px)}
+ .now-headline p{font-size:18px;margin-top:10px}
+ .reference-guide.reference-home .tourist-content{display:flex;flex-direction:column;align-items:stretch;gap:30px;padding-top:8px}
+ .now-ideas h2{font-size:26px}
+ .now-cards{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr) minmax(0,1fr);gap:22px}
+ .now-main{grid-column:auto}
+ .now-cards>.now-main{align-items:stretch;gap:24px;padding:14px;border-radius:30px}
+ .now-main .now-photo{flex:0 0 52%;max-width:none;height:272px;border-radius:20px}
+ .now-main .now-text{justify-content:center;gap:10px;padding-inline-end:14px}
+ .now-main .now-text small{font-size:15px}.now-main .now-text b{font-size:28px}.now-main .now-text span{font-size:16px}
+ .now-small .now-photo{height:204px;border-radius:22px}
+ .now-small .now-text b{font-size:18px}
+ .now-main.ghost{height:300px}.now-small.ghost{height:300px}
+ .now-quick{margin-inline:0;padding-inline:0;flex-wrap:wrap}
+ .reference-guide.reference-home .tourist-content>.tourist-search{max-width:720px}
+ .routes-page .worship-routes-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:1100px) and (max-width:1339px){
+ .tourist-header .tourist-wordmark{display:none}
+ .tourist-header .tourist-desktop-nav button{padding-inline:9px}
+ .now-main .now-photo{flex-basis:44%}
+ .now-main .now-text b{font-size:22px}
+}
+@media (min-width:1340px){
+ .has-hero .tourist-desktop-nav button{padding-inline:8px;font-size:14.5px}
+ .reference-guide.reference-home .tourist-header.has-hero{column-gap:12px}
+}
+@media (max-width:359px){.reference-guide .reference-navigation>button>span{font-size:9.8px;letter-spacing:-.02em}}

@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {Download,Loader2,Maximize2,Phone,X} from 'lucide-react';
 import {createPortal} from 'react-dom';
 import type {HotelCard} from '@/lib/hotels';
@@ -10,8 +10,8 @@ export function hotelAddress(h:Pick<HotelCard,'address'|'district'>){
  const low=(s:string)=>s.toLocaleLowerCase('tr');
  return h.district&&!low(h.address).includes(low(h.district))?h.address+', '+h.district:h.address;
 }
-/** The hotel address for a taxi driver on the whole screen: Turkish text, very large, nothing else around it. */
-export function DriverScreen({hotel,lang,onClose}:{hotel:HotelCard;lang:Lang;onClose:()=>void}){
+/** Something for the taxi driver on the whole screen: Turkish text, very large, nothing else around it. The screen stays on. */
+export function DriverSheet({label,meaning,lang,onClose,children}:{label:string;meaning?:string;lang:Lang;onClose:()=>void;children:React.ReactNode}){
  useEffect(()=>{
   const key=(e:KeyboardEvent)=>{if(e.key==='Escape')onClose()};
   window.addEventListener('keydown',key);
@@ -20,16 +20,20 @@ export function DriverScreen({hotel,lang,onClose}:{hotel:HotelCard;lang:Lang;onC
   const overflow=document.body.style.overflow;document.body.style.overflow='hidden';
   return()=>{window.removeEventListener('keydown',key);document.body.style.overflow=overflow;void lock?.release().catch(()=>{})};
  },[onClose]);
- return createPortal(<div className="driver-screen" role="dialog" aria-modal="true" aria-label={qt('driver_title',lang)}>
+ return createPortal(<div className="driver-screen" role="dialog" aria-modal="true" aria-label={label}>
   <button type="button" className="driver-close" onClick={onClose} aria-label={qt('close',lang)} autoFocus><X size={28}/></button>
-  <div lang="tr" dir="ltr">
-   <p className="driver-phrase">{DRIVER_PHRASE}</p>
-   <p className="driver-hotel">{hotel.name}</p>
-   <p className="driver-address">{hotelAddress(hotel)}</p>
-   {hotel.phone&&<a className="driver-phone" href={'tel:'+hotel.phone.replace(/[^+\d]/g,'')}><Phone size={24} aria-hidden="true"/>{hotel.phone}</a>}
-  </div>
-  <p className="driver-meaning">{lang!=='tr'&&qt('driver_meaning',lang)}</p>
+  <div lang="tr" dir="ltr">{children}</div>
+  <p className="driver-meaning">{meaning}</p>
  </div>,document.body);
+}
+/** The hotel address for a taxi driver. */
+export function DriverScreen({hotel,lang,onClose}:{hotel:HotelCard;lang:Lang;onClose:()=>void}){
+ return <DriverSheet label={qt('driver_title',lang)} meaning={lang!=='tr'?qt('driver_meaning',lang):undefined} lang={lang} onClose={onClose}>
+  <p className="driver-phrase">{DRIVER_PHRASE}</p>
+  <p className="driver-hotel">{hotel.name}</p>
+  <p className="driver-address">{hotelAddress(hotel)}</p>
+  {hotel.phone&&<a className="driver-phone" href={'tel:'+hotel.phone.replace(/[^+\d]/g,'')}><Phone size={24} aria-hidden="true"/>{hotel.phone}</a>}
+ </DriverSheet>;
 }
 /** The pink card of the hotel page. */
 export function DriverCard({hotel,lang}:{hotel:HotelCard;lang:Lang}){
