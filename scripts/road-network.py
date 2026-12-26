@@ -72,7 +72,7 @@ class Roads(osmium.SimpleHandler):
         toll = t.get('toll') == 'yes'
         self.ways.append((points, kind, one, toll))
         for (_, la, lo), (_, lb, lp) in zip(points, points[1:]):
-            c = cross((la, lo), (lb, lp))
+            c = kind < 2 and cross((la, lo), (lb, lp))
             if c:
                 self.names[c].add((t.get('name') or t.get('bridge:name') or t.get('tunnel:name') or '?', t.get('highway'), t.get('ref', '')))
 
@@ -100,7 +100,7 @@ def main(source, target):
         start, length, over = points[0], 0.0, 0
         for p, q in zip(points, points[1:]):
             length += metres(p[1:], q[1:])
-            over = over or cross(p[1:], q[1:])
+            over = over or (cross(p[1:], q[1:]) if kind < 2 else 0)  # shore streets may touch the line
             if uses[q[0]] >= 2:
                 edge = (length, kind, toll, over)
                 add(start[0], q[0], edge)
