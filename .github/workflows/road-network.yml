@@ -1,0 +1,43 @@
+name: Build taxi road network
+# Builds the small road network of İstanbul behind the taxi price estimate (scripts/road-network.py)
+# from OpenStreetMap data (Geofabrik's daily Türkiye extract) and commits it back to the same roads/**
+# branch for review. Nothing here touches main or deploys. Run it again when roads change (once or
+# twice a year is enough): push to a roads/** branch or start it by hand on one.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['roads/**']
+    paths: ['scripts/road-network.py', '.github/workflows/road-network.yml']
+permissions:
+  contents: write
+concurrency:
+  group: road-network
+  cancel-in-progress: true
+jobs:
+  roads:
+    if: startsWith(github.ref, 'refs/heads/roads/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool > /dev/null
+          python3 -m pip install -q --user --break-system-packages osmium
+      - name: Download the Türkiye extract and cut İstanbul's roads
+        run: |
+          curl -fsSL -o /tmp/turkey-latest.osm.pbf https://download.geofabrik.de/europe/turkey-latest.osm.pbf
+          curl -fsSL https://download.geofabrik.de/europe/turkey-latest.osm.pbf.md5 | sed 's# .*#  /tmp/turkey-latest.osm.pbf#' | md5sum -c -
+          osmium extract -b 27.97,40.78,29.95,41.62 /tmp/turkey-latest.osm.pbf -o /tmp/istanbul.osm.pbf
+          osmium tags-filter /tmp/istanbul.osm.pbf w/highway=motorway,trunk,primary,secondary,tertiary,unclassified,residential,living_street,motorway_link,trunk_link,primary_link,secondary_link,tertiary_link -o /tmp/roads.osm.pbf
+          osmium fileinfo -e /tmp/roads.osm.pbf | grep -E 'Number of (nodes|ways)|Timestamps|Last'
+      - run: |
+          mkdir -p public/map/roads
+          python3 scripts/road-network.py /tmp/roads.osm.pbf public/map/roads/istanbul-roads.bin
+      - name: Commit the network to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/map/roads
+          git diff --cached --quiet && exit 0
+          git commit -q -m "İstanbul road network for the taxi estimate (automated)"
+          git push origin HEAD:${{ github.ref_name }}
