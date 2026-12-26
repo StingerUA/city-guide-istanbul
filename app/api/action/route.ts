@@ -11,6 +11,8 @@ import {isAdminEmail} from '@/lib/access-policy';
 import {saveHotel,setMenuPublic} from '@/lib/hotels-server';
 import {saveTariff} from '@/lib/taxi-server';
 import {tariffInput} from '@/lib/taxi-input';
+import {bannerInput} from '@/lib/banner-input';
+import {deleteBanner,saveBanner,setBannerStatus} from '@/lib/banners-server';
 import {categories,languageOptions,istanbulDate,venueLocations,type Venue,type Booking,type Review,type Profile} from '@/lib/model';
 export const dynamic='force-dynamic';
 
@@ -24,7 +26,7 @@ export async function POST(req:Request){try{
  const u=await profile();
  await enforceLimit(env.USER_WRITE_RATE_LIMITER,u.id);
  const input=z.object({
-  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','notificationsSeen','notificationPrefs','announce','deleteAnnouncement','saveHotel','menuAccess','saveTaxi']),
+  action:z.enum(['saveVenue','favorite','book','bookingStatus','review','profile','feedback','venueStatus','userRole','moderateReview','reviewReply','feedbackStatus','partnerRequest','partnerDecision','saveCity','saveCategory','categoryOrder','saveSubcategory','subcategoryOrder','notificationsSeen','notificationPrefs','announce','deleteAnnouncement','saveHotel','menuAccess','saveTaxi','saveBanner','bannerStatus','deleteBanner']),
   surface:z.enum(['admin','partner','tourist']).optional(),data:z.unknown()
  }).parse(await jsonBody(req,400000));
  await seed();const now=new Date().toISOString();let result:unknown=null;
@@ -255,6 +257,20 @@ export async function POST(req:Request){try{
  }else if(input.action==='notificationPrefs'){
   const p=z.object({booking:z.boolean(),support:z.boolean(),review:z.boolean(),news:z.boolean()}).parse(input.data);
   failConflict(await patch('cg_users',{id:'eq.'+u.id},{payload:{...u,notifyPrefs:p}}));
+
+ }else if(input.action==='saveBanner'||input.action==='bannerStatus'||input.action==='deleteBanner'){
+  if(u.role==='tourist')throw new AppError('forbidden',403);
+  const who={id:u.id,admin:u.role==='admin'&&input.surface!=='partner'};
+  if(input.action==='saveBanner'){
+   const b=bannerInput.parse(input.data),v=await venue(b.venueId);
+   if(!who.admin&&v.ownerId!==u.id)throw new AppError('forbidden',403);
+   if(v.status!=='published'||v.isDemo)throw new AppError('unavailable');
+   if(b.image!==v.image)await checkVenueMedia(u,{image:b.image,gallery:[],services:[]});
+   result=await saveBanner(b,who,v.ownerId,now);
+  }else if(input.action==='bannerStatus'){
+   const p=z.object({id:z.string().uuid(),version:z.number().int().min(1),status:z.enum(['published','rejected','archived'])}).parse(input.data);
+   await setBannerStatus(p.id,p.version,p.status,who,now);
+  }else await deleteBanner(z.object({id:z.string().uuid()}).parse(input.data).id,who);
 
  }else if(input.action==='announce'){
   // An announcement reaches everyone who keeps "News and announcements" on.

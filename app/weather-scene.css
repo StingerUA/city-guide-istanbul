@@ -1,13 +1,15 @@
 /* City Guide · Hagia Sophia with the animated weather behind the weather page (December 2026).
    See components/weather-scene.tsx. Loaded after hero.css. */
 
-.wx-scene{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none;--wx-pos:100% 50%}
+.wx-scene{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none}
 .wx-scene>*{position:absolute;inset:0}
+/* the whole sight fits the width of the phone; its height follows from the 21:9 picture */
+.wx-scene>.wx-photo{inset:auto;top:var(--photo-top,0px);width:calc(100% / var(--part,1));aspect-ratio:1440/617;left:calc(-100% * var(--from,0) / var(--part,1))}
 .wx-scene canvas{width:100%;height:100%;display:block}
 
 /* the photo: seen until the live scene is ready, and on devices without graphics support,
    where it is greyed to match the weather */
-.wx-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--wx-pos);opacity:0;
+.wx-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
  transition:opacity .8s var(--ease-out,ease),filter 1s ease}
 .wx-photo img.ready{opacity:1}
 .wx-scene[data-sky=cloudy] .wx-photo img{filter:saturate(.85) brightness(.93)}
@@ -23,4 +25,3 @@
 /* keeps the city name and temperature readable on any sky, also on white clouds */
 .wx-scrim{background:radial-gradient(120% 150% at 0 42%,rgba(8,14,32,.50),rgba(8,14,32,.26) 34%,rgba(8,14,32,0) 58%)}
 
-@media (min-width:600px){.wx-scene{--wx-pos:100% 42%}}

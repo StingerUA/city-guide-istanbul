@@ -37,7 +37,7 @@ function Title({title,text,action}:{title:string;text:string;action?:React.React
 function Field({label,children,className=''}:{label:string;children:React.ReactNode;className?:string}){
  return <label className={'field '+className}><span>{label}</span>{children}</label>;
 }
-function CoverPicker({value,onChange,lang,t}:{value:string;onChange:(v:string)=>void;lang:Lang;t:Translate}){
+export function CoverPicker({value,onChange,lang,t}:{value:string;onChange:(v:string)=>void;lang:Lang;t:Translate}){
  const [loading,setLoading]=useState(false);
  async function pick(e:React.ChangeEvent<HTMLInputElement>){
   const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(!file)return;

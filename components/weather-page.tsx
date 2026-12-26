@@ -10,6 +10,7 @@ import {dayPhase,sunTimes} from '@/lib/sun-time';
 import {weatherEffect,type WeatherEffect} from '@/lib/weather-effect';
 import {local,rainTurn,wet,type Forecast,type WeatherDay} from '@/lib/weather-forecast';
 import {moonPhase} from '@/lib/weather-gl';
+import {LANDMARKS,takeLandmark} from '@/lib/landmarks';
 
 type City={slug:string;name:string;lat:number;lng:number};
 export function conditionKey(e:WeatherEffect):NowWord{
@@ -33,11 +34,12 @@ const warmth=(t:number)=>{const i=WARMTH.findIndex(([v])=>v>=t);if(i<=0)return W
 /** The weather on the whole screen: Hagia Sophia under the real sky, the next two days by the hour, the week and every figure. */
 export function WeatherPage({lang,name,cities,setCity,lat,lng,state,onBack,retryLabel,failedLabel,cityLabel}:{lang:Lang;name:string;cities:City[];setCity:(v:string)=>void;lat:number;lng:number;state:ForecastState;onBack:()=>void;retryLabel:string;failedLabel:string;cityLabel:string}){
  const [now,setNow]=useState(()=>Date.now());
+ const [landmark,setLandmark]=useState(LANDMARKS[0]);useEffect(()=>setLandmark(takeLandmark()),[]);
  useEffect(()=>{const id=window.setInterval(()=>setNow(Date.now()),60000);return()=>window.clearInterval(id)},[]);
  const {forecast:f,failed,retry}=state,phase=dayPhase(new Date(now)),effect=f?weatherEffect(f.symbol):null,today=f?.days[0];
  const grey=!!effect&&(effect.precip!=='none'||effect.thunder||['cloudy','overcast','fog'].includes(effect.sky));
  return <div className="wxp" data-phase={phase} data-grey={grey?'':undefined}>
-  <div className="wxp-sky"><WeatherScene phase={phase} effect={effect}/></div>
+  <div className="wxp-sky"><WeatherScene key={landmark.id} phase={phase} effect={effect} landmark={landmark}/></div>
   <header className="wxp-bar"><button type="button" onClick={onBack} aria-label={nt('back',lang)}><ChevronLeft size={26}/></button>
    {cities.length>1?<label className="wxp-city"><span className="sr-only">{cityLabel}</span><select value={name} onChange={e=>setCity(e.target.value)}>{cities.map(c=><option key={c.slug} value={c.name}>{c.name}</option>)}</select><ChevronDown size={18} aria-hidden="true"/></label>:<h1 className="wxp-city">{name}</h1>}</header>
   {f&&effect&&today?<div className="wxp-body">

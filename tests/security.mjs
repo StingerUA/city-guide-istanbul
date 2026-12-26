@@ -467,6 +467,23 @@ setLang('ru');
   assert.equal((await adminAction('saveTaxi',next,'admin2')).status,200);const saved=await tariff();assert.equal(saved.rates.yellow.open,80.5);assert.equal(saved.version,1);
   assert.equal((await adminAction('saveTaxi',next,'admin2')).status,409,'an old page cannot overwrite newer amounts')});
 
+ await check('banners: a partner only for an own place and only after approval; travellers see running ones',async()=>{
+  assert.equal((await touristState()).banners.length,0,'works before the table exists');tables.cg_banners=[];
+  tables.cg_venues.push({id:'banner-place',owner_id:uid.partner,status:'published',version:1,payload:{...venue,id:'banner-place',category:'restaurant',ownerId:uid.partner,isDemo:false}});
+  const day=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10),b={version:0,venueId:'banner-place',title:{tr:'Balık menüsü'},text:{},image:'/images/seafood.webp',from:day(-1),until:day(5)};
+  assert.equal((await action('saveBanner',b,'tourist')).status,403);
+  assert.equal((await action('saveBanner',{...b,venueId:'private-venue'},'partner')).status,403);
+  assert.equal((await action('saveBanner',{...b,image:'https://attacker.invalid/x.png'},'partner')).status,400);
+  assert.equal((await action('saveBanner',b,'partner')).status,200);
+  const row=()=>tables.cg_banners[0];assert.equal(row().status,'pending');assert.equal(row().owner_id,uid.partner);assert.equal((await touristState()).banners.length,0);
+  assert.equal((await action('bannerStatus',{id:row().id,version:1,status:'published'},'partner')).status,403,'a partner cannot approve');
+  assert.equal((await adminAction('bannerStatus',{id:row().id,version:1,status:'published'},'admin2')).status,200);
+  const seen=(await touristState()).banners;assert.equal(seen.length,1);assert.equal(seen[0].ownerId,undefined);
+  row().ends_on=day(-1);assert.equal((await touristState()).banners.length,0,'ended');row().ends_on=day(5);
+  assert.equal((await action('saveBanner',{...b,id:row().id,version:2,title:{tr:'Yeni'}},'partner')).status,200);assert.equal(row().status,'pending','a change is reviewed again');
+  assert.equal((await adminAction('bannerStatus',{id:row().id,version:2,status:'published'},'admin2')).status,409);
+  assert.equal((await action('deleteBanner',{id:row().id},'partner')).status,200);assert.equal(tables.cg_banners.length,0);tables.cg_venues=tables.cg_venues.filter(v=>v.id!=='banner-place')});
+
  const hotelData={version:0,active:true,name:'Otel Deneme',address:'Divanyolu Cad. No: 12',district:'Fatih',lat:41.0082,lng:28.9784,phone:'+90 212 000 00 00',note:'gizli not'};
  await check('the app works before the hotel tables exist',async()=>{
   assert.deepEqual((await (await status('/api/state?surface=admin','admin',undefined,200,{origin:adminOrigin})).json()).hotels,[]);assert.equal((await request('/h/abc234')).status,200)});

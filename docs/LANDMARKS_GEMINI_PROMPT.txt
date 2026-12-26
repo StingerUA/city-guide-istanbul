@@ -1,0 +1,38 @@
+TASK: create 20 photorealistic images for the weather screen of a city guide app: 4 landmarks of Istanbul x 5 times of day. Work through the whole list on your own, one image at a time, and do not stop until all 20 are finished. Do not make collages or grids: every image is a separate file.
+
+The attached picture (Hagia Sophia at noon) is the STYLE AND COMPOSITION REFERENCE. Match its realism, lens, sharpness, distance and the way the building stands in the frame. Do not copy the building itself.
+
+LANDMARKS (id = file name)
+1. galata - Galata Tower: the round stone tower with its two rows of arched windows, the balcony and the grey conical roof with a finial, rising above the roofs of old Galata houses.
+2. kiz-kulesi - Maiden's Tower (Kiz Kulesi): the small white tower with its dome-shaped lead roof and flagpole on its tiny islet in the Bosphorus, calm water in front, a low distant shoreline behind.
+3. sultanahmet - Blue Mosque (Sultan Ahmed Mosque): the cascade of grey domes and all SIX slender minarets, every minaret complete from base to tip, seen from the park side.
+4. dolmabahce - Dolmabahce Palace seen from the Bosphorus: the long white marble waterfront facade with its central ceremonial hall and the sea gate, water in front.
+
+TIMES OF DAY (for every landmark)
+- dawn: about 25 minutes before sunrise, deep blue to soft pink sky, no lamps or only a few faint ones.
+- morning: about one hour after sunrise, pale blue sky with a warm cream horizon, soft light from the left.
+- noon: clear saturated blue sky, bright neutral daylight from the upper left.
+- evening: golden hour just before sunset, violet to orange sky, warm light from the left.
+- night: almost black blue sky, the building lit by its warm architectural floodlights.
+
+COMPOSITION, THE SAME IN ALL 20 IMAGES
+- Aspect ratio 21:9, landscape, the highest resolution available (at least 2880 x 1234).
+- The landmark stands in the RIGHT part of the frame: the whole of it between 48% and 96% of the width. Nothing of it is cropped, not even the tips of spires, minarets, roofs or flagpoles.
+- Its highest point is about 22% below the top edge. Its base is about 12% above the bottom edge.
+- The LEFT 45% of the frame is open, empty sky above a low line of trees, roofs or water no higher than the lowest quarter of the frame. Text will be placed there.
+- Eye-level or slightly raised viewpoint, straight verticals, no fisheye.
+
+SAME CAMERA RULE (most important)
+For each landmark make the NOON image first. Then make dawn, morning, evening and night by EDITING THAT NOON IMAGE: change only the light, the colour of the sky and the lamps. Camera position, framing, building, trees, roofs and shoreline must stay in exactly the same pixels, because the app fades one image into the next.
+
+SKY RULE
+The sky must be a perfectly smooth, empty gradient: NO clouds, NO sun disc, NO moon, NO stars, NO birds, NO planes, NO fog, NO rain. The app draws the weather, the sun and the moon itself.
+
+NEVER
+No people in the foreground, no cars, no boats close to the camera, no text, no logos, no watermark, no frame, no invented towers, domes or minarets. The architecture must be true to the real building.
+
+FILES
+Name every image <id>-<time>.png, for example galata-dawn.png, galata-morning.png, galata-noon.png, galata-evening.png, galata-night.png, and the same for kiz-kulesi, sultanahmet and dolmabahce.
+
+SELF-CHECK BEFORE YOU FINISH
+Go through all 20 images. Redo any image where: the landmark is cropped; the sky has a cloud, sun, moon or star; the five images of one landmark do not line up exactly; the Blue Mosque does not have six minarets; the ratio is not 21:9. At the end list the 20 file names.

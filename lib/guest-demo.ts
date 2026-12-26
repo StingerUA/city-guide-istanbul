@@ -1,3 +1,4 @@
+import {inAllLanguages} from './banners';
 import {demoVenues,type AppState,type Booking,type Category,type Lang,type Review,type Surface,type Venue} from './model';
 import {allLanguages,gt} from './guest-i18n';
 
@@ -60,7 +61,7 @@ const reviews:Review[]=[
 
 /** Sample state for a visitor who has not signed in. */
 export function guestState(surface:Surface,lang:Lang):AppState{
- const base={venues:venues(surface),reviews,favorites:[] as string[],feedback:[],mode:'preview' as const,revision:'guest'};
+ const base={venues:venues(surface),banners:[{id:'sample-banner',venueId:'sample-lodos',title:inAllLanguages('demo_title'),text:{},image:'/images/seafood.webp',from:date(-2),until:date(12),status:'published' as const,version:1,isDemo:true}],reviews,favorites:[] as string[],feedback:[],mode:'preview' as const,revision:'guest'};
  if(surface==='partner')return{...base,
   user:{id:PARTNER,name:gt('guest_name',lang),email:'',phone:'',language:lang,homeAddress:'',role:'partner'},
   bookings:[

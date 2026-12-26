@@ -2,20 +2,25 @@
    hour, quick actions, bottom menu with labels. Loaded after hero.css and responsive.css. */
 
 /* ---------- Header over the bridge ---------- */
+/* --photo-w: width of the bridge photo, both towers inside the screen; --towers: where the tower tops stand,
+   just under the buttons; --shore: the waterline that follows from them. The greeting always starts below it. */
 .reference-guide.reference-home .tourist-header.has-hero{
- display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;align-content:space-between;gap:12px;
- min-height:clamp(272px,34vw + 142px,360px);padding-bottom:42px
+ --photo-w:124vw;--towers:calc(80px + env(safe-area-inset-top));--shore:calc(var(--towers) + var(--photo-w)*.1544);--pad:max(14px,env(safe-area-inset-top));
+ display:grid;grid-template-columns:auto 1fr;grid-template-rows:calc(var(--shore) + 13px - var(--pad)) auto;align-items:start;align-content:start;gap:0 12px;
+ min-height:0;padding-top:var(--pad);padding-bottom:46px
 }
-.has-hero>.tourist-brand{margin-inline-end:auto}
-.has-hero>.tourist-header-actions{gap:8px}
+@media (min-width:600px){.reference-guide.reference-home .tourist-header.has-hero{--photo-w:104vw;--towers:84px}}
+.has-hero>.tourist-brand{grid-column:1;grid-row:1;justify-self:start}
+.has-hero>.tourist-header-actions{grid-column:-2;grid-row:1;justify-self:end;gap:8px}
+.has-hero>.now-headline{grid-column:1/-1;grid-row:2}
 .reference-guide .has-hero .tourist-wordmark{font-size:40px}
 /* the lower part of the photo gets darker, so the headline reads on bright water too */
-.bridge-backdrop::before{content:'';position:absolute;z-index:2;inset:0;background:linear-gradient(180deg,rgba(12,12,34,0) 38%,rgba(12,12,34,.30) 60%,rgba(12,12,34,.66) 100%)}
+.bridge-backdrop::before{content:'';position:absolute;z-index:2;inset:0;background:linear-gradient(180deg,rgba(12,12,34,0) 46%,rgba(12,12,34,.34) 70%,rgba(12,12,34,.66) 100%)}
 .now-degrees{min-width:60px;height:44px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:22px;background:rgba(18,18,44,.42);color:#fff;font:inherit;font-size:19px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s,transform .2s}
 .now-degrees:hover{background:rgba(18,18,44,.6)}
 .now-degrees:active{transform:scale(.95)}
 .now-degrees:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.now-headline{flex:1 0 100%;min-height:62px;color:#fff;text-shadow:0 1px 14px rgba(8,8,28,.55)}
+.now-headline{min-height:62px;color:#fff;text-shadow:0 1px 14px rgba(8,8,28,.55)}
 .now-headline h1{margin:0;font-size:clamp(27px,7.6vw,38px);line-height:1.12;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
 .now-headline p{margin:6px 0 0;font-size:14.5px;line-height:1.35;font-weight:600}
 
@@ -78,7 +83,6 @@
 .reference-guide .reference-navigation>.reference-home-pin:active>i{transform:scale(.93)}
 
 /* ---------- Map and walks tabs ---------- */
-.view-map .map-layout .venue-geo-map-frame,.view-map .map-frame .venue-geo-map{min-height:0}
 .routes-page{display:flex;flex-direction:column;gap:18px}
 .routes-page>h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
 .routes-page .worship-routes-heading h2{display:none}
@@ -100,9 +104,8 @@
 @media (min-width:1100px){
  .reference-guide .reference-navigation.tourist-navigation{display:none}
  .tourist-header>.tourist-desktop-nav{gap:2px}
- .reference-guide.reference-home .tourist-header.has-hero{flex-wrap:wrap;column-gap:18px;padding-inline:max(40px,calc((100% - 1200px)/2 + 40px));min-height:clamp(400px,29vw,580px);padding-bottom:58px;row-gap:0}
- .has-hero>.tourist-desktop-nav{margin-inline-end:auto}
- .has-hero>.tourist-brand{margin-inline-end:0}
+ .reference-guide.reference-home .tourist-header.has-hero{--photo-w:100vw;--pad:16px;grid-template-columns:auto auto 1fr;column-gap:18px;padding-inline:max(40px,calc((100% - 1200px)/2 + 40px));padding-bottom:64px}
+ .has-hero>.tourist-desktop-nav{grid-column:2;grid-row:1}
  .now-headline h1{font-size:clamp(44px,4vw,64px)}
  .now-headline p{font-size:18px;margin-top:10px}
  .reference-guide.reference-home .tourist-content{display:flex;flex-direction:column;align-items:stretch;gap:30px;padding-top:8px}
@@ -132,3 +135,85 @@
 }
 @media (max-width:359px){.reference-guide .reference-navigation>button>span{font-size:9.8px;letter-spacing:-.02em}}
 @media (min-width:1100px){.reference-guide.reference-home>.guest-banner{max-width:1120px}}
+
+/* ---------- Currency button in the header ---------- */
+.now-exchange{width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(18,18,44,.42);color:#fff;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.now-exchange:hover{background:rgba(18,18,44,.6)}
+.now-exchange:active{transform:scale(.94)}
+.now-exchange:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:429px){.has-hero>.tourist-header-actions{gap:6px}.reference-guide .has-hero .tourist-wordmark{font-size:33px}.has-hero .now-degrees{min-width:54px;padding:0 9px}.reference-guide.reference-home .tourist-header.has-hero{column-gap:6px}}
+
+/* ---------- Currency converter ---------- */
+.fx{min-width:0;display:flex;flex-direction:column;gap:12px}
+.fx-top{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 18px;border-radius:22px;background:var(--cg-tint);color:var(--ui-ink)}
+[dir=rtl] .fx-top{padding:10px 18px 10px 10px}
+.fx-top:focus-within{box-shadow:0 0 0 2px var(--cg-deep)}
+.fx-top input{flex:1;min-width:0;height:54px;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fx-top select{flex:none;height:54px;padding:0 14px;border:0;border-radius:16px;background:var(--cg-deep);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.fx-top select option{background:var(--ui-card);color:var(--ui-ink)}
+.fx-list{display:flex;flex-direction:column}
+.fx-list button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:52px;padding:0 6px;border:0;border-bottom:1px solid var(--ui-line);background:none;color:var(--ui-ink);font:inherit;text-align:start;cursor:pointer}
+.fx-list button:last-child{border-bottom:0}
+.fx-list button:hover{background:var(--ui-soft)}
+.fx-list b{font-size:15px;font-weight:800}.fx-list span{font-size:13.5px;color:var(--ui-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-list strong{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.fx-note{font-size:12px;color:var(--ui-muted)}
+
+/* ---------- Banners ---------- */
+.banners{display:flex;flex-direction:column;gap:9px;min-width:0}
+.banners-row{overflow-anchor:none;display:flex;gap:12px;margin-inline:-20px;padding-inline:20px;scroll-padding-inline:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.banners-row::-webkit-scrollbar{display:none}
+.banner{position:relative;flex:0 0 100%;scroll-snap-align:start;aspect-ratio:2.25;overflow:hidden;padding:0;border:0;border-radius:24px;background:var(--ui-soft);color:#fff;font:inherit;text-align:start;cursor:pointer;isolation:isolate}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.banner::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,10,24,0) 28%,rgba(14,10,24,.78))}
+.banner-text{position:absolute;z-index:1;inset:auto 18px 15px;display:flex;flex-direction:column;gap:3px}
+.banner-text b{font-size:20px;line-height:1.18;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.banner-text>span{font-size:13.5px;line-height:1.35;font-weight:600;opacity:.92}
+.banner em{position:absolute;z-index:1;top:11px;inset-inline-end:12px;padding:3px 9px;border-radius:9px;background:rgba(14,10,24,.6);font-size:11px;font-style:normal;font-weight:700;line-height:1.35}
+.banner:focus-visible{outline:3px solid var(--cg-pale);outline-offset:-4px}
+.banner-dots{display:flex;justify-content:center}
+.banner-dots button{width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
+.banner-dots i{width:7px;height:7px;border-radius:4px;background:var(--ui-muted);opacity:.45;transition:width .25s,opacity .25s,background .25s}
+.banner-dots [aria-current=true] i{width:20px;opacity:1;background:var(--cg-text)}
+.banner-admin{display:flex;flex-direction:column;gap:16px;margin-bottom:20px}
+.banner-admin>header{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px}
+.banner-admin h2{margin:0}
+.banner-admin form{display:flex;flex-direction:column;gap:16px;max-width:640px}
+.banner-select{height:44px;padding:0 12px;border:1px solid var(--ui-line,var(--border));border-radius:12px;background:var(--ui-card,#fff);color:inherit;font:inherit}
+.banner-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.banner.preview{flex:none;width:100%;max-width:420px;cursor:default}
+.banner-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--ui-line,var(--border))}
+.banner-row>img{width:104px;aspect-ratio:2;object-fit:cover;border-radius:10px}
+.banner-row>div:nth-child(2){flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.banner-status{font-size:12.5px;font-weight:700}
+.banner-status.published{color:#1f8a57}.banner-status.pending,.banner-status.planned{color:#b06a00}.banner-status.rejected{color:#c43d3d}
+
+.reference-guide .tourist-content>.banners,.reference-guide .tourist-content>.now-ideas{margin:0}
+@media (min-width:600px){.banner{flex-basis:calc((100% - 12px)/2)}}
+
+/* ---------- Map: icons on the pins, places below it ---------- */
+.reference-guide .venue-map-pin{background:var(--cg-deep);padding:0}
+.reference-guide .venue-map-pin[data-kind]{width:28px;height:28px;border-width:2px}
+.reference-guide .venue-map-pin.active{background:var(--ui-ink);color:var(--ui-bg);transform-origin:50% 100%}
+.venue-map-pin[data-kind].active{width:36px;height:36px}
+.map-page{display:flex;flex-direction:column;gap:16px}
+.map-page .map-frame{flex:none;height:clamp(320px,54svh,620px);overflow:hidden;border:1px solid var(--ui-line);border-radius:24px}
+.map-page .map-frame>.button{bottom:16px;max-width:calc(100% - 32px)}
+.map-page .map-frame>.button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.map-tile{aspect-ratio:1;display:flex;flex-direction:column;min-width:0;padding:0;overflow:hidden;border:1px solid var(--ui-line);border-radius:18px;background:var(--ui-card);color:var(--ui-ink);font:inherit;text-align:center;cursor:pointer}
+.map-tile>img,.map-tile>.photo-fallback{flex:1;min-height:0;width:100%;height:0;object-fit:cover}
+.map-tile>.photo-fallback span{display:none}
+.map-tile b{flex:none;height:28px;margin:4px 6px 5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;align-content:center;font-size:11.5px;line-height:14px;font-weight:700;overflow-wrap:anywhere}
+.map-tile.active{border-color:var(--cg-text);box-shadow:0 0 0 1px var(--cg-text)}
+.map-tile:focus-visible{outline:3px solid var(--cg-pale);outline-offset:2px}
+.map-more{align-self:center}
+.reference-guide .reference-category-picker{flex-wrap:nowrap;margin-inline:-20px;padding-inline:20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.reference-guide .reference-category-picker::-webkit-scrollbar{display:none}
+.reference-guide .reference-category-picker button{flex:none;white-space:nowrap}
+@media (min-width:700px){.map-tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}.map-tile b{height:34px;font-size:13px;line-height:17px}}
+@media (min-width:1100px){
+ .banners-row{margin-inline:0;padding-inline:0;scroll-padding-inline:0;gap:22px}
+ .banner{flex-basis:calc((100% - 22px)/2);aspect-ratio:2.6}
+ .reference-guide .reference-category-picker{margin-inline:0;padding-inline:0;flex-wrap:wrap}
+}

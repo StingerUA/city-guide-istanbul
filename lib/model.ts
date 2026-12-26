@@ -1,3 +1,4 @@
+import type {Banner} from './banners';
 import type {WorshipInfo} from './worship';
 import type {GuideInfo} from './guide';
 import type {CityConfig,CategoryConfig,SubcategoryConfig} from './content-config';
@@ -55,7 +56,7 @@ export type Review={id:string;venueId:string;bookingId:string;userId:string;auth
 export type Feedback={id:string;userId:string;author:string;kind:'app'|'help';rating:number;text:string;createdAt:string;updatedAt:string;status:'open'|'in_progress'|'resolved';reply:string;version:number};
 /** A business owner's request to become a partner (reviewed by an admin). */
 export type PartnerRequest={userId:string;status:'pending'|'approved'|'rejected';version:number;businessName:string;category:string;district:string;phone:string;website:string;note:string;decisionNote?:string;email?:string;name?:string;createdAt:string;updatedAt:string};
-export type AppState={/** Admin: hotels with a QR link. */hotels?:Hotel[];/** Staff: does the table menu open without an account? */menuPublic?:boolean;notifications?:AppNotification[];announcements?:AppNotification[];cities?:CityConfig[];categoryConfig?:CategoryConfig[];subcategoryConfig?:SubcategoryConfig[];hiddenGuide?:string[];partnerRequest?:PartnerRequest|null;partnerRequests?:PartnerRequest[];user:Profile|null;venues:Venue[];bookings:Booking[];favorites:string[];reviews:Review[];mode:'live'|'preview';revision?:string;users?:Profile[];feedback?:Feedback[]};
+export type AppState={/** Travellers: offers running today. Staff: all they manage. */banners?:Banner[];/** Admin: hotels with a QR link. */hotels?:Hotel[];/** Staff: does the table menu open without an account? */menuPublic?:boolean;notifications?:AppNotification[];announcements?:AppNotification[];cities?:CityConfig[];categoryConfig?:CategoryConfig[];subcategoryConfig?:SubcategoryConfig[];hiddenGuide?:string[];partnerRequest?:PartnerRequest|null;partnerRequests?:PartnerRequest[];user:Profile|null;venues:Venue[];bookings:Booking[];favorites:string[];reviews:Review[];mode:'live'|'preview';revision?:string;users?:Profile[];feedback?:Feedback[]};
 export const demoDescription:Localized={
  ru:'Демонстрационная карточка City Guide. Фото из предоставленных макетов. Цены, расписание и условия приведены только для показа.',
  tr:'City Guide örnek kaydı. Görseller sağlanan tasarımlardan alınmıştır. Fiyatlar, saatler ve koşullar yalnızca gösterim amaçlıdır.',

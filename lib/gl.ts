@@ -92,13 +92,13 @@ export type Scene={resize:(cssW:number,cssH:number,view?:View)=>void;draw:(t:num
 
 /**
  * Runs `draw(seconds)` once per frame while the element is on screen and the tab is open.
- * Frames above ~60 per second are skipped; `slow` is called when the device cannot keep up.
+ * Frames above ~90 per second are skipped (the limit stays clear of the jitter of a 60 Hz screen); `slow` is called when the device cannot keep up.
  */
 export function playWhileVisible(el:Element,draw:(t:number)=>unknown,slow:()=>void){
  let raf=0,visible=false,last=0,clock=0,sum=0,count=0,strain=0;
  const frame=(now:number)=>{
   raf=requestAnimationFrame(frame);
-  const gap=now-last;if(gap<14)return;
+  const gap=now-last;if(gap<10)return;
   last=now;clock+=Math.min(.05,gap/1000);
   // the first second and a half is skipped (the page is still loading); 30 fps in battery saver is fine
   if(gap<250&&clock>1.5){sum+=gap;if(++count===40){strain=sum/count>42?strain+1:0;if(strain>1){strain=0;slow()}sum=count=0}}

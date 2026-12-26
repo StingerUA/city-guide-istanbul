@@ -218,7 +218,9 @@ const vec2 Q[6]=vec2[6](vec2(-1,0),vec2(1,0),vec2(-1,1),vec2(-1,1),vec2(1,0),vec
 vec4 place(vec2 px){return vec4(px.x/uSize.x*2.-1.,1.-px.y/uSize.y*2.,0.,1.);}
 /** x, y of the landing point; far drops land on the roofs and trees, near ones in front of them */
 vec2 landing(float id,float turn,float z){
- vec4 r=h4(id*1.37+turn*7.13);float x=r.x*1.06-.03;
+ vec4 r=h4(id*1.37+turn*7.13);
+ // drops fall at an angle, so some have to land beyond the right edge: otherwise the top right corner stays dry
+ float x=r.x*(1.06+uWind*uSize.y/uSize.x)-.03;
  float roof=(texture(uSkyline,vec2(uView.x+x*uView.z,.5)).r*1.-uView.y)/uView.w;
  float y=z<.55?roof+r.y*r.y*.16:mix(.90,1.04,r.y);
  return vec2(x*uSize.x,y*uSize.y);
@@ -238,10 +240,10 @@ out vec2 q;out float a;
 void main(){
  float id=float(gl_InstanceID);Fall f=fall(id);vec2 c=Q[gl_VertexID];
  vec2 head=f.end+f.dir*min(f.p,0.);float len=f.p>0.?max(0.,f.len-f.p):f.len;
- float wide=mix(.26,.62,f.z*f.z)*uUnit;
+ float wide=mix(.34,.74,f.z*f.z)*uUnit;
  vec2 side=vec2(f.dir.y,-f.dir.x);
  gl_Position=place(head-f.dir*len*c.y+side*c.x*wide);
- q=vec2(c.x,c.y);a=len<=0.?0.:mix(.20,.46,f.z)*uAmount;
+ q=vec2(c.x,c.y);a=len<=0.?0.:mix(.17,.40,f.z)*uAmount*smoothstep(-.02,.10,(head.y-f.dir.y*len*c.y)/uSize.y+.12);
 }`;
 export const RAIN_FS=`#version 300 es
 precision mediump float;in vec2 q;in float a;out vec4 o;uniform vec3 uTone;

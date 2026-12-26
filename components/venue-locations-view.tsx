@@ -1,5 +1,5 @@
 'use client';
-import {useState} from 'react';
+import React,{useState} from 'react';
 import type {Venue,VenueLocation,Lang} from '@/lib/model';
 import {venueLocations} from '@/lib/model';
 import {extraTranslation} from '@/lib/i18n-extra';
@@ -35,7 +35,9 @@ export function VenueLocationsView({venue,lang}: {venue:Venue;lang:Lang}){
       target="_blank" rel="noreferrer">{labels.directions} ↗</a>
  </div>;
 }
-export function VenueCatalogMap({venues,selected,onPlace,lang,hotel}:{
+export function VenueCatalogMap({venues,selected,onPlace,lang,hotel,icons}:{
+ /** Icon of every category: the pins carry it instead of a number. */
+ icons?:Record<string,React.ComponentType<{size?:number;strokeWidth?:number}>>;
  hotel?:{name:string;lat:number;lng:number}|null;
  venues:Venue[];selected:Venue;onPlace:(venue:Venue)=>void;lang?:Lang
 }){
@@ -44,7 +46,9 @@ export function VenueCatalogMap({venues,selected,onPlace,lang,hotel}:{
  })));
  const first=venueLocations(selected)[0];
  const active=selected.id+'::'+first.id;
- return <VenueGeoMap points={pins} activeId={active}
+ const glyphs=icons&&Object.fromEntries([...new Set(venues.map(v=>v.category))].filter(c=>icons[c]).map(c=>{const I=icons[c];return [c,<I key={c} size={15} strokeWidth={2.4}/>]}));
+ const kinds=icons&&Object.fromEntries(venues.flatMap(v=>venueLocations(v).map(p=>[v.id+'::'+p.id,v.category])));
+ return <VenueGeoMap points={pins} activeId={active} glyphs={glyphs} kinds={kinds}
    onSelect={id=>{
      const venue=venues.find(v=>id.startsWith(v.id+'::'));
      if(venue)onPlace(venue);

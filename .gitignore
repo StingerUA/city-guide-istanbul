@@ -52,3 +52,4 @@ supabase/.temp/
 
 # Wikimedia video working files (uploaded to R2, never committed)
 media-out/
+__pycache__/

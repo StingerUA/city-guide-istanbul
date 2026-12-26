@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useRef} from 'react';
 import {PhotoCrossfade} from '@/components/photo-crossfade';
 import {useDayPhase} from '@/components/use-day-phase';
-import {coverRect,mountScene} from '@/lib/gl';
+import {mountScene} from '@/lib/gl';
 import {createWater,SHORE,type Water} from '@/lib/water-gl';
 
 const src=(name:string,w:number)=>`/images/bridge/bridge-${name}-${w}.webp`;
@@ -17,7 +17,7 @@ export function BridgeBackdrop({theme}:{theme:string}){
  const day=useDayPhase();
  const phase=day==='dawn'?'morning':day==='evening'?'sunset':day;
  const name=phase?phase==='night'?'night-'+(['pink','blue','green'].includes(theme)?theme:'pink'):phase:null;
- const host=useRef<HTMLDivElement>(null),water=useRef<Water|null>(null),photo=useRef<{img:HTMLImageElement;night:boolean}|null>(null);
+ const host=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null),water=useRef<Water|null>(null),photo=useRef<{img:HTMLImageElement;night:boolean}|null>(null);
 
  const onPhoto=useCallback((img:HTMLImageElement,shown:string)=>{
   photo.current={img,night:shown.startsWith('night')};
@@ -33,19 +33,19 @@ export function BridgeBackdrop({theme}:{theme:string}){
     if(water.current&&photo.current)water.current.photo(photo.current.img,photo.current.night);
     return water.current;
    },
-   // the canvas covers only the water: from the shoreline of the photo to the bottom of the header
+   // the canvas covers only the water: from the shoreline of the photo to the bottom of the header.
+   // Below the photo's own edge the water is stretched, so there is always room for the greeting under the shore.
    layout:(s,canvas)=>{
-    const w=el.clientWidth,h=el.clientHeight,focus=parseFloat(getComputedStyle(el).getPropertyValue('--bridge-y'))/100;
-    const[left,top,width,height]=coverRect(w,h,1600,686,.5,Number.isFinite(focus)?focus:.5);
-    const shore=Math.max(0,(SHORE-top)/height*h);
-    canvas.style.top=shore+'px';canvas.style.height=h-shore+'px';
-    s.resize(w,Math.max(1,h-shore),[left,width,Math.max(0,top-SHORE)/(1-SHORE),(top+height-Math.max(SHORE,top))/(1-SHORE)]);
+    const w=el.clientWidth,h=el.clientHeight,f=frame.current;if(!f?.offsetWidth)return;
+    const shore=Math.max(0,Math.round(f.offsetTop+SHORE*f.offsetHeight)),water=(1-SHORE)*f.offsetHeight;
+    canvas.style.top=shore+'px';canvas.style.height=Math.max(1,h-shore)+'px';
+    s.resize(w,Math.max(1,h-shore),[-f.offsetLeft/f.offsetWidth,w/f.offsetWidth,0,Math.min(1,(h-shore)/water)]);
    },
   });
   return()=>{scene.stop();water.current=null};
  },[]);
 
  return <div ref={host} className="bridge-backdrop" data-phase={phase||'night'} aria-hidden="true">
-  <PhotoCrossfade name={name} src={src} widths={[960,1600,2400]} sizes="100vw" onPhoto={onPhoto}/>
+  <div ref={frame} className="bridge-photo"><PhotoCrossfade name={name} src={src} widths={[960,1600,2400]} sizes="(max-width:599px) 125vw, 104vw" onPhoto={onPhoto}/></div>
  </div>;
 }

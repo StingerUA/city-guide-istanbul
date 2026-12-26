@@ -58,12 +58,12 @@ const CYCLE=.5,STRIPS=6;// a fresh cloud picture twice a second, drawn in six li
 const PAD=.05;// the cloud picture is a little wider on the side the wind comes from
 const WARM=6;// pictures averaged before the scene is shown
 const SEGMENTS=64;
-/** Pace of the rain drops and their splashes: half the speed of the first version. */
-const RAIN_PACE=.5;
+/** Pace of the rain drops and their splashes; 1 was the speed of the first version. */
+const RAIN_PACE=.27;
 
 export type Weather=Scene&{set:(fx:WeatherEffect,instantly?:boolean)=>void};
 
-export function createWeather(canvas:HTMLCanvasElement,{photo,mask,phase,date=new Date()}:{photo:HTMLImageElement;mask:HTMLImageElement;phase:DayPhase;date?:Date}):Weather|null{
+export function createWeather(canvas:HTMLCanvasElement,{photo,mask,phase,trees=true,date=new Date()}:{photo:HTMLImageElement;mask:HTMLImageElement;phase:DayPhase;/** Trees stand in the lower left of the picture and sway. */trees?:boolean;date?:Date}):Weather|null{
  const context=openGL(canvas);if(!context)return null;
  const gl=context,night=phase==='night'?1:0,light=LIGHT[phase];
  gl.bindVertexArray(gl.createVertexArray());
@@ -100,7 +100,7 @@ export function createWeather(canvas:HTMLCanvasElement,{photo,mask,phase,date=ne
  function advance(t:number){sheets=[sheets[1],sheets[2],sheets[0]];sheets[2].time=cycleStart=t;sheets[2].shift=shift;strip=0;turn++}
 
  function strike(time:number){
-  const x=.24+Math.random()*.36,end=.60+Math.random()*.16,main=zigzag([x,.02],[x+(Math.random()-.5)*.14,end],5,.15);
+  const x=view[0]+view[2]*(.18+Math.random()*.6),end=.60+Math.random()*.16,main=zigzag([x,.02],[x+(Math.random()-.5)*.14,end],5,.15);
   const side:number[]=[];
   for(let i=0;i<3;i++){
    const at=main.slice((6+Math.floor(Math.random()*16))*4).slice(0,2) as [number,number],way=Math.random()<.5?-1:1;
@@ -147,9 +147,9 @@ export function createWeather(canvas:HTMLCanvasElement,{photo,mask,phase,date=ne
 
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
    bind(gl,1,photoTex);bind(gl,2,maskTex);bind(gl,3,sheets[0].t.texture);bind(gl,4,sheets[1].t.texture);bind(gl,5,skyline);
-   scene.use({uView:view,uTime:t+140,uBlend:Math.min(1,(t-cycleStart)/CYCLE),uDrift:[slide(sheets[0]),slide(sheets[1])],uSunPos:light.sunPos,uPx:view[3]/h,uPad:PAD,
+   scene.use({uView:view,uTime:t+140,uBlend:Math.min(1,(t-cycleStart)/CYCLE),uDrift:[slide(sheets[0]),slide(sheets[1])],uSunPos:[Math.min(view[0]+view[2]*.9,Math.max(view[0]+view[2]*.1,light.sunPos[0])),light.sunPos[1]],uPx:view[3]/h,uPad:PAD,
     uCover:look.cover,uDark:look.dark,uGrey:look.grey,uSun:night?0:look.sun,uMoon:night?look.moon:0,uStars:night?look.stars:0,uRain:look.rain,uFog:look.fog,uWhite:look.white,uShade:night?0:look.shade,
-    uSat:look.sat,uBright:look.bright,uHaze:look.haze,uGust:look.gust,uNight:night,uMoonPhase:moonPhase(date),uFlash:flash,uFlashPos:flashPos,uGlow:light.glow,uFogCol:light.fog,
+    uSat:look.sat,uBright:look.bright,uHaze:look.haze,uGust:trees?look.gust:0,uNight:night,uMoonPhase:moonPhase(date),uFlash:flash,uFlashPos:flashPos,uGlow:light.glow,uFogCol:light.fog,
     uGreyTop:dim(light.greyTop,1-look.dark*.45),uGreyLow:dim(light.greyLow,1-look.dark*.35)});
    gl.drawArrays(gl.TRIANGLES,0,3);
 
@@ -165,7 +165,7 @@ export function createWeather(canvas:HTMLCanvasElement,{photo,mask,phase,date=ne
     }
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     if(look.rain>.01){
-     const n=Math.min(700,(60+400*look.rain*look.rain)*area),tone=night?[.70,.74,.84]:[.93,.95,1],slant=.10+.10*look.gust;
+     const slant=.10+.10*look.gust,n=Math.min(800,(60+400*look.rain*look.rain)*area*(1+slant*h/w)),tone=night?[.70,.74,.84]:[.93,.95,1];
      instances(splash,n,{...common,uTime:(t+37)*RAIN_PACE,uWind:slant,uAmount:.55+.35*look.rain,uTone:tone});
      instances(rain,n,{...common,uTime:(t+37)*RAIN_PACE,uWind:slant,uAmount:.62+.38*look.rain,uTone:tone});
     }

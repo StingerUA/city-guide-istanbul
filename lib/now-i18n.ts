@@ -21,6 +21,7 @@ const rows = {
  // Ideas for this hour
  ideas:['Şimdi ne yapsan?','Что делать сейчас','What to do now','Was jetzt?','Que faire maintenant','Qué hacer ahora','Cosa fare adesso','O que fazer agora','ماذا تفعل الآن','现在去哪儿','今、何をする？','지금 뭐 할까요?'],
  ideas_morning:['Sabah ne yapsan?','Что делать утром','What to do in the morning','Was am Morgen?','Que faire demain matin','Qué hacer por la mañana','Cosa fare domattina','O que fazer de manhã','ماذا تفعل صباحاً','早上去哪儿','朝は何をする？','아침에 뭐 할까요?'],
+ map_more:['Daha fazla göster','Показать ещё','Show more','Mehr anzeigen','Afficher plus','Mostrar más','Mostra altri','Mostrar mais','عرض المزيد','显示更多','もっと見る','더 보기'],
  more:['Başka fikirler','Другие идеи','Other ideas','Andere Ideen','D’autres idées','Otras ideas','Altre idee','Outras ideias','أفكار أخرى','换一批','ほかの案','다른 추천'],
  sunset_make_it:['Şimdi çıkarsan gün batımına yetişirsin','Выйдете сейчас и успеете к закату','Leave now and you’ll catch the sunset','Jetzt los, dann klappt der Sonnenuntergang','Partez maintenant pour le coucher du soleil','Sal ahora y llegas al atardecer','Parti ora e arrivi per il tramonto','Saia agora e apanha o pôr do sol','انطلق الآن لتلحق بالغروب','现在出发，赶得上日落','今出れば日没に間に合います','지금 출발하면 일몰을 볼 수 있어요'],
  sunset:['Gün batımı için','К закату','For the sunset','Zum Sonnenuntergang','Pour le coucher du soleil','Para el atardecer','Per il tramonto','Para o pôr do sol','لمشهد الغروب','看日落','夕日を見に','일몰 명소'],

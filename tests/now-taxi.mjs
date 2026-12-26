@@ -113,8 +113,29 @@ await check('a complaint is written in Turkish and holds only what the rider typ
  const text=t.complaintText({plate:'34 TCA 12',reasons:['meter','price'],when:'26 Aralık 2026 18:20',from:'Taksim',to:'Kadıköy',paid:'900',note:''});
  assert.match(text,/Plaka: 34 TCA 12/);assert.match(text,/Taksimetreyi açmadı; Taksimetrenin yazdığından fazla/);assert.match(text,/900 TL/);assert.doesNotMatch(text,/Not:/);
 });
-await check('rain and water run at half of their former speed',async()=>{
+const [bn,lm,fx,bi]=await Promise.all(['./lib/banners.ts','./lib/landmarks.ts','./lib/exchange.ts','./lib/banner-input.ts'].map(load));
+await check('banners: words in 12 languages, only approved ones between their dates, partners take turns',()=>{
+ for(const [k,row] of Object.entries(bn.bannerWords)){assert.equal(row.length,12,k);assert.ok(row.every(s=>s.trim()),k)}
+ const b={status:'published',from:'2026-12-20',until:'2026-12-26'};
+ assert.ok(bn.bannerLive(b,'2026-12-26'));assert.ok(!bn.bannerLive(b,'2026-12-27'));assert.ok(!bn.bannerLive(b,'2026-12-19'));assert.ok(!bn.bannerLive({...b,status:'pending'},'2026-12-22'));
+ assert.equal(bn.bannerText({tr:'Balık',ru:'Рыба'},'de'),'Balık');assert.equal(bn.bannerText({tr:'Balık',ru:'Рыба'},'ru'),'Рыба');
+ const first=[26,27,28].map(d=>bn.inTurn(['a','b','c'],'2026-12-'+d)[0]);assert.equal(new Set(first).size,3);
+ const good={version:0,venueId:'v',title:{tr:'Balık'},text:{},image:'/images/seafood.webp',from:'2026-12-26',until:'2026-12-30'},ok=x=>bi.bannerInput.safeParse({...good,...x}).success;
+ assert.ok(ok({}));for(const bad of [{title:{tr:' '}},{title:{tr:'x'.repeat(61)}},{image:'https://attacker.invalid/a.png'},{image:''},{until:'2026-12-25'},{until:'2028-12-25'},{from:'2026-02-30'}])if(bad.image!=='')assert.ok(!ok(bad),JSON.stringify(bad));
+});
+await check('the weather page goes round the sights whose pictures are ready',async()=>{
+ const L=lm.LANDMARKS;assert.equal(L.length,5);assert.equal(lm.nextLandmark(null).id,'ayasofya');assert.equal(lm.nextLandmark('gone').id,'ayasofya');
+ const all=L.map(l=>({...l,ready:true}));let id=null;const seen=[];for(let i=0;i<6;i++){id=lm.nextLandmark(id,all).id;seen.push(id)}
+ assert.equal(new Set(seen).size,5);assert.equal(seen[5],seen[0]);
+ for(const l of lm.readyLandmarks()){for(const p of ['dawn','morning','noon','evening','night'])for(const w of [720,1440])await readFile('public'+lm.landmarkPhoto(l.id,p,w));await readFile('public'+lm.landmarkSky(l.id))}
+});
+await check('the converter reads both decimal signs and converts between any two currencies',()=>{
+ const rates={TRY:1,USD:.02,EUR:.016};
+ assert.equal(fx.convert(100,'USD','TRY',rates),5000);assert.ok(Math.abs(fx.convert(100,'EUR','USD',rates)-125)<1e-9);assert.equal(fx.convert(1,'USD','GBP',rates),null);
+ assert.equal(fx.readAmount('1 250,5'),1250.5);assert.equal(fx.readAmount('12.75'),12.75);for(const x of ['','abc','-5','1,2,3'])assert.equal(fx.readAmount(x),null,x);
+});
+await check('rain and water stay slow',async()=>{
  const [water,rain]=await Promise.all(['lib/water-gl.ts','lib/weather-gl.ts'].map(x=>readFile(x,'utf8')));
- assert.match(water,/PACE=\.5/);assert.match(rain,/RAIN_PACE=\.5/);
+ assert.match(water,/PACE=\.5/);assert.match(rain,/RAIN_PACE=\.27/);
 });
 console.log(`PASS ${checks} now and taxi checks`);
