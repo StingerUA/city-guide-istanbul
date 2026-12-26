@@ -22,6 +22,8 @@ CLASSES = {'motorway': 0, 'trunk': 1, 'primary': 2, 'secondary': 3, 'tertiary': 
 # The middle of the Bosphorus, south to north. A road that crosses it is one of the four crossings.
 STRAIT = [(40.930, 28.985), (41.005, 28.995), (41.025, 29.000), (41.0451, 29.0344), (41.060, 29.044), (41.075, 29.052),
           (41.0912, 29.0613), (41.110, 29.066), (41.130, 29.068), (41.160, 29.060), (41.180, 29.075), (41.2030, 29.1117), (41.230, 29.130)]
+# The bridges and the tunnel are priced on their own, so the toll tag on their approaches does not count.
+PRICED = [(41.0451, 29.0344), (41.0912, 29.0613), (41.0030, 28.9950)]
 CROSSINGS = {1: '15 Temmuz', 2: 'Fatih Sultan Mehmet', 3: 'Yavuz Sultan Selim', 4: 'Avrasya'}
 
 
@@ -69,7 +71,7 @@ class Roads(osmium.SimpleHandler):
         one = way in ('yes', 'true', '1', '-1') or t.get('junction') in ('roundabout', 'circular') or (kind == 0 and way != 'no')
         if back:
             points.reverse()
-        toll = t.get('toll') == 'yes'
+        toll = t.get('toll') == 'yes' and all(metres(points[0][1:], p) > 4500 for p in PRICED)
         self.ways.append((points, kind, one, toll))
         for (_, la, lo), (_, lb, lp) in zip(points, points[1:]):
             c = kind < 2 and cross((la, lo), (lb, lp))
