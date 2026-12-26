@@ -23,6 +23,8 @@ const DAY_TRIP=/plaji|koyu|g-buyukada|g-polonezkoy|belgrad|arboretum|cilingoz|hi
 const COVERED_BAZAARS=['g-kapalicarsi','g-misir-carsisi'];
 
 const indoor=(v:Venue)=>v.category==='museum'||v.id==='g-yerebatan-sarnici'||COVERED_BAZAARS.includes(v.id)||['hamam','mall','outlet','sauna'].includes(v.subcategory)||v.category==='beauty';
+/** Dry enough for a rainy hour: a meal counts too, a walk or a boat does not. */
+const sheltered=(v:Venue)=>indoor(v)||v.category==='restaurant'||v.category==='nightlife';
 const outdoor=(v:Venue)=>v.category==='nature'||v.category==='history'&&v.id!=='g-yerebatan-sarnici'||v.subcategory==='street'||v.id==='g-arasta-carsisi';
 /** Museums and palaces: ticket desks, closing days. */
 const museum=(v:Venue)=>v.category==='museum'||['g-topkapi-sarayi','g-dolmabahce-sarayi','g-beylerbeyi-sarayi','g-aya-irini','g-rumeli-hisari'].includes(v.id);
@@ -48,7 +50,7 @@ export function advise({venues,now,forecast,near,interests=[],turn=0}:AdviceInpu
  const current=forecast?.hours.find(h=>h.t>now.getTime()-3600000),grey=(current?.cloud??0)>85;
  const night=hour>=22||hour<6,tomorrow=(day+(hour<6?0:1))%7,weekday=night?tomorrow:day;
  const every=venues.filter(v=>v.status==='published'&&pictured(v)&&!['emergency','clinic','pray'].includes(v.category)&&!DAY_TRIP.test(v.id)&&!shutToday(v,weekday));
- const awake=every.filter(v=>night||!v.isDemo||!shutNow(v,hour)),pool=awake.length<3?every:awake;
+ const awake=every.filter(v=>night||!v.isDemo||!shutNow(v,hour)),pool=awake.filter(v=>!rain.now||sheltered(v)).length<3?every:awake;
  const km=(v:Venue)=>near&&placed(v)?distanceKm(near,v):undefined;
  const fame=(v:Venue)=>{const i=CLASSICS.indexOf(v.id);return i<0?CLASSICS.length+3:i};
  // Near by first, then the well-known; an interest is worth about a kilometre.
@@ -88,11 +90,11 @@ export function advise({venues,now,forecast,near,interests=[],turn=0}:AdviceInpu
  // The third idea lies next to the first one, so both fit into one walk.
  const start=result[0]?.venue;
  if(start&&placed(start)){
-  const close=pool.filter(v=>!used.has(v.id)&&placed(v)&&open(v)&&(!rain.now||indoor(v))&&v.category!==start.category&&distanceKm(start,v)<=1.6).sort((a,b)=>distanceKm(start,a)-distanceKm(start,b)||fame(a)-fame(b));
+  const close=pool.filter(v=>!used.has(v.id)&&placed(v)&&open(v)&&(!rain.now||sheltered(v))&&v.category!==start.category&&distanceKm(start,v)<=1.6).sort((a,b)=>distanceKm(start,a)-distanceKm(start,b)||fame(a)-fame(b));
   const v=close[turn%Math.max(1,Math.min(close.length,4))];
   if(v){const d=km(v);used.add(v.id);result.push({venue:v,reason:night?'tomorrow':'on_the_way',...(d===undefined?{}:{km:d,walk:walkMinutes(d)})})}
  }
- for(const fit of [(v:Venue)=>open(v)&&(!rain.now||indoor(v)),(v:Venue)=>!museum(v)||v.isDemo])while(result.length<3&&take(night?'tomorrow':near?'near':'today',fit));
+ for(const fit of [(v:Venue)=>open(v)&&(!rain.now||sheltered(v)),(v:Venue)=>(!museum(v)||v.isDemo)&&(!rain.now||sheltered(v)),()=>true])while(result.length<3&&take(night?'tomorrow':near?'near':'today',fit));
  return result.slice(0,3);
 }
 

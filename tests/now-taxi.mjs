@@ -58,10 +58,15 @@ await check('three different ideas at every hour of a week, with and without a f
  }
 });
 await check('in the rain every idea has a roof, before the rain one of them does',()=>{
- const roof=new Set(['g-yerebatan-sarnici','g-turk-islam-eserleri','g-arkeoloji-muzeleri','g-istanbul-modern','g-kapalicarsi']);
+ const roof=new Set(['g-yerebatan-sarnici','g-turk-islam-eserleri','g-arkeoloji-muzeleri','g-istanbul-modern','g-kapalicarsi','lokanta']);
  for(const x of advise(at(29,12),{rain:()=>1}))assert.ok(roof.has(x.venue.id),x.venue.id);
  const later=advise(at(29,12),{rain:k=>k>=4?1:0}).find(x=>x.reason==='rain_later');
  assert.ok(roof.has(later.venue.id));assert.equal(later.at,at(29,16).getTime());
+});
+await check('visitors without an account get dry ideas in the rain too',async()=>{
+ const list=(await load('./lib/guest-demo.ts')).guestState('tourist','tr').venues;assert.ok(list.length>=6&&list.every(v=>v.isDemo));
+ for(let h=9;h<22;h++){const ideas=a.advise({venues:list,now:at(29,h),forecast:forecast(at(29,h),{rain:()=>1}),near:null});assert.equal(ideas.length,3);
+  for(const x of ideas)assert.ok(!['nature','fun','rent','history'].includes(x.venue.category)||['hamam','sauna'].includes(x.venue.subcategory),h+': '+x.venue.name+' '+x.venue.category)}
 });
 await check('museums are not offered in the evening or on their closing days',()=>{
  const shown=when=>new Set([0,1,2,3,4].flatMap(turn=>advise(when,{},{turn})).map(x=>x.venue.id));

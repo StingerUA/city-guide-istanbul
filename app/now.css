@@ -100,7 +100,7 @@
 @media (min-width:1100px){
  .reference-guide .reference-navigation.tourist-navigation{display:none}
  .tourist-header>.tourist-desktop-nav{gap:2px}
- .reference-guide.reference-home .tourist-header.has-hero{flex-wrap:wrap;column-gap:18px;padding-inline:max(40px,calc((100vw - 1200px)/2 + 40px));min-height:clamp(400px,29vw,580px);padding-bottom:58px;row-gap:0}
+ .reference-guide.reference-home .tourist-header.has-hero{flex-wrap:wrap;column-gap:18px;padding-inline:max(40px,calc((100% - 1200px)/2 + 40px));min-height:clamp(400px,29vw,580px);padding-bottom:58px;row-gap:0}
  .has-hero>.tourist-desktop-nav{margin-inline-end:auto}
  .has-hero>.tourist-brand{margin-inline-end:0}
  .now-headline h1{font-size:clamp(44px,4vw,64px)}
@@ -131,3 +131,4 @@
  .reference-guide.reference-home .tourist-header.has-hero{column-gap:12px}
 }
 @media (max-width:359px){.reference-guide .reference-navigation>button>span{font-size:9.8px;letter-spacing:-.02em}}
+@media (min-width:1100px){.reference-guide.reference-home>.guest-banner{max-width:1120px}}

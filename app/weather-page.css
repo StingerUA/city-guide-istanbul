@@ -1,6 +1,6 @@
 /* City Guide · full-screen weather (December 2026). See components/weather-page.tsx. Always light text on the
    colour of the sky at this hour, in both the light and the dark mode of the app. */
-.wxp{--sky-a:#3f7fc4;--sky-b:#1f4f88;position:relative;isolation:isolate;min-height:100svh;color:#fff;background:linear-gradient(180deg,var(--sky-a) 30svh,var(--sky-b) 100svh);font-variant-numeric:tabular-nums}
+.wxp{--sky-a:#3f7fc4;--sky-b:#1f4f88;position:relative;overflow-x:clip;isolation:isolate;min-height:100svh;color:#fff;background:linear-gradient(180deg,var(--sky-a) 30svh,var(--sky-b) 100svh);font-variant-numeric:tabular-nums}
 .wxp[data-phase=dawn]{--sky-a:#5a5c92;--sky-b:#2b2d55}
 .wxp[data-phase=morning]{--sky-a:#5a86b4;--sky-b:#2c5480}
 .wxp[data-phase=evening]{--sky-a:#6d5a86;--sky-b:#2c2a55}
