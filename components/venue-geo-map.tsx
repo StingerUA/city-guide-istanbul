@@ -13,9 +13,8 @@ type GeoMapProps={
  marks?:MapMark[];
  /** Numbers on the pins when they differ from the order of `points`. */
  badges?:Record<string,string>;
- /** Small pictures for the pins by kind, and the kind of each point; pins without one carry a number. */
- glyphs?:Record<string,React.ReactNode>;
- kinds?:Record<string,string>;
+ /** Picture on the pin of a point; pins without one carry a number. */
+ pictures?:Record<string,string>;
  points:VenueLocation[];
  activeId?:string;
  onPick?:(coordinates:{lat:number;lng:number})=>void;
@@ -88,8 +87,8 @@ function words(lang:Lang){
  return {pick:'Select a location on the map',view:'Venue locations',help:'Click the map to select a point. Drag or use + / − to zoom.',failed:'The map could not be opened on this device.',unavailable:'The map is unavailable right now.',credit:'Map data',loading:'Loading map…'};
 }
 
-export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,lang='tr',center,wheelZoom=false,marks,badges,glyphs,kinds}:GeoMapProps){
- const ref=useRef<HTMLDivElement>(null),sprite=useRef<HTMLDivElement>(null);
+export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,lang='tr',center,wheelZoom=false,marks,badges,pictures}:GeoMapProps){
+ const ref=useRef<HTMLDivElement>(null);
  const map=useRef<MapLibreMap|null>(null);
  const rt=useRef<Runtime|null>(null);
  const markers=useRef(new Map<string,Marker>());
@@ -215,9 +214,13 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
        markers.current.set(point.id,pin);
      }else pin.setLngLat([point.lng,point.lat]);
      const element=pin.getElement();
-     const kind=kinds?.[point.id],glyph=kind?sprite.current?.querySelector(`[data-glyph="${kind}"]>svg`):null;
-     if(!glyph)element.textContent=badges?.[point.id]||String(i+1);
-     else if(element.dataset.kind!==kind){element.dataset.kind=kind;element.replaceChildren(glyph.cloneNode(true))}
+     const picture=pictures?.[point.id];
+     if(!picture)element.textContent=badges?.[point.id]||String(i+1);
+     else if(element.dataset.picture!==picture){
+       element.dataset.picture=picture;
+       const image=new Image(30,30);image.alt='';image.decoding='async';image.src=picture;
+       element.replaceChildren(image);
+     }
      element.title=point.label;
      element.setAttribute('aria-label',point.label);
      element.classList.toggle('active',point.id===activeId);
@@ -270,7 +273,6 @@ export default function VenueGeoMap({points,activeId,onPick,onSelect,height=320,
  },[activeId,active?.lat,active?.lng]);
 
  return <div className="venue-geo-map">
-   {glyphs&&<div ref={sprite} hidden>{Object.entries(glyphs).map(([kind,node])=><span key={kind} data-glyph={kind}>{node}</span>)}</div>}
    <div className={'venue-map-canvas'+(editable?' is-editable':'')}
      style={{height,background:MAP_LAND[mode]}} role="group"
      aria-label={editable?text.pick:text.view}>

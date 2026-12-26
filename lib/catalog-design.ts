@@ -65,3 +65,12 @@ export const visibleSubcategories=(category:string,config?:readonly SubcategoryV
  return rows.filter(c=>byId.has(c.id)?byId.get(c.id)!.enabled:!hiddenSubcategories.has(c.id))
   .sort((a,b)=>(byId.get(a.id)?.position??rows.indexOf(a))-(byId.get(b.id)?.position??rows.indexOf(b)));
 };
+
+/** What stands for a category when a place has no known subcategory. */
+const categoryIcon:Partial<Record<Category,string>>={shopping:'street',restaurant:'steak',fun:'theme-park',nightlife:'night-club',rent:'car',beauty:'beauty-center',history:'historic',nature:'nature',museum:'museum',pray:'mosque',clinic:'surgery',emergency:'hospital'};
+/** The same picture a place has in the category lists, for its pin on the map. */
+export function placeIcon(v:{category:Category;subcategory:string},config:readonly {category:string;id:string;icon?:string;labels?:Partial<Record<Lang,string>>}[]=[]){
+ const settings=(id:string)=>config.find(c=>c.category===v.category&&c.id===id);
+ const sub=(subcategories[v.category]||[]).find(s=>matchesSubcategory(v.subcategory,s,settings(s.id)?.labels));
+ return subcategoryIconPath(sub?.id||categoryIcon[v.category]||'street',sub?settings(sub.id)?.icon:'');
+}
